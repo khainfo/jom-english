@@ -12,9 +12,9 @@ import androidx.compose.runtime.setValue
 import java.util.Locale
 
 /**
- * Plays audio. Recorded clips in res/raw win (the doc recommends Malaysian
- * English voices); until those exist, the phone's offline text-to-speech
- * engine reads the text.
+ * Plays audio. Recorded clips in res/raw win (letter sounds, see
+ * tools/letter-sounds); everything else is read by the phone's offline
+ * text-to-speech engine.
  */
 class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
     private val main = Handler(Looper.getMainLooper())
@@ -91,18 +91,41 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
         if (malayAvailable) speak(text, english = false, rate = 0.9f, then = null)
     }
 
+    private val clipIds = HashMap<String, Int>()
+
+    /** True if res/raw/[rawName] is bundled with the app. */
+    fun hasClip(rawName: String): Boolean = clipId(rawName) != 0
+
+    // Clips are looked up by name because sounds can arrive in a lesson update.
+    // res/raw/keep.xml stops the release build from stripping them.
+    @Suppress("DiscouragedApi")
+    private fun clipId(rawName: String): Int = clipIds.getOrPut(rawName) {
+        context.resources.getIdentifier(rawName, "raw", context.packageName)
+    }
+
     /** Play res/raw/[rawName] if bundled, else fall back to TTS of [fallback]. */
     fun playClip(rawName: String, fallback: String) {
-        val id = context.resources.getIdentifier(rawName, "raw", context.packageName)
+        val id = clipId(rawName)
         if (id == 0) {
             sayWord(fallback)
             return
         }
         stop()
-        player = MediaPlayer.create(context, id)?.apply {
-            setOnCompletionListener { it.release(); if (player === it) player = null }
-            start()
+        val mp = MediaPlayer.create(context, id)
+        if (mp == null) {
+            sayWord(fallback)
+            return
         }
+        player = mp
+        speaking = true
+        mp.setOnCompletionListener {
+            it.release()
+            if (player === it) {
+                player = null
+                speaking = false
+            }
+        }
+        mp.start()
     }
 
     private fun speak(text: String, english: Boolean, rate: Float, then: (() -> Unit)?) {

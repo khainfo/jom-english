@@ -31,11 +31,12 @@ data class Word(
 )
 
 /**
- * One letter sound. [audio] is the name of a raw resource (res/raw/<audio>.ogg)
- * recorded by a Malaysian English speaker. Text-to-speech cannot make a pure
- * letter sound (it reads "sss" as "ess ess ess" and "t" as "tee", the letter
- * name), so until the clip exists the app says the example word twice and the
- * child hears the sound at its start.
+ * One letter sound. [audio] is the name of a raw resource (res/raw/<audio>.ogg).
+ * Clips for all 26 letters ship with the app (see tools/letter-sounds). A
+ * sound added later over the air that has no clip yet (a digraph such as
+ * "sh") falls back to text-to-speech, which cannot make a pure letter sound
+ * (it reads "sss" as "ess ess ess"), so the app says the example word twice
+ * and the child hears the sound at its start.
  */
 @Serializable
 data class LetterSound(
