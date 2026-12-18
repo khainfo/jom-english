@@ -1,0 +1,73 @@
+package com.jomenglish.app
+
+import com.jomenglish.app.data.Band
+import com.jomenglish.app.data.Profile
+import com.jomenglish.app.data.ReviewCard
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Everything is stored on the phone (offline-first, nothing leaves the device).
+ * A small JSON blob in SharedPreferences is enough for 3 profiles.
+ */
+class Store(context: Context) {
+    private val prefs = context.getSharedPreferences("jom_english", Context.MODE_PRIVATE)
+
+    var dailyCapMinutes: Int
+        get() = prefs.getInt("daily_cap", 15)
+        set(v) = prefs.edit().putInt("daily_cap", v).apply()
+
+    var weeklyTargetDays: Int
+        get() = prefs.getInt("weekly_target", 4)
+        set(v) = prefs.edit().putInt("weekly_target", v).apply()
+
+    fun loadProfiles(): List<Profile> {
+        val raw = prefs.getString("profiles", null) ?: return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { fromJson(arr.getJSONObject(it)) }
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveProfiles(profiles: List<Profile>) {
+        val arr = JSONArray()
+        profiles.forEach { arr.put(toJson(it)) }
+        prefs.edit().putString("profiles", arr.toString()).apply()
+    }
+
+    private fun toJson(p: Profile) = JSONObject().apply {
+        put("id", p.id)
+        put("name", p.name)
+        put("avatar", p.avatar)
+        put("band", p.band.name)
+        put("malayHelper", p.malayHelper)
+        put("completed", JSONObject().apply { p.completedLessons.forEach { (k, v) -> put(k, v) } })
+        put("cards", JSONObject().apply {
+            p.cards.forEach { (k, c) -> put(k, JSONArray().put(c.box).put(c.dueDay)) }
+        })
+        put("activeDays", JSONArray().apply { p.activeDays.forEach { put(it) } })
+        put("seconds", JSONObject().apply { p.secondsByDay.forEach { (k, v) -> put(k.toString(), v) } })
+    }
+
+    private fun fromJson(o: JSONObject): Profile {
+        val completed = o.optJSONObject("completed") ?: JSONObject()
+        val cards = o.optJSONObject("cards") ?: JSONObject()
+        val days = o.optJSONArray("activeDays") ?: JSONArray()
+        val secs = o.optJSONObject("seconds") ?: JSONObject()
+        return Profile(
+            id = o.getString("id"),
+            name = o.getString("name"),
+            avatar = o.getString("avatar"),
+            band = runCatching { Band.valueOf(o.getString("band")) }.getOrDefault(Band.TUNAS),
+            malayHelper = o.optBoolean("malayHelper", true),
+            completedLessons = completed.keys().asSequence().associateWith { completed.getInt(it) },
+            cards = cards.keys().asSequence().associateWith {
+                val a = cards.getJSONArray(it); ReviewCard(a.getInt(0), a.getLong(1))
+            },
+            activeDays = (0 until days.length()).map { days.getLong(it) }.toSet(),
+            secondsByDay = secs.keys().asSequence().associate { it.toLong() to secs.getInt(it) },
+        )
+    }
+}

@@ -1,0 +1,121 @@
+package com.jomenglish.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.jomenglish.app.data.Band
+import com.jomenglish.app.data.Content
+import com.jomenglish.app.data.Profile
+import com.jomenglish.app.data.Review
+import java.util.TimeZone
+
+sealed interface Screen {
+    data object Profiles : Screen
+    data object NewProfile : Screen
+    data object Map : Screen
+    /** A daily adventure. lessonId == null means a review-only round. */
+    data class Session(val lessonId: String?) : Screen
+    data class Reward(val lessonId: String?, val stars: Int, val newSticker: String?) : Screen
+    data object Stickers : Screen
+    data object TimeUp : Screen
+    data class ParentGate(val then: Screen) : Screen
+    data object Parent : Screen
+}
+
+class AppState(private val store: Store) {
+    var profiles by mutableStateOf(store.loadProfiles())
+        private set
+    var currentId by mutableStateOf<String?>(null)
+        private set
+    var screen by mutableStateOf<Screen>(Screen.Profiles)
+    var dailyCapMinutes by mutableIntStateOf(store.dailyCapMinutes)
+        private set
+    var weeklyTargetDays by mutableIntStateOf(store.weeklyTargetDays)
+        private set
+
+    /** Set by the activity so time only counts while the app is on screen. */
+    var resumed = false
+
+    val current: Profile? get() = profiles.firstOrNull { it.id == currentId }
+
+    fun today(): Long {
+        val now = System.currentTimeMillis()
+        return (now + TimeZone.getDefault().getOffset(now)) / 86_400_000L
+    }
+
+    fun overDailyCap(): Boolean {
+        val p = current ?: return false
+        return dailyCapMinutes > 0 && p.secondsToday(today()) >= dailyCapMinutes * 60
+    }
+
+    fun selectProfile(id: String) {
+        currentId = id
+        screen = if (overDailyCap()) Screen.TimeUp else Screen.Map
+    }
+
+    fun addProfile(name: String, avatar: String, band: Band) {
+        val p = Profile(
+            id = System.currentTimeMillis().toString(),
+            name = name.trim().ifEmpty { "Kawan" },
+            avatar = avatar,
+            band = band,
+            malayHelper = band == Band.TUNAS,   // Malay support fades as the child moves up
+        )
+        save(profiles + p)
+        selectProfile(p.id)
+    }
+
+    fun deleteCurrent() {
+        save(profiles.filterNot { it.id == currentId })
+        currentId = null
+        screen = Screen.Profiles
+    }
+
+    fun update(change: (Profile) -> Profile) {
+        save(profiles.map { if (it.id == currentId) change(it) else it })
+    }
+
+    private fun save(list: List<Profile>) {
+        profiles = list
+        store.saveProfiles(list)
+    }
+
+    fun setDailyCap(minutes: Int) {
+        dailyCapMinutes = minutes; store.dailyCapMinutes = minutes
+    }
+
+    fun setWeeklyTarget(days: Int) {
+        weeklyTargetDays = days; store.weeklyTargetDays = days
+    }
+
+    /** Called every few seconds; counts play time for the parent view and time cap. */
+    fun tick(seconds: Int) {
+        if (!resumed || currentId == null) return
+        val s = screen
+        if (s is Screen.Map || s is Screen.Session || s is Screen.Reward || s is Screen.Stickers) {
+            val day = today()
+            update { it.copy(secondsByDay = it.secondsByDay + (day to it.secondsToday(day) + seconds)) }
+            if (s is Screen.Map && overDailyCap()) screen = Screen.TimeUp
+        }
+    }
+
+    /**
+     * Records a finished session. [results] maps word ids from Play to whether
+     * the child got them right; they feed the spaced review queue.
+     */
+    fun finishSession(lessonId: String?, stars: Int, results: Map<String, Boolean>) {
+        val day = today()
+        val lesson = lessonId?.let { Content.lesson(it) }
+        val hadSticker = lesson != null && current?.completedLessons?.containsKey(lesson.id) == true
+        update { p ->
+            var cards = p.cards
+            lesson?.words?.forEach { w -> if (w.id !in cards) cards = cards + (w.id to Review.introduce(day)) }
+            results.forEach { (id, ok) -> cards = cards + (id to Review.answer(cards[id], ok, day)) }
+            val completed = if (lesson == null) p.completedLessons
+            else p.completedLessons + (lesson.id to maxOf(stars, p.completedLessons[lesson.id] ?: 0))
+            p.copy(cards = cards, completedLessons = completed, activeDays = p.activeDays + day)
+        }
+        screen = Screen.Reward(lessonId, stars, if (lesson != null && !hadSticker) lesson.sticker else null)
+    }
+}

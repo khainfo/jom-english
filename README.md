@@ -1,0 +1,75 @@
+# Jom English (MVP)
+
+An offline-first Android app that helps Malay-speaking children aged 6 to 8 learn English
+through a daily 10 to 15 minute "adventure". Built from the project's research doc.
+
+## What's in the MVP
+
+- **Up to 3 child profiles** with an avatar, no passwords. Each child is set to the Tunas (6–7) or Pucuk (7–8) band.
+- **Town map** with four places (Sekolah, Pasar malam, Kampung, Pantai) and eight lessons that unlock in order.
+- **The daily session**, with the same five steps every time:
+  1. **Listen**: new words with a picture, audio and a Malay gloss. Words shared with Malay (bas, beg, kek) are marked as "almost the same as BM".
+  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words. Tricky words (the, is, are, was) are flagged as sight words.
+  3. **Say it**: the phone's own speech recogniser gives a gentle 1 to 3 star score that rewards being understood, never accent. Children never get zero stars.
+  4. **Play**: Listen and point, Sound twins (ship/sheep, pen/pan, cap/cab, book/books, three/tree), sentence patterns for plural -s, is/are and a/the, and words due for review.
+  5. **Read together**: a short local story (Aina, Adam, Mei Ling, Ravi, Tok Wan) read aloud with word highlighting and two picture questions. It ends with a Malay prompt for the parent.
+- **Spaced review queue**: missed words come back after 1 day. Correct recalls return after 3, 7 and then 14 days. When words are due, an "Ulang kaji" button appears on the map.
+- **Rewards**: stars, a sticker book, and a Sang Kancil buddy that grows with words learned, not with taps. The streak is forgiving: it counts days per week against a target, and it never resets.
+- **Parent area** behind a parent gate (a multiplication sum written in Malay words). It has a progress view (words learned, sounds mastered, minutes this week, next KSSR topic), a weekly tip in Malay with a WhatsApp share button, a daily time cap with a "Jumpa esok!" screen, a Malay-helper toggle, a band setting and profile delete.
+- **Malay helper**: Malay instructions are always shown for Tunas. For Pucuk, a "BM" button shows them. It reads them aloud too if the phone has a Malay voice.
+- **Privacy**: no ads and no analytics. Progress is stored on the phone, and speech is recognised on the device and never saved. The only network use is downloading the public lesson file (see below); nothing about the child is sent.
+- **Lesson updates over the air** (0.2.0+): see "Updating lessons" below.
+
+## Build
+
+Requirements: JDK 17 or later and the Android SDK (platform 35). The easiest route is to open the folder in Android Studio.
+
+```
+./gradlew testDebugUnitTest     # content and learning-logic tests
+./gradlew assembleRelease       # app/build/outputs/apk/release/app-release.apk
+```
+
+The release build is signed with the debug key so the pilot APK installs directly. Before publishing on Google Play, switch to a real upload key in `app/build.gradle.kts`.
+
+If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK and attaches it to the workflow run.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `app/src/main/resources/jom/content.json` | All lessons, words, phonics, sound twins, stories, parent prompts, weekly tips and TTS respellings (the copy bundled in the APK) |
+| `data/Content.kt`, `data/Pack.kt` | Loads content.json, the file format, and `ContentCheck` (rejects broken files) |
+| `ContentUpdater.kt` | Downloads newer lessons, caches them offline, switches them in between lessons |
+| `data/Model.kt` | Content model (Band → Place → Lesson), with CEFR, KSSR year and trouble-spot tags |
+| `data/Progress.kt` | Profile, spaced review, Say-it scoring, stars |
+| `data/Play.kt` | Builds the Play round |
+| `AppState.kt`, `Store.kt` | Navigation, time tracking, saving to the phone |
+| `audio/Speaker.kt` | Recorded clips if bundled, otherwise text-to-speech |
+| `audio/Listener.kt` | On-device speech recognition |
+| `ui/` | Compose screens |
+
+To add a lesson, add it to `content.json`. `ContentTest` and `ContentCheck` check that blend words only use sounds already taught.
+
+## Updating lessons (no reinstall)
+
+The app checks `CONTENT_URL` (in `app/build.gradle.kts`) when it opens or comes back to the front, at most every 30 minutes:
+
+`https://raw.githubusercontent.com/khainfo/jom-english/main/app/src/main/resources/jom/content.json`
+
+That is the same file the APK bundles, so there is only one copy to edit: a change pushed to `main` reaches phones, and the next APK build includes it too.
+
+- It uses the newest good copy it has: the last download, or the bundled copy, whichever has the higher `version`. Offline, it keeps using that.
+- A download that fails `ContentCheck` (bad JSON, answer out of range, untaught sounds, duplicate ids, a `schema` newer than the app) is ignored. The parent area shows the reason under "Kemas kini".
+- New lessons are switched in on the profile or map screen, never mid-lesson.
+- To publish: edit `app/src/main/resources/jom/content.json` on `main` (on github.com, open the file and click the pencil), add 1 to `"version"`, commit. Phones pick it up within about 30 minutes of opening the app (GitHub caches for up to 5 minutes).
+- Keep word and lesson `id`s stable: progress and the review queue are stored by id.
+- `schema` changes only when the app's code must change to read the file. Unknown fields are ignored, so adding optional fields is safe.
+- Optional `"app": {"versionCode": 4, "versionName": "0.3.0", "apkUrl": "https://...", "notesMs": "..."}` shows parents a "Muat turun versi baharu" button in the parent area when their app is older.
+
+## Known limits and next steps
+
+- **Audio**: the app uses the phone's text-to-speech for now. Letter sounds from TTS are only approximate (for example, "t, as in tap"). Drop recorded clips into `app/src/main/res/raw/` named `snd_s.ogg`, `snd_a.ogg` and so on, and the app plays them instead. The doc recommends recording with Malaysian English speakers.
+- **Pictures**: they're emoji, so the app needs no image downloads. Some newer emoji (🫘, 🛖, 🪣) may show as boxes on old phones without Google Play services. Swap in WebP illustrations later.
+- **Content**: there are 8 lessons and 40 core words, against the MVP target of about 20 units and 400 words. Level targets still need checking against the current DSKP.
+- **Say it**: on-device recognition quality varies by phone. Where no recogniser exists, the child says the word aloud and taps ✔. Playing back the child's own recording is not built yet.
+- **Not built yet** (from the doc): download-by-band audio packs, cloud backup or sync beyond Android's own backup, and the Pokok band and Sentence builder (these are outside the MVP).

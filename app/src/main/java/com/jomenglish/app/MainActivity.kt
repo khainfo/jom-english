@@ -1,0 +1,87 @@
+package com.jomenglish.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
+import com.jomenglish.app.audio.Listener
+import com.jomenglish.app.audio.Speaker
+import com.jomenglish.app.ui.JomTheme
+import com.jomenglish.app.ui.MapScreen
+import com.jomenglish.app.ui.NewProfileScreen
+import com.jomenglish.app.ui.ParentGateScreen
+import com.jomenglish.app.ui.ParentScreen
+import com.jomenglish.app.ui.ProfilesScreen
+import com.jomenglish.app.ui.RewardScreen
+import com.jomenglish.app.ui.SessionScreen
+import com.jomenglish.app.ui.StickersScreen
+import com.jomenglish.app.ui.TimeUpScreen
+import kotlinx.coroutines.delay
+
+class MainActivity : ComponentActivity() {
+    private lateinit var app: AppState
+    private lateinit var speaker: Speaker
+    private lateinit var listener: Listener
+    private lateinit var updater: ContentUpdater
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        updater = ContentUpdater(this)
+        updater.loadCached()
+        app = AppState(Store(this))
+        speaker = Speaker(this)
+        listener = Listener(this)
+        setContent {
+            JomTheme {
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        delay(15_000)
+                        app.tick(15)
+                    }
+                }
+                val s = app.screen
+                // New lessons are switched in between lessons, never during one.
+                val idle = s == Screen.Profiles || s == Screen.Map || s == Screen.Parent
+                LaunchedEffect(idle, updater.pending) { if (idle) updater.applyPending() }
+                BackHandler(enabled = s != Screen.Profiles) {
+                    speaker.stop()
+                    app.screen = when (s) {
+                        is Screen.Map, Screen.NewProfile, Screen.TimeUp -> Screen.Profiles
+                        else -> if (app.current != null) Screen.Map else Screen.Profiles
+                    }
+                }
+                when (s) {
+                    Screen.Profiles -> ProfilesScreen(app)
+                    Screen.NewProfile -> NewProfileScreen(app)
+                    Screen.Map -> MapScreen(app, speaker)
+                    is Screen.Session -> SessionScreen(app, s.lessonId, speaker, listener)
+                    is Screen.Reward -> RewardScreen(app, s, speaker)
+                    Screen.Stickers -> StickersScreen(app)
+                    Screen.TimeUp -> TimeUpScreen(app, speaker)
+                    is Screen.ParentGate -> ParentGateScreen(app, s.then)
+                    Screen.Parent -> ParentScreen(app, updater)
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        app.resumed = true
+        updater.checkIfDue()
+    }
+
+    override fun onPause() {
+        app.resumed = false
+        speaker.stop()
+        listener.cancel()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        speaker.shutdown()
+        listener.cancel()
+        super.onDestroy()
+    }
+}

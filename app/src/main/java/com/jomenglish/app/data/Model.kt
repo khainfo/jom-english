@@ -1,0 +1,117 @@
+package com.jomenglish.app.data
+
+import kotlinx.serialization.Serializable
+
+/** Age bands from the design doc. The MVP ships Tunas and Pucuk only. */
+@Serializable
+enum class Band(val label: String, val ages: String, val cefr: String) {
+    TUNAS("Tunas", "6–7", "Pre-A1"),
+    PUCUK("Pucuk", "7–8", "Pre-A1 to A1"),
+}
+
+/** Malay-to-English trouble spots that items can target (see the doc's table). */
+@Serializable
+enum class TroubleSpot(val labelMs: String) {
+    VOWEL_LENGTH("Bunyi vokal (ship/sheep)"),
+    FINAL_SOUND("Bunyi hujung (cap/cab)"),
+    PLURAL_S("Jamak -s (book/books)"),
+    VERB_BE("is / are"),
+    ARTICLES("a / the"),
+    TH_SOUND("Bunyi th"),
+}
+
+@Serializable
+/** A word. [pic] is an emoji so the app needs no image downloads. */
+data class Word(
+    val id: String,
+    val en: String,
+    val ms: String,
+    val pic: String,
+    val cognate: Boolean = false,
+)
+
+/**
+ * One letter sound. [audio] is the name of a raw resource (res/raw/<audio>.ogg)
+ * recorded by a Malaysian English speaker. Text-to-speech cannot make a pure
+ * letter sound (it reads "sss" as "ess ess ess" and "t" as "tee", the letter
+ * name), so until the clip exists the app says the example word twice and the
+ * child hears the sound at its start.
+ */
+@Serializable
+data class LetterSound(
+    val letter: String,
+    val exampleWord: String,
+    val examplePic: String,
+) {
+    val audio: String get() = "snd_$letter"
+    val fallbackSpeech: String get() = "$exampleWord. $exampleWord."
+}
+
+@Serializable
+data class PhonicsStep(
+    val number: Int,
+    val sounds: List<LetterSound>,
+    /** Decodable words that only use sounds taught so far. */
+    val blendWords: List<String>,
+    /** Words to learn by sight, flagged as exceptions to the sound rules. */
+    val trickyWords: List<String>,
+)
+
+/** Sound twins: the child hears one word and picks the right picture. */
+@Serializable
+data class MinimalPair(val a: Word, val b: Word, val spot: TroubleSpot)
+
+/** Pick the right sentence for a picture (plural -s, is/are, a/the). */
+@Serializable
+data class PatternQuestion(
+    val pic: String,
+    val correct: String,
+    val wrong: String,
+    val spot: TroubleSpot,
+    val hintMs: String,
+)
+
+@Serializable
+data class StoryPage(val pic: String, val text: String)
+
+@Serializable
+data class PictureQuestion(
+    val question: String,
+    val questionMs: String,
+    val options: List<String>,
+    val answerIndex: Int,
+)
+
+@Serializable
+data class Story(
+    val title: String,
+    val pages: List<StoryPage>,
+    val questions: List<PictureQuestion>,
+)
+
+@Serializable
+data class Lesson(
+    val id: String,
+    val title: String,
+    val titleMs: String,
+    val words: List<Word>,
+    val phonics: PhonicsStep,
+    val pairs: List<MinimalPair>,
+    val patterns: List<PatternQuestion>,
+    val story: Story,
+    /** Malay prompt for the parent's read-together step. */
+    val parentPrompt: String,
+    val cefr: String,
+    val kssrYear: String,
+    val sticker: String,
+)
+
+@Serializable
+data class Place(
+    val id: String,
+    val name: String,
+    val nameMs: String,
+    val pic: String,
+    val band: Band,
+    val lessons: List<Lesson>,
+)

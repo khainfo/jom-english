@@ -1,0 +1,147 @@
+package com.jomenglish.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** Full-screen page with safe padding for status and nav bars. */
+@Composable
+fun Page(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(16.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+fun Emoji(text: String, size: Int = 64, modifier: Modifier = Modifier) {
+    Text(text, fontSize = size.sp, modifier = modifier, textAlign = TextAlign.Center, lineHeight = (size * 1.15).sp)
+}
+
+@Composable
+fun BigButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth().height(60.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = color),
+    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
+}
+
+/** A tappable picture tile. [state]: null = neutral, true = right, false = wrong. */
+@Composable
+fun PicTile(
+    pic: String,
+    label: String?,
+    modifier: Modifier = Modifier,
+    state: Boolean? = null,
+    size: Dp = 104.dp,
+    onClick: () -> Unit,
+) {
+    val border = when (state) {
+        true -> JomColors.Green
+        false -> JomColors.Red
+        null -> Color(0xFFDDDDDD)
+    }
+    Column(
+        modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color.White)
+            .border(4.dp, border, RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) { Emoji(pic, size = (size.value * 0.5f).toInt()) }
+        if (label != null) Text(label, style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+fun RoundIconButton(text: String, modifier: Modifier = Modifier, color: Color = JomColors.Yellow, onClick: () -> Unit) {
+    Box(
+        modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .background(color)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, fontSize = 26.sp) }
+}
+
+/**
+ * The Malay helper: shows the instruction in Malay when the profile has it on,
+ * otherwise a "BM" button reveals it (and reads it aloud if a Malay voice exists).
+ */
+@Composable
+fun Instruction(en: String, ms: String, alwaysShowMalay: Boolean, showMalay: Boolean, onToggleMalay: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(en, style = MaterialTheme.typography.titleLarge)
+            if (alwaysShowMalay || showMalay) {
+                Text(ms, style = MaterialTheme.typography.bodyMedium, color = JomColors.Blue)
+            }
+        }
+        if (!alwaysShowMalay) {
+            Spacer(Modifier.size(8.dp))
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (showMalay) JomColors.Blue else JomColors.Soft)
+                    .clickable(onClick = onToggleMalay)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Text("BM", color = if (showMalay) Color.White else JomColors.Blue, fontSize = 16.sp)
+            }
+        }
+    }
+}
+
+@Composable
+fun StarRow(stars: Int, max: Int = 3, size: Int = 40) {
+    Row(horizontalArrangement = Arrangement.Center) {
+        repeat(max) { i -> Text(if (i < stars) "⭐" else "☆", fontSize = size.sp) }
+    }
+}

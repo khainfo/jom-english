@@ -1,0 +1,120 @@
+package com.jomenglish.app.data
+
+/**
+ * Spaced review: a word starts in box 0. Each correct recall moves it up a box,
+ * and the box sets when it comes back (1, 3, 7, 14 days, per the doc).
+ * A miss sends it back to box 0, due tomorrow.
+ */
+data class ReviewCard(val box: Int, val dueDay: Long)
+
+object Review {
+    val intervalsDays = listOf(1, 3, 7, 14)
+    const val MASTERED_BOX = 4
+
+    fun introduce(today: Long) = ReviewCard(box = 0, dueDay = today + intervalsDays[0])
+
+    fun answer(card: ReviewCard?, correct: Boolean, today: Long): ReviewCard {
+        if (!correct) return ReviewCard(box = 0, dueDay = today + intervalsDays[0])
+        val box = ((card?.box ?: -1) + 1).coerceAtMost(MASTERED_BOX)
+        val interval = intervalsDays[box.coerceAtMost(intervalsDays.lastIndex)]
+        return ReviewCard(box = box, dueDay = today + interval)
+    }
+
+    fun due(cards: Map<String, ReviewCard>, today: Long, limit: Int = 6): List<String> =
+        cards.filter { it.value.dueDay <= today && it.value.box < MASTERED_BOX }
+            .entries.sortedWith(compareBy({ it.value.dueDay }, { it.value.box }))
+            .take(limit).map { it.key }
+}
+
+data class Profile(
+    val id: String,
+    val name: String,
+    val avatar: String,
+    val band: Band,
+    val completedLessons: Map<String, Int> = emptyMap(),   // lessonId -> stars (1..3)
+    val cards: Map<String, ReviewCard> = emptyMap(),
+    val activeDays: Set<Long> = emptySet(),                 // epoch days with a finished session
+    val secondsByDay: Map<Long, Int> = emptyMap(),
+    val malayHelper: Boolean = true,
+) {
+    val stars: Int get() = completedLessons.values.sum()
+
+    val stickers: List<String>
+        get() = Content.lessons.filter { it.id in completedLessons }.map { it.sticker }
+
+    /** A word counts as learned once the child has recalled it correctly at least once. */
+    val wordsLearned: Int get() = cards.count { it.value.box >= 1 }
+
+    val soundsMastered: List<String>
+        get() = Content.lessons.filter { it.id in completedLessons }
+            .flatMap { l -> l.phonics.sounds.map { it.letter } }
+
+    fun isUnlocked(lessonId: String): Boolean {
+        val idx = Content.lessons.indexOfFirst { it.id == lessonId }
+        if (idx <= 0) return idx == 0
+        return Content.lessons[idx - 1].id in completedLessons
+    }
+
+    /** The next lesson to play, or null when all are done. */
+    val nextLesson: Lesson? get() = Content.lessons.firstOrNull { it.id !in completedLessons }
+
+    /** The buddy (Sang Kancil) grows with learning, not tapping. */
+    val buddyStage: Int get() = when {
+        wordsLearned >= 30 -> 3
+        wordsLearned >= 15 -> 2
+        wordsLearned >= 5 -> 1
+        else -> 0
+    }
+
+    fun secondsToday(today: Long) = secondsByDay[today] ?: 0
+
+    fun minutesThisWeek(today: Long): Int =
+        secondsByDay.filterKeys { it > today - 7 }.values.sum() / 60
+
+    /** Forgiving streak: days active in the last 7, against a weekly target. */
+    fun daysActiveThisWeek(today: Long): Int = activeDays.count { it > today - 7 }
+}
+
+object Buddy {
+    val stages = listOf("🥚", "🦌", "🦌✨", "👑🦌")
+    val namesMs = listOf("Telur Sang Kancil", "Sang Kancil kecil", "Sang Kancil pintar", "Raja Sang Kancil")
+}
+
+/** Gentle pronunciation scoring: rewards being understood, never shames. */
+object SayItScore {
+    private fun norm(s: String) = s.lowercase().replace(Regex("[^a-z ]"), "").trim()
+
+    fun levenshtein(a: String, b: String): Int {
+        val dp = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            var prev = dp[0]
+            dp[0] = i
+            for (j in 1..b.length) {
+                val tmp = dp[j]
+                dp[j] = minOf(dp[j] + 1, dp[j - 1] + 1, prev + if (a[i - 1] == b[j - 1]) 0 else 1)
+                prev = tmp
+            }
+        }
+        return dp[b.length]
+    }
+
+    /** 3 = understood clearly, 2 = close, 1 = good try. Never 0. */
+    fun stars(target: String, heard: List<String>): Int {
+        val t = norm(target)
+        var best = 1
+        for (h in heard.map(::norm)) {
+            if (h == t || h.split(" ").contains(t)) return 3
+            val words = h.split(" ") + h
+            if (words.any { levenshtein(it, t) <= maxOf(1, (t.length + 2) / 3) }) best = 2
+        }
+        return best
+    }
+}
+
+/** Stars for a lesson from the Play step's accuracy. */
+fun lessonStars(correct: Int, total: Int): Int = when {
+    total == 0 -> 3
+    correct * 10 >= total * 9 -> 3
+    correct * 10 >= total * 6 -> 2
+    else -> 1
+}

@@ -1,0 +1,565 @@
+package com.jomenglish.app.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.jomenglish.app.AppState
+import com.jomenglish.app.Screen
+import com.jomenglish.app.audio.Listener
+import com.jomenglish.app.audio.Speaker
+import com.jomenglish.app.data.Band
+import com.jomenglish.app.data.Lesson
+import com.jomenglish.app.data.LetterSound
+import com.jomenglish.app.data.PlayBuilder
+import com.jomenglish.app.data.PlayItem
+import com.jomenglish.app.data.Review
+import com.jomenglish.app.data.SayItScore
+import com.jomenglish.app.data.lessonStars
+
+private enum class Step(val en: String, val ms: String, val icon: String) {
+    LISTEN("Listen", "Dengar", "👂"),
+    SOUND("Sound it out", "Bunyikan", "🔤"),
+    SAY("Say it", "Sebut", "🎤"),
+    PLAY("Play", "Main", "🎮"),
+    READ("Read together", "Baca bersama", "📖"),
+}
+
+/** Shared helper state for the Malay instruction toggle. */
+private class Helper(val always: Boolean, val speaker: Speaker) {
+    var shown by mutableStateOf(false)
+}
+
+@Composable
+fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: Listener) {
+    val profile = app.current ?: return
+    val lesson = remember(lessonId) { lessonId?.let { com.jomenglish.app.data.Content.lesson(it) } }
+    val steps = if (lesson == null) listOf(Step.PLAY) else Step.entries
+    var stepIndex by remember { mutableIntStateOf(0) }
+    val helper = remember { Helper(profile.malayHelper, speaker) }
+    val playItems = remember(lessonId) {
+        val due = Review.due(profile.cards, app.today())
+        if (lesson != null) PlayBuilder.forLesson(lesson, due) else PlayBuilder.review(due)
+    }
+    val results = remember { mutableStateMapOf<String, Boolean>() }
+    var correct by remember { mutableIntStateOf(0) }
+
+    fun next() {
+        speaker.stop()
+        if (stepIndex < steps.lastIndex) stepIndex++
+        else app.finishSession(lessonId, lessonStars(correct, playItems.size), results.toMap())
+    }
+
+    Page {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("✕", fontSize = 28.sp, modifier = Modifier
+                .clip(CircleShape)
+                .clickable { speaker.stop(); app.screen = Screen.Map }
+                .padding(8.dp))
+            Spacer(Modifier.width(8.dp))
+            steps.forEachIndexed { i, s ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(s.icon, fontSize = 22.sp)
+                    Box(
+                        Modifier
+                            .padding(top = 2.dp)
+                            .fillMaxWidth(0.8f)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(if (i <= stepIndex) JomColors.Green else Color(0xFFDDDDDD)),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        val step = steps[stepIndex]
+        Text("${step.en} · ${step.ms}", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+        Spacer(Modifier.height(4.dp))
+        Column(Modifier.weight(1f)) {
+            when (step) {
+                Step.LISTEN -> ListenStep(lesson!!, profile.band, helper, ::next)
+                Step.SOUND -> SoundStep(lesson!!, helper, ::next)
+                Step.SAY -> SayStep(lesson!!, helper, listener, ::next)
+                Step.PLAY -> PlayStep(playItems, profile.band, helper, onAnswer = { id, ok ->
+                    if (ok) correct++
+                    if (id != null) results[id] = (results[id] ?: true) && ok
+                }, onDone = ::next)
+                Step.READ -> ReadStep(lesson!!, helper, ::next)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HelperInstruction(helper: Helper, en: String, ms: String) {
+    Instruction(en, ms, helper.always, helper.shown) {
+        helper.shown = !helper.shown
+        if (helper.shown) helper.speaker.sayMalay(ms)
+    }
+    Spacer(Modifier.height(12.dp))
+}
+
+@Composable
+private fun Counter(index: Int, total: Int) {
+    LinearProgressIndicator(
+        progress = { (index + 1f) / total },
+        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+        color = JomColors.Yellow,
+        trackColor = JomColors.Soft,
+    )
+    Spacer(Modifier.height(12.dp))
+}
+
+// ---------- 1. Listen ----------
+
+@Composable
+private fun ColumnScope.ListenStep(lesson: Lesson, band: Band, helper: Helper, onDone: () -> Unit) {
+    var i by remember { mutableIntStateOf(0) }
+    val word = lesson.words[i]
+    LaunchedEffect(i) { helper.speaker.sayWord(word.en) }
+    HelperInstruction(helper, "Listen and look.", "Dengar dan lihat gambar.")
+    Counter(i, lesson.words.size)
+    Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        Emoji(word.pic, 120, Modifier.clickable { helper.speaker.sayWord(word.en) })
+        Text(word.en, style = MaterialTheme.typography.displayLarge)
+        if (helper.always || helper.shown || band == Band.TUNAS) {
+            Text(word.ms, style = MaterialTheme.typography.titleLarge, color = JomColors.Blue)
+        }
+        if (word.cognate) {
+            Text("Hampir sama dengan Bahasa Melayu! 🎉", style = MaterialTheme.typography.bodyMedium, color = JomColors.Green)
+        }
+        Spacer(Modifier.height(16.dp))
+        RoundIconButton("🔊") { helper.speaker.sayWord(word.en) }
+    }
+    BigButton(if (i < lesson.words.lastIndex) "Next ▶" else "Done ✔") {
+        if (i < lesson.words.lastIndex) i++ else onDone()
+    }
+}
+
+// ---------- 2. Sound it out (phonics) ----------
+
+private sealed class SoundPage {
+    data class Letter(val sound: LetterSound) : SoundPage()
+    data class Blend(val word: String) : SoundPage()
+    data class Tricky(val words: List<String>) : SoundPage()
+}
+
+@Composable
+private fun ColumnScope.SoundStep(lesson: Lesson, helper: Helper, onDone: () -> Unit) {
+    val pages = remember(lesson.id) {
+        lesson.phonics.sounds.map { SoundPage.Letter(it) } +
+            lesson.phonics.blendWords.take(4).map { SoundPage.Blend(it) } +
+            SoundPage.Tricky(lesson.phonics.trickyWords)
+    }
+    val soundsByLetter = remember { com.jomenglish.app.data.Content.lessons
+        .flatMap { it.phonics.sounds }.associateBy { it.letter } }
+    var i by remember { mutableIntStateOf(0) }
+    val sp = helper.speaker
+    fun playSound(s: LetterSound) = sp.playClip(s.audio, s.fallbackSpeech)
+
+    when (val page = pages[i]) {
+        is SoundPage.Letter -> {
+            LaunchedEffect(i) { playSound(page.sound) }
+            HelperInstruction(helper, "This letter makes a sound. Tap it!",
+                "Huruf ini ada bunyi. Belajar bunyinya, bukan namanya. Sentuh huruf!")
+            Counter(i, pages.size)
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                Box(
+                    Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(36.dp))
+                        .background(JomColors.Yellow)
+                        .clickable { playSound(page.sound) },
+                    contentAlignment = Alignment.Center,
+                ) { Text(page.sound.letter, fontSize = 120.sp, fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.height(16.dp))
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { sp.sayWord(page.sound.exampleWord) }) {
+                    Emoji(page.sound.examplePic, 48)
+                    Spacer(Modifier.width(8.dp))
+                    Text(buildString {
+                        append(page.sound.letter); append(" … "); append(page.sound.exampleWord)
+                    }, style = MaterialTheme.typography.headlineMedium)
+                }
+            }
+        }
+        is SoundPage.Blend -> {
+            LaunchedEffect(i) { sp.say("Let's blend!") }
+            HelperInstruction(helper, "Tap each sound, then blend!",
+                "Sentuh setiap bunyi, kemudian gabungkan!")
+            Counter(i, pages.size)
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    page.word.forEach { c ->
+                        val s = soundsByLetter[c.toString()]
+                        Box(
+                            Modifier
+                                .size(84.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(Color.White)
+                                .clickable { s?.let { playSound(it) } },
+                            contentAlignment = Alignment.Center,
+                        ) { Text(c.toString(), fontSize = 56.sp, fontWeight = FontWeight.Bold) }
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
+                BigButton("🔗 Blend: ${page.word}", color = JomColors.Blue, modifier = Modifier.padding(horizontal = 32.dp)) {
+                    sp.sayWord(page.word)
+                }
+            }
+        }
+        is SoundPage.Tricky -> {
+            HelperInstruction(helper, "Tricky words! Learn them by looking.",
+                "Perkataan istimewa! Ia tidak ikut bunyi biasa. Ingat dengan mata.")
+            Counter(i, pages.size)
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                page.words.forEach { w ->
+                    Box(
+                        Modifier
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(JomColors.Red.copy(alpha = 0.12f))
+                            .clickable { sp.sayWord(w) }
+                            .padding(horizontal = 32.dp, vertical = 12.dp),
+                    ) { Text("⚡ $w", fontSize = 48.sp, fontWeight = FontWeight.Bold) }
+                }
+            }
+        }
+    }
+    BigButton(if (i < pages.lastIndex) "Next ▶" else "Done ✔") {
+        if (i < pages.lastIndex) i++ else onDone()
+    }
+}
+
+// ---------- 3. Say it ----------
+
+@Composable
+private fun ColumnScope.SayStep(lesson: Lesson, helper: Helper, listener: Listener, onDone: () -> Unit) {
+    val context = LocalContext.current
+    var i by remember { mutableIntStateOf(0) }
+    var listening by remember { mutableStateOf(false) }
+    var stars by remember { mutableStateOf<Int?>(null) }
+    val word = lesson.words[i]
+    val canRecognise = remember { listener.available }
+    var hasMic by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED)
+    }
+
+    fun startListening() {
+        helper.speaker.stop()
+        listening = true
+        listener.listen { heard ->
+            listening = false
+            val s = SayItScore.stars(word.en, heard)
+            stars = s
+            helper.speaker.say(when (s) { 3 -> "Excellent!"; 2 -> "Good!"; else -> "Good try!" })
+        }
+    }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        hasMic = ok
+        if (ok) startListening()
+    }
+
+    LaunchedEffect(i) { stars = null; helper.speaker.sayWord(word.en) }
+    HelperInstruction(helper, "Listen, then say it!", "Dengar, kemudian sebut kuat-kuat!")
+    Counter(i, lesson.words.size)
+    Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        Emoji(word.pic, 100)
+        Text(word.en, style = MaterialTheme.typography.displayLarge)
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            RoundIconButton("🔊") { helper.speaker.sayWord(word.en) }
+            if (canRecognise) {
+                RoundIconButton(if (listening) "👂" else "🎤", color = if (listening) JomColors.Red else JomColors.Green) {
+                    if (listening) return@RoundIconButton
+                    if (hasMic) startListening() else permission.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            } else {
+                // No recogniser on this phone: the child says it aloud and taps.
+                RoundIconButton("✔", color = JomColors.Green) {
+                    stars = 2; helper.speaker.say("Good!")
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        when {
+            listening -> Text("Sebut sekarang… (Say it now)", style = MaterialTheme.typography.titleLarge)
+            stars != null -> {
+                StarRow(stars!!)
+                Text(
+                    when (stars) {
+                        3 -> "Excellent! Jelas sekali!"
+                        2 -> "Good! Hampir tepat!"
+                        else -> "Good try! Dengar sekali lagi dan cuba lagi."
+                    },
+                    style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
+                )
+            }
+            !canRecognise -> Text("Sebut kuat-kuat, kemudian tekan ✔", style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+    BigButton(if (i < lesson.words.lastIndex) "Next ▶" else "Done ✔") {
+        listener.cancel(); listening = false
+        if (i < lesson.words.lastIndex) i++ else onDone()
+    }
+}
+
+// ---------- 4. Play (listen and point, sound twins, patterns, review) ----------
+
+@Composable
+private fun ColumnScope.PlayStep(
+    items: List<PlayItem>,
+    band: Band,
+    helper: Helper,
+    onAnswer: (wordId: String?, correct: Boolean) -> Unit,
+    onDone: () -> Unit,
+) {
+    if (items.isEmpty()) {
+        LaunchedEffect(Unit) { onDone() }
+        return
+    }
+    var i by remember { mutableIntStateOf(0) }
+    var chosen by remember { mutableStateOf<Int?>(null) }
+    val item = items[i]
+    val sp = helper.speaker
+
+    fun prompt() = when (item) {
+        is PlayItem.ListenPoint -> sp.sayWord(item.target.en)
+        is PlayItem.SoundTwin -> sp.sayWord(item.target.en)
+        is PlayItem.Pattern -> Unit
+    }
+    LaunchedEffect(i) { chosen = null; prompt() }
+
+    fun choose(index: Int, ok: Boolean, sayAfter: String) {
+        if (chosen != null) return
+        chosen = index
+        onAnswer(item.wordId, ok)
+        sp.say(if (ok) "Yes! $sayAfter" else "Oops! $sayAfter")
+    }
+
+    when (item) {
+        is PlayItem.ListenPoint -> HelperInstruction(helper,
+            if (item.isReview) "Remember this? Tap the picture." else "Listen and tap the picture.",
+            if (item.isReview) "Ingat lagi? Sentuh gambar yang betul." else "Dengar dan sentuh gambar yang betul.")
+        is PlayItem.SoundTwin -> HelperInstruction(helper, "Sound twins! Which one do you hear?",
+            "Kembar bunyi! Dengar baik-baik. Yang mana kamu dengar?")
+        is PlayItem.Pattern -> HelperInstruction(helper, "Which one is right?", "Yang mana betul?")
+    }
+    Counter(i, items.size)
+    Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        when (item) {
+            is PlayItem.ListenPoint -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item.options.forEachIndexed { idx, w ->
+                        val ok = w.pic == item.target.pic
+                        PicTile(w.pic, if (band == Band.PUCUK || chosen != null) w.en else null,
+                            state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null,
+                            size = 88.dp) { choose(idx, ok, "This is ${item.target.en}.") }
+                    }
+                }
+            }
+            is PlayItem.SoundTwin -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    item.options.forEachIndexed { idx, w ->
+                        val ok = w.id == item.target.id
+                        PicTile(w.pic, w.en,
+                            state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null,
+                            size = 120.dp) { choose(idx, ok, item.target.en) }
+                    }
+                }
+                if (chosen != null) {
+                    Spacer(Modifier.height(12.dp))
+                    Text("${item.pair.a.en} · ${item.pair.b.en}  (${item.pair.spot.labelMs})",
+                        style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                }
+            }
+            is PlayItem.Pattern -> {
+                Emoji(item.q.pic, 80)
+                Spacer(Modifier.height(16.dp))
+                item.options.forEachIndexed { idx, sentence ->
+                    val ok = sentence == item.q.correct
+                    val bg = when {
+                        chosen == null -> Color.White
+                        ok -> JomColors.Green.copy(alpha = 0.25f)
+                        chosen == idx -> JomColors.Red.copy(alpha = 0.2f)
+                        else -> Color.White
+                    }
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(bg)
+                            .clickable { choose(idx, ok, item.q.correct) }
+                            .padding(18.dp),
+                    ) { Text(sentence, style = MaterialTheme.typography.headlineMedium) }
+                }
+                if (chosen != null && item.options[chosen!!] != item.q.correct) {
+                    Text("💡 ${item.q.hintMs}", style = MaterialTheme.typography.bodyLarge, color = JomColors.Blue)
+                }
+            }
+        }
+        if (chosen == null && item !is PlayItem.Pattern) {
+            Spacer(Modifier.height(16.dp))
+            RoundIconButton("🔊") { prompt() }
+        }
+    }
+    BigButton(if (i < items.lastIndex) "Next ▶" else "Done ✔", enabled = chosen != null) {
+        if (i < items.lastIndex) i++ else onDone()
+    }
+}
+
+// ---------- 5. Read together (story, questions, parent prompt) ----------
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onDone: () -> Unit) {
+    val story = lesson.story
+    val total = story.pages.size + story.questions.size + 1
+    var i by remember { mutableIntStateOf(0) }
+    var chosen by remember { mutableStateOf<Int?>(null) }
+    val sp = helper.speaker
+
+    when {
+        i < story.pages.size -> {
+            val page = story.pages[i]
+            LaunchedEffect(i) { sp.say(page.text) }
+            HelperInstruction(helper, if (i == 0) story.title else "Read along.",
+                "Dengar dan baca bersama. Sentuh perkataan untuk dengar.")
+            Counter(i, total)
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                Emoji(page.pic, 110)
+                Spacer(Modifier.height(16.dp))
+                // Words light up as they are read (word highlighting).
+                val range = sp.spokenRange
+                FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                    var start = 0
+                    val tokens = page.text.split(" ")
+                    tokens.forEachIndexed { ti, token ->
+                        val tokenRange = start until start + token.length
+                        start += token.length + 1
+                        val lit = range != null && range.first in tokenRange
+                        Text(
+                            token,
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .padding(4.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (lit) JomColors.Yellow else Color.Transparent)
+                                .clickable { sp.sayWordIn(tokens, ti) }
+                                .padding(horizontal = 4.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                RoundIconButton("🔊") { sp.say(page.text) }
+            }
+            BigButton("Next ▶") { i++ }
+        }
+        i < story.pages.size + story.questions.size -> {
+            val q = story.questions[i - story.pages.size]
+            LaunchedEffect(i) { chosen = null; sp.say(q.question) }
+            HelperInstruction(helper, q.question, q.questionMs)
+            Counter(i, total)
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    q.options.forEachIndexed { idx, pic ->
+                        val ok = idx == q.answerIndex
+                        PicTile(pic, null, size = 88.dp,
+                            state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null) {
+                            if (chosen == null) {
+                                chosen = idx
+                                sp.say(if (ok) "Yes! Well done!" else "Good try! Look at the green one.")
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                RoundIconButton("🔊") { sp.say(q.question) }
+            }
+            BigButton("Next ▶", enabled = chosen != null) { i++ }
+        }
+        else -> {
+            HelperInstruction(helper, "Read with Mum or Dad!", "Baca bersama ibu atau ayah!")
+            Counter(i, total)
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Emoji("👨‍👩‍👧", 72)
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color.White)
+                        .padding(16.dp),
+                ) {
+                    Text("Untuk ibu bapa (2–3 minit)", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
+                    Spacer(Modifier.height(8.dp))
+                    Text("1. Minta anak baca atau ceritakan semula cerita \"${story.title}\". Tekan 🔊 jika perlu.",
+                        style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(6.dp))
+                    Text("2. ${lesson.parentPrompt}", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(6.dp))
+                    Text("3. Puji usaha anak, bukan sebutan yang sempurna.", style = MaterialTheme.typography.bodyLarge)
+                }
+                Spacer(Modifier.height(12.dp))
+                BigButton("🔊 Dengar cerita semula", color = JomColors.Blue) {
+                    sp.say(story.pages.joinToString(" ") { it.text })
+                }
+            }
+            BigButton("Kami sudah baca bersama ✔") { onDone() }
+        }
+    }
+}
