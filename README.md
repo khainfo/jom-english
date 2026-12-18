@@ -96,7 +96,7 @@ From January 2027, Year 1 moves to the new KP2027 curriculum (Year 2 follows in 
 
 ## Known limits and next steps
 
-- **Audio**: the app uses the phone's text-to-speech for now. Letter sounds from TTS are only approximate (for example, "t, as in tap"). Drop recorded clips into `app/src/main/res/raw/` named `snd_s.ogg`, `snd_a.ogg` and so on, and the app plays them instead. The doc recommends recording with Malaysian English speakers.
+- **Audio**: letter sounds for all 26 letters are bundled clips in `app/src/main/res/raw/` (`snd_a.ogg` to `snd_z.ogg`), made with `tools/letter-sounds/` from a British English neural voice and checked acoustically. They have not yet been checked by a phonics teacher; to replace any clip with a human recording, drop an `.ogg` with the same name in that folder. Everything else (words, sentences, instructions) still uses the phone's text-to-speech. A sound added later over the air with no clip (for example "sh") falls back to saying the example word twice.
 - **Pictures**: they're emoji, so the app needs no image downloads. Some newer emoji (🫘, 🛖, 🪣) may show as boxes on old phones without Google Play services. Swap in WebP illustrations later.
 - **Content**: 20 lessons in 10 places and about 100 core words (content version 2), against the MVP target of about 20 units and 400 words. See "KSSR alignment" below.
 - **Say it**: on-device recognition quality varies by phone. Where no recogniser exists, the child says the word aloud and taps ✔. Playing back the child's own recording is not built yet.
