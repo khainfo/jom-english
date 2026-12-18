@@ -66,10 +66,38 @@ That is the same file the APK bundles, so there is only one copy to edit: a chan
 - `schema` changes only when the app's code must change to read the file. Unknown fields are ignored, so adding optional fields is safe.
 - Optional `"app": {"versionCode": 4, "versionName": "0.3.0", "apkUrl": "https://...", "notesMs": "..."}` shows parents a "Muat turun versi baharu" button in the parent area when their app is older.
 
+## KSSR alignment
+
+Checked against KSSR (Semakan 2017) English for Year 1 and Year 2 and its Super Minds 1 textbook: Year 1 uses the Introduction unit to Unit 4, Year 2 uses Units 5 to 9. Each lesson's `kssrYear` in content.json says which year it supports.
+
+| # | Lesson | Year | Super Minds 1 / DSKP theme |
+|---|---|---|---|
+| 1-2 | School: My school bag, In my classroom | 1 | Unit 1 At school |
+| 3-4 | Night market: Yummy food, Shopping with Ayah | 1 | Unit 4 Lunchtime |
+| 5 | Kampung: Animals at Tok Wan's house | 1 | Unit 3 Pet show |
+| 6 | Kampung: Sun and rain | 2 | World of knowledge (weather) |
+| 7-8 | Beach: By the sea, Fun in the sand | 2 | Unit 9 At the beach |
+| 9 | Home: My family | 1 | Introduction (Friends); World of self, family and friends |
+| 10 | Home: In the kitchen | 1 | Unit 4 Lunchtime |
+| 11 | Park: At the park | 1 | Unit 2 Let's play! |
+| 12 | Park: Colours | 1 | Introduction (colours) |
+| 13-14 | Festivals: Hari Raya, Many festivals | 2 | World of knowledge; Malaysian festivals (no textbook unit) |
+| 15-16 | Zoo: Big animals, In the jungle | 2 | Extends Unit 3 Pet show |
+| 17 | Town: Going to town | 2 | Extends Unit 2 (car, train, bike) |
+| 18 | Town: At the shop | 2 | Unit 7 Get dressed (shoes), shopping language |
+| 19 | Sports: My body | 2 | Unit 8 The robot (body parts) |
+| 20 | Sports: Sports day | 2 | Unit 5 Free time |
+
+Phonics follows the DSKP Year 1 phoneme order: s a t p, i n m d, g o c k, e u r, h b f l, j v w x, y z qu (steps 1 to 11). Steps 12 to 20 review sounds Malay speakers mix up (short vowels, final t/d, p/b, g/k, s/z, f/v).
+
+Gaps: the DSKP's Year 1 digraphs (ch sh th ng, ai ee igh oa oo, ar or ur ow) are not taught yet, because the blend screen shows one tile per letter; teaching them needs an app update. Not covered yet: numbers as a lesson, days of the week (Unit 5), rooms (Unit 6), clothes beyond shoes and dress (Unit 7).
+
+From January 2027, Year 1 moves to the new KP2027 curriculum (Year 2 follows in 2028). The lessons above still follow KSSR 2017 and need checking against the KP2027 Year 1 English document.
+
 ## Known limits and next steps
 
 - **Audio**: the app uses the phone's text-to-speech for now. Letter sounds from TTS are only approximate (for example, "t, as in tap"). Drop recorded clips into `app/src/main/res/raw/` named `snd_s.ogg`, `snd_a.ogg` and so on, and the app plays them instead. The doc recommends recording with Malaysian English speakers.
 - **Pictures**: they're emoji, so the app needs no image downloads. Some newer emoji (🫘, 🛖, 🪣) may show as boxes on old phones without Google Play services. Swap in WebP illustrations later.
-- **Content**: there are 8 lessons and 40 core words, against the MVP target of about 20 units and 400 words. Level targets still need checking against the current DSKP.
+- **Content**: 20 lessons in 10 places and about 100 core words (content version 2), against the MVP target of about 20 units and 400 words. See "KSSR alignment" below.
 - **Say it**: on-device recognition quality varies by phone. Where no recogniser exists, the child says the word aloud and taps ✔. Playing back the child's own recording is not built yet.
 - **Not built yet** (from the doc): download-by-band audio packs, cloud backup or sync beyond Android's own backup, and the Pokok band and Sentence builder (these are outside the MVP).
