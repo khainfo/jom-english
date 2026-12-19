@@ -32,7 +32,8 @@ data class Word(
 
 /**
  * One letter sound. [audio] is the name of a raw resource (res/raw/<audio>.ogg).
- * Clips for all 26 letters ship with the app (see tools/letter-sounds). A
+ * Clips for all 26 letters ship with the app (from Phonicademy, see
+ * tools/letter-sounds). A
  * sound added later over the air that has no clip yet (a digraph such as
  * "sh") falls back to text-to-speech, which cannot make a pure letter sound
  * (it reads "sss" as "ess ess ess"), so the app says the example word twice

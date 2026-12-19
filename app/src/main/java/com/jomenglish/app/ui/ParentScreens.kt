@@ -69,6 +69,8 @@ fun ParentGateScreen(app: AppState, then: Screen) {
     }
 }
 
+private const val PHONICADEMY_URL = "https://phonicademy.com"
+
 @Composable
 private fun Card(content: @Composable () -> Unit) {
     Column(
@@ -195,6 +197,17 @@ fun ParentScreen(app: AppState, updater: ContentUpdater) {
                     Text("Selepas muat turun, buka fail itu dan tekan Pasang. Kemajuan anak kekal.",
                         style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
                 }
+            }
+            Card {
+                Text("Penghargaan", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
+                // Credit for the letter-sound clips, as Phonicademy asks
+                // (phonicademy.com/audio-license); used with their approval.
+                Text("Bunyi huruf (phonics) dalam aplikasi ini daripada Phonicademy.",
+                    style = MaterialTheme.typography.bodyMedium)
+                Text("Phonics sounds: Phonicademy (phonicademy.com)", style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PHONICADEMY_URL))) }
+                }) { Text("Lawati phonicademy.com", color = JomColors.Blue) }
             }
             Card {
                 Text("Privasi", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
