@@ -12,8 +12,8 @@ import androidx.compose.runtime.setValue
 import java.util.Locale
 
 /**
- * Plays audio. Recorded clips in res/raw win (letter sounds, see
- * tools/letter-sounds); everything else is read by the phone's offline
+ * Plays audio. Recorded clips in res/raw win (letter sounds from
+ * Phonicademy, see tools/letter-sounds); everything else is read by the phone's offline
  * text-to-speech engine.
  */
 class Speaker(private val context: Context) : TextToSpeech.OnInitListener {

@@ -4,6 +4,27 @@
 the sound, not the letter name (/s/ "sss", not "ess"). The app plays the
 clip when a child taps a letter, and on the blending page.
 
+## Current clips: Phonicademy (since 0.3.1)
+
+The clips now come from [Phonicademy](https://phonicademy.com), made for
+teaching phonics. Their [licence](https://phonicademy.com/audio-license)
+allows use inside apps, including paid ones, with the credit line
+"Phonics sounds: Phonicademy (phonicademy.com)" (shown on the Parent
+screen). It does not allow sharing the files on their own, training AI on
+them, or presenting the voice as a real named person.
+
+`import_phonicademy.py MP3_DIR ../../app/src/main/res/raw` builds the clips
+from their MP3s (one per sound on each phonics page of phonicademy.com):
+it keeps the first of the three repeats in the stop sounds, trims, and levels
+the loudness.
+
+## Earlier clips: generated (0.3.0)
+
+The rest of this page describes the first set, cut from a text-to-speech
+voice. A listening test found 13 of 26 not good enough, so they were
+replaced. The scripts stay here in case a sound is needed that Phonicademy
+doesn't have.
+
 ## Why not just text-to-speech?
 
 Asked for "s", a TTS voice says the letter name "ess"; asked for "sss" it
@@ -36,7 +57,8 @@ All clips are normalised in loudness, faded in and out, and start after
 
 ## How they are checked (`check_letter_sounds.py`)
 
-Run on the final `.ogg` files. It checks: voiceless sounds don't buzz and
+Run on the final `.ogg` files. Its limits were tuned on the generated
+voice, so some of them flag the Phonicademy clips without a real problem. It checks: voiceless sounds don't buzz and
 voiced ones do (z isn't heard as s); held sounds last at least 0.4 s and
 stops are short but audible; s has its hiss peak above 4.5 kHz (sh would be
 near 3 kHz); m n l r w keep their energy below 1 kHz; stop bursts match

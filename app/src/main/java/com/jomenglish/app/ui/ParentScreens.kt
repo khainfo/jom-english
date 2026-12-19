@@ -197,6 +197,11 @@ fun ParentScreen(app: AppState, updater: ContentUpdater) {
                 }
             }
             Card {
+                Text("Penghargaan", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
+                // Required by the Phonicademy audio licence (phonicademy.com/audio-license).
+                Text("Phonics sounds: Phonicademy (phonicademy.com)", style = MaterialTheme.typography.bodyMedium)
+            }
+            Card {
                 Text("Privasi", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
                 Text("Kemajuan anak disimpan dalam telefon ini (dan dalam sandaran Google telefon, jika dihidupkan). Tiada iklan, tiada penjejakan, dan suara anak tidak dirakam atau dihantar. Aplikasi hanya memuat turun pelajaran baharu; tiada maklumat anak dihantar.",
                     style = MaterialTheme.typography.bodyMedium)
