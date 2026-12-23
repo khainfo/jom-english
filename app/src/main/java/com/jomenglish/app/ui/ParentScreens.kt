@@ -238,6 +238,8 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                 Text("Bunyi huruf (phonics) dalam aplikasi ini daripada Phonicademy.",
                     style = MaterialTheme.typography.bodyMedium)
                 Text("Phonics sounds: Phonicademy (phonicademy.com)", style = MaterialTheme.typography.bodyMedium)
+                Text("Sebahagian gambar: Noto Color Emoji, Copyright 2022 Google Inc. (SIL Open Font License 1.1, scripts.sil.org/OFL)",
+                    style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PHONICADEMY_URL))) }
                 }) { Text("Lawati phonicademy.com", color = JomColors.Blue) }

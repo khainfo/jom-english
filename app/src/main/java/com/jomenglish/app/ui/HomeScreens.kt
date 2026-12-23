@@ -253,7 +253,7 @@ fun MapScreen(app: AppState, speaker: Speaker) {
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(if (unlocked) lesson.sticker else "🔒", fontSize = 28.sp)
+                            Text(if (unlocked) lesson.sticker else "🔒", fontSize = 28.sp, fontFamily = PictureFont)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(lesson.title, style = MaterialTheme.typography.titleLarge,

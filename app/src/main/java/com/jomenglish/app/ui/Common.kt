@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,13 +34,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jomenglish.app.R
 
 /** Full-screen page with safe padding for status and nav bars. */
 @Composable
@@ -56,9 +61,16 @@ fun Page(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
     }
 }
 
+/**
+ * Pictures that phones from before about 2021 may not have, such as the kite and the chair
+ * (made by tools/emoji-font). Anything not in it is drawn with the phone's own emoji.
+ */
+val PictureFont = FontFamily(Font(R.font.newer_emoji))
+
 @Composable
 fun Emoji(text: String, size: Int = 64, modifier: Modifier = Modifier) {
-    Text(text, fontSize = size.sp, modifier = modifier, textAlign = TextAlign.Center, lineHeight = (size * 1.15).sp)
+    Text(text, fontSize = size.sp, modifier = modifier, textAlign = TextAlign.Center, lineHeight = (size * 1.15).sp,
+        fontFamily = PictureFont)
 }
 
 @Composable
@@ -114,6 +126,18 @@ fun LitText(text: String, lit: IntRange?, style: TextStyle, modifier: Modifier =
         modifier = modifier,
         textAlign = TextAlign.Center,
     )
+}
+
+/** [LitText] with letters small enough that no word breaks in the middle ("Wednesda-y"). */
+@Composable
+fun FittedLitText(text: String, lit: IntRange?, style: TextStyle, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val widest = text.split(" ").maxOf { measurer.measure(it, style, softWrap = false).size.width }
+        // A little under the full width, so rounding never pushes the last letter out.
+        val scale = minOf(1f, constraints.maxWidth * 0.98f / widest)
+        LitText(text, lit, style.copy(fontSize = style.fontSize * scale))
+    }
 }
 
 /** A white letter tile that turns yellow with a green edge while its sound plays. */

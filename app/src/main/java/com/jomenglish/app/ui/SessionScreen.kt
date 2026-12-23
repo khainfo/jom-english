@@ -194,7 +194,7 @@ private fun StepNav(
 /** A lesson word that lights up while it is heard. */
 @Composable
 private fun SpokenWord(word: String, speaker: Speaker, style: TextStyle, modifier: Modifier = Modifier) =
-    LitText(word, speaker.highlight?.takeIf { it.text == word }?.range, style, modifier)
+    FittedLitText(word, speaker.highlight?.takeIf { it.text == word }?.range, style, modifier)
 
 @Composable
 private fun Counter(index: Int, total: Int) {
