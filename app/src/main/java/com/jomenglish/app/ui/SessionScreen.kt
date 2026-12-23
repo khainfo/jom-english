@@ -39,6 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.jomenglish.app.AppState
 import com.jomenglish.app.Screen
+import com.jomenglish.app.audio.Highlight
 import com.jomenglish.app.audio.Listener
 import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.data.Band
@@ -76,6 +80,8 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
     val lesson = remember(lessonId) { lessonId?.let { com.jomenglish.app.data.Content.lesson(it) } }
     val steps = if (lesson == null) listOf(Step.PLAY) else Step.entries
     var stepIndex by remember { mutableIntStateOf(0) }
+    // True when the child came back from the next step, so it opens on its last page.
+    var cameBack by remember { mutableStateOf(false) }
     val helper = remember { Helper(profile.malayHelper, speaker) }
     val playItems = remember(lessonId) {
         val due = Review.due(profile.cards, app.today())
@@ -83,12 +89,22 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
     }
     val results = remember { mutableStateMapOf<String, Boolean>() }
     var correct by remember { mutableIntStateOf(0) }
+    // Play answers by item index. Kept here so going Back never scores an item twice.
+    val playAnswers = remember(lessonId) { mutableStateMapOf<Int, Int>() }
 
     fun next() {
         speaker.stop()
+        cameBack = false
         if (stepIndex < steps.lastIndex) stepIndex++
         else app.finishSession(lessonId, lessonStars(correct, playItems.size), results.toMap())
     }
+
+    fun back() {
+        speaker.stop()
+        cameBack = true
+        stepIndex--
+    }
+    val onBack: (() -> Unit)? = if (stepIndex > 0) ::back else null
 
     Page {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -117,14 +133,14 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
         Spacer(Modifier.height(4.dp))
         Column(Modifier.weight(1f)) {
             when (step) {
-                Step.LISTEN -> ListenStep(lesson!!, profile.band, helper, ::next)
-                Step.SOUND -> SoundStep(lesson!!, helper, ::next)
-                Step.SAY -> SayStep(lesson!!, helper, listener, ::next)
-                Step.PLAY -> PlayStep(playItems, profile.band, helper, onAnswer = { id, ok ->
+                Step.LISTEN -> ListenStep(lesson!!, profile.band, helper, cameBack, onBack, ::next)
+                Step.SOUND -> SoundStep(lesson!!, helper, cameBack, onBack, ::next)
+                Step.SAY -> SayStep(lesson!!, helper, listener, cameBack, onBack, ::next)
+                Step.PLAY -> PlayStep(playItems, profile.band, helper, playAnswers, cameBack, onBack, onAnswer = { id, ok ->
                     if (ok) correct++
                     if (id != null) results[id] = (results[id] ?: true) && ok
                 }, onDone = ::next)
-                Step.READ -> ReadStep(lesson!!, helper, ::next)
+                Step.READ -> ReadStep(lesson!!, helper, onBack, ::next)
             }
         }
     }
@@ -138,6 +154,37 @@ private fun HelperInstruction(helper: Helper, en: String, ms: String) {
     }
     Spacer(Modifier.height(12.dp))
 }
+
+/**
+ * Back and Next for page [index] of a step. Back on the first page goes to the
+ * step before ([onStepBack]). Both stop the audio, so no sound carries over.
+ */
+@Composable
+private fun StepNav(
+    helper: Helper,
+    index: Int,
+    total: Int,
+    onStepBack: (() -> Unit)?,
+    onDone: () -> Unit,
+    nextEnabled: Boolean = true,
+    label: String = if (index < total - 1) "Next ▶" else "Done ✔",
+    goTo: (Int) -> Unit,
+) {
+    val back: (() -> Unit)? = if (index > 0) ({ goTo(index - 1) }) else onStepBack
+    NavButtons(
+        next = label,
+        onBack = back?.let { { helper.speaker.stop(); it() } },
+        nextEnabled = nextEnabled,
+    ) {
+        helper.speaker.stop()
+        if (index < total - 1) goTo(index + 1) else onDone()
+    }
+}
+
+/** A lesson word that lights up while it is heard. */
+@Composable
+private fun SpokenWord(word: String, speaker: Speaker, style: TextStyle, modifier: Modifier = Modifier) =
+    LitText(word, speaker.highlight?.takeIf { it.text == word }?.range, style, modifier)
 
 @Composable
 private fun Counter(index: Int, total: Int) {
@@ -153,8 +200,10 @@ private fun Counter(index: Int, total: Int) {
 // ---------- 1. Listen ----------
 
 @Composable
-private fun ColumnScope.ListenStep(lesson: Lesson, band: Band, helper: Helper, onDone: () -> Unit) {
-    var i by remember { mutableIntStateOf(0) }
+private fun ColumnScope.ListenStep(
+    lesson: Lesson, band: Band, helper: Helper, fromEnd: Boolean, onBack: (() -> Unit)?, onDone: () -> Unit,
+) {
+    var i by remember { mutableIntStateOf(if (fromEnd) lesson.words.lastIndex else 0) }
     val word = lesson.words[i]
     LaunchedEffect(i) { helper.speaker.sayWord(word.en) }
     HelperInstruction(helper, "Listen and look.", "Dengar dan lihat gambar.")
@@ -162,7 +211,7 @@ private fun ColumnScope.ListenStep(lesson: Lesson, band: Band, helper: Helper, o
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
         Emoji(word.pic, 120, Modifier.clickable { helper.speaker.sayWord(word.en) })
-        Text(word.en, style = MaterialTheme.typography.displayLarge)
+        SpokenWord(word.en, helper.speaker, MaterialTheme.typography.displayLarge)
         if (helper.always || helper.shown || band == Band.TUNAS) {
             Text(word.ms, style = MaterialTheme.typography.titleLarge, color = JomColors.Blue)
         }
@@ -172,9 +221,7 @@ private fun ColumnScope.ListenStep(lesson: Lesson, band: Band, helper: Helper, o
         Spacer(Modifier.height(16.dp))
         RoundIconButton("🔊") { helper.speaker.sayWord(word.en) }
     }
-    BigButton(if (i < lesson.words.lastIndex) "Next ▶" else "Done ✔") {
-        if (i < lesson.words.lastIndex) i++ else onDone()
-    }
+    StepNav(helper, i, lesson.words.size, onBack, onDone) { i = it }
 }
 
 // ---------- 2. Sound it out (phonics) ----------
@@ -186,7 +233,9 @@ private sealed class SoundPage {
 }
 
 @Composable
-private fun ColumnScope.SoundStep(lesson: Lesson, helper: Helper, onDone: () -> Unit) {
+private fun ColumnScope.SoundStep(
+    lesson: Lesson, helper: Helper, fromEnd: Boolean, onBack: (() -> Unit)?, onDone: () -> Unit,
+) {
     val pages = remember(lesson.id) {
         lesson.phonics.sounds.map { SoundPage.Letter(it) } +
             lesson.phonics.blendWords.take(4).map { SoundPage.Blend(it) } +
@@ -194,38 +243,45 @@ private fun ColumnScope.SoundStep(lesson: Lesson, helper: Helper, onDone: () -> 
     }
     val soundsByLetter = remember { com.jomenglish.app.data.Content.lessons
         .flatMap { it.phonics.sounds }.associateBy { it.letter } }
-    var i by remember { mutableIntStateOf(0) }
+    var i by remember { mutableIntStateOf(if (fromEnd) pages.lastIndex else 0) }
     val sp = helper.speaker
-    fun playSound(s: LetterSound) = sp.playClip(s.audio, s.fallbackSpeech)
 
     when (val page = pages[i]) {
         is SoundPage.Letter -> {
-            LaunchedEffect(i) { playSound(page.sound) }
+            val letter = page.sound.letter
+            val example = page.sound.exampleWord
+            val soundLit = sp.highlight?.text == letter
+            LaunchedEffect(i) { sp.playSound(page.sound) }
             HelperInstruction(helper, "This letter makes a sound. Tap it!",
                 "Huruf ini ada bunyi. Belajar bunyinya, bukan namanya. Sentuh huruf!")
             Counter(i, pages.size)
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                Box(
-                    Modifier
-                        .size(180.dp)
-                        .clip(RoundedCornerShape(36.dp))
-                        .background(JomColors.Yellow)
-                        .clickable { playSound(page.sound) },
-                    contentAlignment = Alignment.Center,
-                ) { Text(page.sound.letter, fontSize = 120.sp, fontWeight = FontWeight.Bold) }
+                LetterTile(letter, soundLit, 180.dp, 120.sp, 36.dp) { sp.playSound(page.sound) }
                 Spacer(Modifier.height(16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { sp.sayWord(page.sound.exampleWord) }) {
+                    modifier = Modifier.clickable { sp.sayWord(example) }) {
                     Emoji(page.sound.examplePic, 48)
                     Spacer(Modifier.width(8.dp))
-                    Text(buildString {
-                        append(page.sound.letter); append(" … "); append(page.sound.exampleWord)
-                    }, style = MaterialTheme.typography.headlineMedium)
+                    // The letter is coloured inside its example word ("sun", "box"),
+                    // and lights up with the tile; the whole word lights when it is read.
+                    val at = example.indexOf(letter)
+                    val wordLit = sp.highlight?.text == example
+                    Text(buildAnnotatedString {
+                        append(example)
+                        if (wordLit) addStyle(SpanStyle(background = JomColors.Yellow), 0, example.length)
+                        if (at >= 0) {
+                            addStyle(SpanStyle(
+                                color = JomColors.Red,
+                                background = if (soundLit || wordLit) JomColors.Yellow else Color.Unspecified,
+                            ), at, at + letter.length)
+                        }
+                    }, style = MaterialTheme.typography.headlineLarge)
                 }
             }
         }
         is SoundPage.Blend -> {
+            val sounds = page.word.map { soundsByLetter[it.toString()] }
             LaunchedEffect(i) { sp.say("Let's blend!") }
             HelperInstruction(helper, "Tap each sound, then blend!",
                 "Sentuh setiap bunyi, kemudian gabungkan!")
@@ -233,21 +289,17 @@ private fun ColumnScope.SoundStep(lesson: Lesson, helper: Helper, onDone: () -> 
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    page.word.forEach { c ->
-                        val s = soundsByLetter[c.toString()]
-                        Box(
-                            Modifier
-                                .size(84.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(Color.White)
-                                .clickable { s?.let { playSound(it) } },
-                            contentAlignment = Alignment.Center,
-                        ) { Text(c.toString(), fontSize = 56.sp, fontWeight = FontWeight.Bold) }
+                    // Matched by position, so only one "d" of "dad" lights at a time.
+                    val lit = sp.highlight?.takeIf { it.text == page.word }?.range
+                    sounds.forEachIndexed { at, s ->
+                        LetterTile(page.word[at].toString(), lit != null && at in lit, 84.dp, 56.sp, 20.dp) {
+                            s?.let { sp.playSound(it, Highlight(page.word, at..at)) }
+                        }
                     }
                 }
                 Spacer(Modifier.height(24.dp))
                 BigButton("🔗 Blend: ${page.word}", color = JomColors.Blue, modifier = Modifier.padding(horizontal = 32.dp)) {
-                    sp.sayWord(page.word)
+                    sp.soundOut(page.word, sounds)
                 }
             }
         }
@@ -258,11 +310,12 @@ private fun ColumnScope.SoundStep(lesson: Lesson, helper: Helper, onDone: () -> 
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
                 page.words.forEach { w ->
+                    val lit = sp.highlight?.text == w
                     Box(
                         Modifier
                             .padding(8.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(JomColors.Red.copy(alpha = 0.12f))
+                            .background(if (lit) JomColors.Yellow else JomColors.Red.copy(alpha = 0.12f))
                             .clickable { sp.sayWord(w) }
                             .padding(horizontal = 32.dp, vertical = 12.dp),
                     ) { Text("⚡ $w", fontSize = 48.sp, fontWeight = FontWeight.Bold) }
@@ -270,17 +323,17 @@ private fun ColumnScope.SoundStep(lesson: Lesson, helper: Helper, onDone: () -> 
             }
         }
     }
-    BigButton(if (i < pages.lastIndex) "Next ▶" else "Done ✔") {
-        if (i < pages.lastIndex) i++ else onDone()
-    }
+    StepNav(helper, i, pages.size, onBack, onDone) { i = it }
 }
 
 // ---------- 3. Say it ----------
 
 @Composable
-private fun ColumnScope.SayStep(lesson: Lesson, helper: Helper, listener: Listener, onDone: () -> Unit) {
+private fun ColumnScope.SayStep(
+    lesson: Lesson, helper: Helper, listener: Listener, fromEnd: Boolean, onBack: (() -> Unit)?, onDone: () -> Unit,
+) {
     val context = LocalContext.current
-    var i by remember { mutableIntStateOf(0) }
+    var i by remember { mutableIntStateOf(if (fromEnd) lesson.words.lastIndex else 0) }
     var listening by remember { mutableStateOf(false) }
     var stars by remember { mutableStateOf<Int?>(null) }
     val word = lesson.words[i]
@@ -312,7 +365,7 @@ private fun ColumnScope.SayStep(lesson: Lesson, helper: Helper, listener: Listen
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
         Emoji(word.pic, 100)
-        Text(word.en, style = MaterialTheme.typography.displayLarge)
+        SpokenWord(word.en, helper.speaker, MaterialTheme.typography.displayLarge)
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             RoundIconButton("🔊") { helper.speaker.sayWord(word.en) }
@@ -345,10 +398,9 @@ private fun ColumnScope.SayStep(lesson: Lesson, helper: Helper, listener: Listen
             !canRecognise -> Text("Sebut kuat-kuat, kemudian tekan ✔", style = MaterialTheme.typography.bodyLarge)
         }
     }
-    BigButton(if (i < lesson.words.lastIndex) "Next ▶" else "Done ✔") {
-        listener.cancel(); listening = false
-        if (i < lesson.words.lastIndex) i++ else onDone()
-    }
+    fun stopListening() { listener.cancel(); listening = false }
+    StepNav(helper, i, lesson.words.size, onBack?.let { { stopListening(); it() } },
+        onDone = { stopListening(); onDone() }) { stopListening(); i = it }
 }
 
 // ---------- 4. Play (listen and point, sound twins, patterns, review) ----------
@@ -358,6 +410,9 @@ private fun ColumnScope.PlayStep(
     items: List<PlayItem>,
     band: Band,
     helper: Helper,
+    answers: MutableMap<Int, Int>,
+    fromEnd: Boolean,
+    onBack: (() -> Unit)?,
     onAnswer: (wordId: String?, correct: Boolean) -> Unit,
     onDone: () -> Unit,
 ) {
@@ -365,8 +420,8 @@ private fun ColumnScope.PlayStep(
         LaunchedEffect(Unit) { onDone() }
         return
     }
-    var i by remember { mutableIntStateOf(0) }
-    var chosen by remember { mutableStateOf<Int?>(null) }
+    var i by remember { mutableIntStateOf(if (fromEnd) items.lastIndex else 0) }
+    val chosen = answers[i]
     val item = items[i]
     val sp = helper.speaker
 
@@ -375,11 +430,11 @@ private fun ColumnScope.PlayStep(
         is PlayItem.SoundTwin -> sp.sayWord(item.target.en)
         is PlayItem.Pattern -> Unit
     }
-    LaunchedEffect(i) { chosen = null; prompt() }
+    LaunchedEffect(i) { prompt() }
 
     fun choose(index: Int, ok: Boolean, sayAfter: String) {
-        if (chosen != null) return
-        chosen = index
+        if (i in answers) return
+        answers[i] = index
         onAnswer(item.wordId, ok)
         sp.say(if (ok) "Yes! $sayAfter" else "Oops! $sayAfter")
     }
@@ -442,7 +497,7 @@ private fun ColumnScope.PlayStep(
                             .padding(18.dp),
                     ) { Text(sentence, style = MaterialTheme.typography.headlineMedium) }
                 }
-                if (chosen != null && item.options[chosen!!] != item.q.correct) {
+                if (chosen != null && item.options[chosen] != item.q.correct) {
                     Text("💡 ${item.q.hintMs}", style = MaterialTheme.typography.bodyLarge, color = JomColors.Blue)
                 }
             }
@@ -452,20 +507,19 @@ private fun ColumnScope.PlayStep(
             RoundIconButton("🔊") { prompt() }
         }
     }
-    BigButton(if (i < items.lastIndex) "Next ▶" else "Done ✔", enabled = chosen != null) {
-        if (i < items.lastIndex) i++ else onDone()
-    }
+    StepNav(helper, i, items.size, onBack, onDone, nextEnabled = chosen != null) { i = it }
 }
 
 // ---------- 5. Read together (story, questions, parent prompt) ----------
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onDone: () -> Unit) {
+private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> Unit)?, onDone: () -> Unit) {
     val story = lesson.story
     val total = story.pages.size + story.questions.size + 1
     var i by remember { mutableIntStateOf(0) }
-    var chosen by remember { mutableStateOf<Int?>(null) }
+    val answers = remember { mutableStateMapOf<Int, Int>() }
+    val chosen = answers[i]
     val sp = helper.speaker
 
     when {
@@ -504,11 +558,11 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onDone: () -> U
                 Spacer(Modifier.height(16.dp))
                 RoundIconButton("🔊") { sp.say(page.text) }
             }
-            BigButton("Next ▶") { i++ }
+            StepNav(helper, i, total, onBack, onDone) { i = it }
         }
         i < story.pages.size + story.questions.size -> {
             val q = story.questions[i - story.pages.size]
-            LaunchedEffect(i) { chosen = null; sp.say(q.question) }
+            LaunchedEffect(i) { sp.say(q.question) }
             HelperInstruction(helper, q.question, q.questionMs)
             Counter(i, total)
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
@@ -519,7 +573,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onDone: () -> U
                         PicTile(pic, null, size = 88.dp,
                             state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null) {
                             if (chosen == null) {
-                                chosen = idx
+                                answers[i] = idx
                                 sp.say(if (ok) "Yes! Well done!" else "Good try! Look at the green one.")
                             }
                         }
@@ -528,7 +582,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onDone: () -> U
                 Spacer(Modifier.height(16.dp))
                 RoundIconButton("🔊") { sp.say(q.question) }
             }
-            BigButton("Next ▶", enabled = chosen != null) { i++ }
+            StepNav(helper, i, total, onBack, onDone, nextEnabled = chosen != null) { i = it }
         }
         else -> {
             HelperInstruction(helper, "Read with Mum or Dad!", "Baca bersama ibu atau ayah!")
@@ -559,7 +613,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onDone: () -> U
                     sp.say(story.pages.joinToString(" ") { it.text })
                 }
             }
-            BigButton("Kami sudah baca bersama ✔") { onDone() }
+            StepNav(helper, i, total, onBack, onDone, label = "Kami sudah baca bersama ✔") { i = it }
         }
     }
 }

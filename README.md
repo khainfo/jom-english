@@ -9,7 +9,7 @@ through a daily 10 to 15 minute "adventure". Built from the project's research d
 - **Town map** with four places (Sekolah, Pasar malam, Kampung, Pantai) and eight lessons that unlock in order.
 - **The daily session**, with the same five steps every time:
   1. **Listen**: new words with a picture, audio and a Malay gloss. Words shared with Malay (bas, beg, kek) are marked as "almost the same as BM".
-  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words. Tricky words (the, is, are, was) are flagged as sight words.
+  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words: the Blend button plays each sound with its letter lit, then the whole word. Tricky words (the, is, are, was) are flagged as sight words.
   3. **Say it**: the phone's own speech recogniser gives a gentle 1 to 3 star score that rewards being understood, never accent. Children never get zero stars.
   4. **Play**: Listen and point, Sound twins (ship/sheep, pen/pan, cap/cab, book/books, three/tree), sentence patterns for plural -s, is/are and a/the, and words due for review.
   5. **Read together**: a short local story (Aina, Adam, Mei Ling, Ravi, Tok Wan) read aloud with word highlighting and two picture questions. It ends with a Malay prompt for the parent.

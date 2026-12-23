@@ -86,9 +86,29 @@ object Pronounce {
      * Text to send to the voice, plus a map from each character of it back to
      * a character of [text], so word highlighting still lines up.
      */
-    data class Spoken(val text: String, val toOriginal: IntArray) {
+    data class Spoken(val text: String, val toOriginal: IntArray, val original: String = text) {
         fun originalIndex(i: Int): Int =
             if (toOriginal.isEmpty()) 0 else toOriginal[i.coerceIn(0, toOriginal.lastIndex)]
+    }
+
+    /**
+     * What to light on screen while the voice reads [said] and has reached
+     * character [at]. [shown] is the lit text on screen:
+     * - "ice cream" read as itself lights "ice", then "cream".
+     * - "the" read as "the bag" is lit for "the" only (null for "bag").
+     * - "I" read as "eye", or a letter whose example word is read, stays lit.
+     */
+    fun highlightAt(shown: Highlight, said: String, at: Int): Highlight? {
+        val word = shown.text
+        if (shown.range != word.indices) return shown
+        if (said == word) {
+            if (at !in word.indices) return shown
+            val start = word.lastIndexOf(' ', at) + 1
+            val end = word.indexOf(' ', at).let { if (it < 0) word.length else it }
+            return Highlight(word, start until end)
+        }
+        if (isWeakWord(word) && said.startsWith("$word ", ignoreCase = true) && at > word.length) return null
+        return shown
     }
 
     fun forSpeech(text: String): Spoken {
@@ -106,6 +126,6 @@ object Pronounce {
             last = m.range.last + 1
         }
         for (k in last until text.length) { out.append(text[k]); map.add(k) }
-        return Spoken(out.toString(), map.toIntArray())
+        return Spoken(out.toString(), map.toIntArray(), text)
     }
 }
