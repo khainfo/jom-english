@@ -55,7 +55,7 @@ If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK 
 
 A word with no emoji can use a short text as its picture: the days show the Malay calendar names (`Isn`, `Sel`, ...).
 
-Emoji newer than Android 7 (kite, chair, bucket) come from `res/font/newer_emoji.ttf`, so older phones don't show empty boxes. After adding pictures, run `tools/emoji-font/make_emoji_font.py` and build a new APK.
+Emoji newer than Android 7 (kite, chair, bucket) come from `res/font/newer_emoji.ttf`, so older phones don't show empty boxes. After adding pictures, run `tools/emoji-font/make_emoji_font.py` and build a new APK. This matters for new joined pictures too (man + pan = cooking): if only some of their parts are in the font, phones draw them as separate pictures.
 
 To add a lesson, add it to `content.json`. `ContentTest` and `ContentCheck` check that blend words only use sounds already taught.
 

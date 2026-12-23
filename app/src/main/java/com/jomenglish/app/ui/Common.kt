@@ -65,12 +65,19 @@ fun Page(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
  * Pictures that phones from before about 2021 may not have, such as the kite and the chair
  * (made by tools/emoji-font). Anything not in it is drawn with the phone's own emoji.
  */
-val PictureFont = FontFamily(Font(R.font.newer_emoji))
+private val PictureFont = FontFamily(Font(R.font.newer_emoji))
+
+/**
+ * The font for [pic]. Families stay with the phone, which draws them in colour (every
+ * Android has them); the picture font would split them, as it has only some of their parts.
+ */
+fun pictureFont(pic: String): FontFamily? =
+    if ("\u200d👧" in pic || "\u200d👦" in pic) null else PictureFont
 
 @Composable
 fun Emoji(text: String, size: Int = 64, modifier: Modifier = Modifier) {
     Text(text, fontSize = size.sp, modifier = modifier, textAlign = TextAlign.Center, lineHeight = (size * 1.15).sp,
-        fontFamily = PictureFont)
+        fontFamily = pictureFont(text))
 }
 
 @Composable
@@ -178,7 +185,7 @@ fun FittedPic(pic: String, size: Dp) {
 fun RowEmoji(pic: String, size: Int, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(contentAlignment = Alignment.Center) {
-        val wide = measurer.measure(pic, TextStyle(fontSize = size.sp, fontFamily = PictureFont), softWrap = false).size.width
+        val wide = measurer.measure(pic, TextStyle(fontSize = size.sp, fontFamily = pictureFont(pic)), softWrap = false).size.width
         Emoji(pic, (size * minOf(1f, constraints.maxWidth * 0.96f / wide)).toInt(), modifier)
     }
 }
