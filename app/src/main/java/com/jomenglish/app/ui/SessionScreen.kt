@@ -475,7 +475,7 @@ private fun ColumnScope.PlayStep(
                         val ok = w.pic == item.target.pic
                         PicTile(w.pic, if (band != Band.TUNAS || chosen != null) w.en else null,
                             state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null,
-                            size = 88.dp) { choose(idx, ok, "${item.target.en}.") }
+                            size = 86.dp) { choose(idx, ok, "${item.target.en}.") }
                     }
                 }
             }
@@ -549,7 +549,8 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
             Counter(i, total)
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                Emoji(page.pic, 110)
+                // A smaller picture leaves room for a longer page of text on a small phone.
+                Emoji(page.pic, if (page.text.length > 48) 76 else 110)
                 Spacer(Modifier.height(16.dp))
                 // Words light up as they are read (word highlighting).
                 val range = sp.spokenRange
@@ -588,7 +589,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     q.options.forEachIndexed { idx, pic ->
                         val ok = idx == q.answerIndex
-                        PicTile(pic, null, size = 88.dp,
+                        PicTile(pic, null, size = 86.dp,
                             state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null) {
                             if (chosen == null) {
                                 answers[i] = idx

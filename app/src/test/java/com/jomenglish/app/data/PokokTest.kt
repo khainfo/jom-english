@@ -9,7 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Lessons for ages 9 to 10, and keeping apps older than 0.7.0 working. */
+/** Lessons for ages 9 to 10, and keeping apps older than 0.8.0 working. */
 class PokokTest {
     private val pokok = Content.bundled.pokok.flatMap { it.lessons }
     private val younger = Content.bundled.places.flatMap { it.lessons }
@@ -20,7 +20,7 @@ class PokokTest {
     }
 
     /** Older apps read only "places", and stop at a band or trouble spot they don't know. */
-    @Test fun appsBefore070CanStillReadPlaces() {
+    @Test fun appsBefore080CanStillReadPlaces() {
         val bands = setOf("TUNAS", "PUCUK")
         val spots = setOf("VOWEL_LENGTH", "FINAL_SOUND", "PLURAL_S", "VERB_BE", "ARTICLES", "TH_SOUND")
         val places = Content.json.parseToJsonElement(Content.bundledText).jsonObject["places"]!!.jsonArray

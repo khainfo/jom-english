@@ -3,7 +3,7 @@ package com.jomenglish.app.data
 import kotlinx.serialization.Serializable
 
 /**
- * Age bands from the design doc. Apps before 0.7.0 know only Tunas and Pucuk and
+ * Age bands from the design doc. Apps before 0.8.0 know only Tunas and Pucuk and
  * reject a file that uses any other value in [ContentPack.places], so Pokok
  * lessons go in [ContentPack.pokok].
  */
@@ -16,7 +16,7 @@ enum class Band(val label: String, val ages: String, val cefr: String) {
 
 /**
  * Malay-to-English trouble spots that items can target (see the doc's table).
- * Those after [TH_SOUND] came with 0.7.0: use them only in [ContentPack.pokok].
+ * Those after [TH_SOUND] came with 0.8.0: use them only in [ContentPack.pokok].
  */
 @Serializable
 enum class TroubleSpot(val labelMs: String) {
