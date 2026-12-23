@@ -120,9 +120,10 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                 Stat("Hari aktif minggu ini", "${p.daysActiveThisWeek(today)} / ${app.weeklyTargetDays}")
                 Stat("Pelajaran selesai", "${p.completedLessons.size} / ${Content.lessons.size}")
                 Spacer(Modifier.height(6.dp))
+                // Year 1 moves to KP2027 in January 2027; Year 2 stays on KSSR until 2028.
                 Text(
                     if (next == null) "Semua pelajaran MVP selesai! 🎉"
-                    else "Seterusnya: ${place?.nameMs} – ${next.titleMs} (${next.kssrYear} KSSR, ${next.cefr})",
+                    else "Seterusnya: ${place?.nameMs} – ${next.titleMs} (${next.kssrYear} ${if (next.kssrYear == "Year 1") "KP2027" else "KSSR"}, ${next.cefr})",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

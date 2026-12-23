@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 6,
+  "version": 7,
   "app": {
     "versionCode": 11,
     "versionName": "0.7.0",
@@ -3522,7 +3522,7 @@
             ]
           },
           "parentPrompt": "Letak jari di bibir dan sebut \"shhh\" bersama anak. Itulah bunyi \"sh\"! Kemudian cari benda di rumah yang ada bunyi \"sh\": shoe, brush, fish.",
-          "cefr": "A1",
+          "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🦈"
         },
@@ -3682,7 +3682,7 @@
             ]
           },
           "parentPrompt": "Bunyi \"ch\" sama seperti huruf \"c\" dalam \"cili\" dan \"cawan\". Semasa makan, tanya anak: \"Do you like cheese?\" Ajar dia jawab: \"Yes, I do!\" atau \"No, I don't.\"",
-          "cefr": "A1",
+          "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🍟"
         }
@@ -3855,7 +3855,7 @@
             ]
           },
           "parentPrompt": "Bahasa Melayu tiada bunyi \"th\". Letak hujung lidah di antara gigi dan tiup perlahan: \"thumb, three\". Untuk \"this\" dan \"that\", buat perkara yang sama tetapi keluarkan suara. Cuba depan cermin bersama anak!",
-          "cefr": "A1",
+          "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🦷"
         },
@@ -4013,7 +4013,7 @@
             ]
           },
           "parentPrompt": "Senyum lebar dan sebut \"eee\" panjang: \"bee, feet, sleep\". Kemudian sebut \"ship\" dan \"sheep\". Minta anak teka yang mana kapal dan yang mana biri-biri.",
-          "cefr": "A1",
+          "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🐝"
         }

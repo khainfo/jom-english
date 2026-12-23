@@ -117,12 +117,27 @@ Phonics follows the DSKP Year 1 phoneme order: s a t p, i n m d, g o c k, e u r,
 
 Gaps: the DSKP's other Year 1 digraphs (ng, ai igh oa oo, ar or ur ow) are not taught yet. The Blend screen can show them (see "Letters that share a sound"), but each needs a recorded clip in a new APK.
 
-From January 2027, Year 1 moves to the new KP2027 curriculum (Year 2 follows in 2028). The lessons above still follow KSSR 2017 and need checking against the KP2027 Year 1 English document.
+### KP2027 (Year 1 from January 2027, Year 2 from 2028)
+
+Checked on 23 December 2026 against the ministry's *Dokumen Kurikulum Bahasa Inggeris Sekolah Kebangsaan Tahun 1* (uploaded 29 November 2026). It sets no topic or word list, so no lesson had to be removed or moved.
+
+| KP2027 Year 1 asks for | In the lessons |
+|---|---|
+| Level Pre-A1 (A1 Low in Year 2) | Matches: Year 1 lessons are Pre-A1, Year 2 lessons A1 or below |
+| Themes: Self, Family and Friends; Stories; Knowledge | Covered. The stories are original ones, not folk tales |
+| Topics: health, sea and land life, money, road safety | Covered by the clinic, beach, zoo, shop and town lessons |
+| Phonics groups a to g: single letters, ck, ff, ll, ss, zz, qu | All 26 letters taught; the letter pairs ck, ff, ll, ss, zz, qu are not |
+| Phonics groups h to j | sh, ch, th, ee taught; ng, ai, igh, oa, oo, ar, or, ur, ow, oi are not |
+| Blend and segment CVC and CCVC words | CVC only (no "frog", "stop") |
+| Grammar: is/are/am, a/an/the, in/on/under, pronouns, my/his/her/your/their, colours and sizes | Covered, but "am" appears only once |
+| Grammar: negatives ("I don't like frogs"), our/its, us/them, shapes, "Why?" | Not covered |
+| Greet, thank, apologise, take leave; say name and age | Only "Thank you", "Hello" and age |
+| Read signs, prices, menus and invitations; writing | Not covered (the app has no writing) |
 
 ## Known limits and next steps
 
 - **Audio**: sounds for all 26 letters and sh, ch, th (two sounds) and ee are bundled clips in `app/src/main/res/raw/` (`snd_a.ogg` to `snd_z.ogg`, `snd_sh.ogg` and so on) from [Phonicademy](https://phonicademy.com), free for use in apps with credit ([licence](https://phonicademy.com/audio-license)); the credit is on the Parent screen. The licence does not allow sharing the sound files on their own, so don't copy them out of this app. `tools/letter-sounds/import_phonicademy.py` makes the clips from their MP3s. Everything else (words, sentences, instructions) uses the phone's text-to-speech. A sound added later over the air with no clip (for example "ng") falls back to saying the example word twice.
 - **Pictures**: they're emoji, so the app needs no image downloads. Some newer emoji (🫘, 🛖, 🪣) may show as boxes on old phones without Google Play services. Swap in WebP illustrations later.
-- **Content**: 32 lessons in 16 places and about 160 core words (content version 6), against the MVP target of about 20 units and 400 words. See "KSSR alignment" below.
+- **Content**: 32 lessons in 16 places and about 160 core words (content version 7), against the MVP target of about 20 units and 400 words. See "KSSR alignment" below.
 - **Say it**: on-device recognition quality varies by phone. Where no recogniser exists, the child says the word aloud and taps ✔. Playing back the child's own recording is not built yet.
 - **Not built yet** (from the doc): download-by-band audio packs, cloud backup or sync beyond Android's own backup, and the Pokok band and Sentence builder (these are outside the MVP).
