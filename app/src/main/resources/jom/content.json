@@ -1,6 +1,12 @@
 {
   "schema": 1,
-  "version": 2,
+  "version": 3,
+  "app": {
+    "versionCode": 7,
+    "versionName": "0.4.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.4.0.apk",
+    "notesMs": "Skrin utama kini menunjukkan versi aplikasi dan sama ada ia versi terkini."
+  },
   "places": [
     {
       "id": "school",

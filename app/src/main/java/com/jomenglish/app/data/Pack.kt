@@ -42,3 +42,19 @@ data class AppRelease(
     /** What's new, in Malay. */
     val notesMs: String = "",
 )
+
+/** What the home screen says about the installed app. */
+enum class AppStatus { NEWER_AVAILABLE, CHECKING, LATEST, UNKNOWN }
+
+/**
+ * Compares the installed app with the newest published one. It says LATEST only
+ * after a successful online check, so an offline phone never claims it by mistake.
+ *
+ * @param checkedOk the last online check finished without an error
+ */
+fun appStatus(installedCode: Int, release: AppRelease?, checking: Boolean, checkedOk: Boolean): AppStatus = when {
+    release != null && release.versionCode > installedCode -> AppStatus.NEWER_AVAILABLE
+    checking -> AppStatus.CHECKING
+    release != null && checkedOk -> AppStatus.LATEST
+    else -> AppStatus.UNKNOWN
+}

@@ -38,8 +38,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jomenglish.app.AppState
+import com.jomenglish.app.BuildConfig
+import com.jomenglish.app.ContentUpdater
 import com.jomenglish.app.Screen
 import com.jomenglish.app.audio.Speaker
+import com.jomenglish.app.data.AppStatus
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.Buddy
 import com.jomenglish.app.data.Content
@@ -48,7 +51,7 @@ import com.jomenglish.app.data.Review
 private val avatars = listOf("🐱", "🐯", "🐘", "🐢", "🦜", "🐒")
 
 @Composable
-fun ProfilesScreen(app: AppState) {
+fun ProfilesScreen(app: AppState, updater: ContentUpdater) {
     Page {
         Spacer(Modifier.height(24.dp))
         Emoji("🦌", 72, Modifier.fillMaxWidth())
@@ -82,6 +85,26 @@ fun ProfilesScreen(app: AppState) {
             BigButton("+ Tambah anak (Add child)") {
                 app.screen = if (app.profiles.isEmpty()) Screen.NewProfile else Screen.ParentGate(Screen.NewProfile)
             }
+        }
+        VersionLine(updater.appStatus, (updater.pending ?: Content.pack).app?.versionName.orEmpty())
+    }
+}
+
+/** The installed version, and whether it is the newest one. */
+@Composable
+fun VersionLine(status: AppStatus, newestName: String) {
+    val (text, color) = when (status) {
+        AppStatus.LATEST -> "✓ Versi terkini (Latest)" to JomColors.Green
+        AppStatus.NEWER_AVAILABLE -> "Versi baharu $newestName tersedia (Update available)" to JomColors.Red
+        AppStatus.CHECKING -> "Menyemak versi… (Checking)" to Color.Gray
+        AppStatus.UNKNOWN -> "Belum disemak (Not checked)" to Color.Gray
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Versi ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = color, textAlign = TextAlign.Center)
+        if (status == AppStatus.NEWER_AVAILABLE) {
+            Text("Ibu bapa: pilih anak, tekan 🔒, kemudian lihat \"Kemas kini\".",
+                style = MaterialTheme.typography.bodyMedium, color = Color.Gray, textAlign = TextAlign.Center)
         }
     }
 }
