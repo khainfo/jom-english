@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 enum class Band(val label: String, val ages: String, val cefr: String) {
     TUNAS("Tunas", "6–7", "Pre-A1"),
     PUCUK("Pucuk", "7–8", "Pre-A1 to A1"),
-    POKOK("Pokok", "9–10", "A1 to A2"),
+    POKOK("Pokok", "9–10", "A1"),
 }
 
 /**

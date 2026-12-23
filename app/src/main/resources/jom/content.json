@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 7,
+  "version": 8,
   "app": {
     "versionCode": 12,
     "versionName": "0.8.0",
@@ -3522,7 +3522,7 @@
             ]
           },
           "parentPrompt": "Letak jari di bibir dan sebut \"shhh\" bersama anak. Itulah bunyi \"sh\"! Kemudian cari benda di rumah yang ada bunyi \"sh\": shoe, brush, fish.",
-          "cefr": "A1",
+          "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🦈"
         },
@@ -3682,7 +3682,7 @@
             ]
           },
           "parentPrompt": "Bunyi \"ch\" sama seperti huruf \"c\" dalam \"cili\" dan \"cawan\". Semasa makan, tanya anak: \"Do you like cheese?\" Ajar dia jawab: \"Yes, I do!\" atau \"No, I don't.\"",
-          "cefr": "A1",
+          "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🍟"
         }
@@ -3855,7 +3855,7 @@
             ]
           },
           "parentPrompt": "Bahasa Melayu tiada bunyi \"th\". Letak hujung lidah di antara gigi dan tiup perlahan: \"thumb, three\". Untuk \"this\" dan \"that\", buat perkara yang sama tetapi keluarkan suara. Cuba depan cermin bersama anak!",
-          "cefr": "A1",
+          "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🦷"
         },
@@ -4013,7 +4013,7 @@
             ]
           },
           "parentPrompt": "Senyum lebar dan sebut \"eee\" panjang: \"bee, feet, sleep\". Kemudian sebut \"ship\" dan \"sheep\". Minta anak teka yang mana kapal dan yang mana biri-biri.",
-          "cefr": "A1",
+          "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🐝"
         }
@@ -7774,7 +7774,7 @@
             ]
           },
           "parentPrompt": "Buka peta dunia. Tunjuk sebuah negara dan berlakon: \"Hello! I am from Japan. Where are you from?\" Anak jawab dan pilih negara lain.",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🌏",
           "sentences": [
@@ -7993,7 +7993,7 @@
             ]
           },
           "parentPrompt": "Buat jadual minggu anak bersama. Tanya: \"How often do you read?\" Anak jawab: \"Every day\", \"Twice a week\" atau \"Never!\" Tanya juga: \"What do you have to do on Monday?\"",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🎸",
           "sentences": [
@@ -8220,7 +8220,7 @@
             ]
           },
           "parentPrompt": "Ceritakan zaman kecil anda dalam dua atau tiga ayat: \"When I was ten, I played...\" Anak tanya: \"Did you have a phone?\" Jawab: \"Yes, I did\" atau \"No, I didn't\".",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🏰",
           "sentences": [
@@ -8442,7 +8442,7 @@
             ]
           },
           "parentPrompt": "Rancang hujung minggu bersama: \"What are we going to do on Saturday?\" Anak jawab: \"We are going to visit Grandma!\" Tulis rancangan itu pada kertas.",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🎊",
           "sentences": [
@@ -8668,7 +8668,7 @@
             ]
           },
           "parentPrompt": "Di pasar atau di dapur, tanya: \"How many tomatoes do we need?\" \"How much rice do we need?\" Anak jawab: \"A few\", \"A little\" atau \"A lot!\"",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🥦",
           "sentences": [
@@ -8889,7 +8889,7 @@
             ]
           },
           "parentPrompt": "Sebelum melintas jalan, minta anak beri arahan: \"Stop! Look left. Look right. Listen. Let's go!\" Tambah satu larangan: \"Don't run!\"",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🚑",
           "sentences": [
@@ -9117,7 +9117,7 @@
             ]
           },
           "parentPrompt": "Buat satu kerja rumah bersama. Guna: \"Help me, please.\" \"Give him the soap.\" \"Wash them.\" Puji anak: \"Thank you for helping us!\"",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🧹",
           "sentences": [
@@ -9337,7 +9337,7 @@
             ]
           },
           "parentPrompt": "Pilih dua haiwan. Tanya: \"Which is more dangerous, a shark or a snake?\" Anak jawab ayat penuh dan beri sebab dalam Bahasa Melayu atau Inggeris.",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🐋",
           "sentences": [
@@ -9568,7 +9568,7 @@
             ]
           },
           "parentPrompt": "Buat \"Sukan keluarga\" di rumah: siapa paling lama berdiri sebelah kaki? Umumkan pemenang: \"Aina is the best!\" \"Ayah is the funniest!\"",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🏸",
           "sentences": [
@@ -9787,7 +9787,7 @@
             ]
           },
           "parentPrompt": "Main doktor dan pesakit. Anak jadi doktor dan tanya: \"What's the matter?\" Anda jawab: \"I have a headache.\" Anak beri nasihat: \"You should rest.\"",
-          "cefr": "A1-A2",
+          "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "💊",
           "sentences": [
