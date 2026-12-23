@@ -173,6 +173,16 @@ fun FittedPic(pic: String, size: Dp) {
     Emoji(pic, size = (size.value * scale).toInt())
 }
 
+/** A picture of up to [size], made smaller when several ("🦆🦆🦆🦆") would not fit in one row. */
+@Composable
+fun RowEmoji(pic: String, size: Int, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val wide = measurer.measure(pic, TextStyle(fontSize = size.sp, fontFamily = PictureFont), softWrap = false).size.width
+        Emoji(pic, (size * minOf(1f, constraints.maxWidth * 0.96f / wide)).toInt(), modifier)
+    }
+}
+
 /** A tappable picture tile. [state]: null = neutral, true = right, false = wrong. */
 @Composable
 fun PicTile(

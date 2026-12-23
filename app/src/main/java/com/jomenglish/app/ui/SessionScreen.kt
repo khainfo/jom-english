@@ -221,7 +221,7 @@ private fun ColumnScope.ListenStep(
     Counter(i, lesson.words.size)
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Emoji(word.pic, 120, Modifier.popIn(i).bouncyClick { helper.speaker.sayWord(word.en) })
+        RowEmoji(word.pic, 120, Modifier.popIn(i).bouncyClick { helper.speaker.sayWord(word.en) })
         SpokenWord(word.en, helper.speaker, MaterialTheme.typography.displayLarge)
         if (helper.always || helper.shown || band == Band.TUNAS) {
             Text(word.ms, style = MaterialTheme.typography.titleLarge, color = JomColors.Blue)
@@ -394,7 +394,7 @@ private fun ColumnScope.SayStep(
         verticalArrangement = Arrangement.Center) {
         // Small phones need the room for a long sentence and the stars.
         val compact = LocalConfiguration.current.screenHeightDp < 680
-        Emoji(pic, if (compact) 56 else 80, Modifier.popIn(i).bouncyClick { sayTarget() })
+        RowEmoji(pic, if (compact) 56 else 80, Modifier.popIn(i).bouncyClick { sayTarget() })
         SpokenWord(target, helper.speaker,
             when {
                 sentences.isEmpty() && compact -> MaterialTheme.typography.displayLarge.copy(fontSize = 50.sp)
@@ -506,7 +506,7 @@ private fun ColumnScope.PlayStep(
                 }
             }
             is PlayItem.Pattern -> {
-                Emoji(item.q.pic, 72, Modifier.popIn(i))
+                RowEmoji(item.q.pic, 72, Modifier.popIn(i))
                 Spacer(Modifier.height(8.dp))
                 // One size for both answers, so the letters never give the right one away.
                 val answerSize = if (item.options.any { it.length > 24 }) 22.sp else 26.sp
@@ -594,11 +594,17 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
             HelperInstruction(helper, if (i == 0) story.title else "Read along.",
                 "Dengar dan baca bersama. Sentuh perkataan untuk dengar.")
             Counter(i, total)
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center) {
+            // It scrolls if a page is still too long, so words are never lost.
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 // A smaller picture leaves room for a longer page of text on a small phone.
-                Emoji(page.pic, if (page.text.length > 48) 76 else 110, Modifier.popIn(i))
-                Spacer(Modifier.height(16.dp))
+                val compact = LocalConfiguration.current.screenHeightDp < 680
+                val size = when {
+                    compact -> if (page.text.length > 28) 56 else 80
+                    else -> if (page.text.length > 48) 76 else 110
+                }
+                RowEmoji(page.pic, size, Modifier.popIn(i))
+                Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
                 // Words light up as they are read (word highlighting).
                 val range = sp.spokenRange
                 FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
@@ -610,7 +616,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
                         val lit = range != null && range.first in tokenRange
                         Text(
                             token,
-                            fontSize = 30.sp,
+                            fontSize = if (compact && page.text.length > 50) 25.sp else 30.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
                                 .padding(4.dp)
