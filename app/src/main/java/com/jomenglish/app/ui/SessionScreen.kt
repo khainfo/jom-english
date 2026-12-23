@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -53,6 +54,7 @@ import com.jomenglish.app.audio.Highlight
 import com.jomenglish.app.audio.Listener
 import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.data.Band
+import com.jomenglish.app.data.BlendWord
 import com.jomenglish.app.data.Lesson
 import com.jomenglish.app.data.LetterSound
 import com.jomenglish.app.data.PlayBuilder
@@ -228,7 +230,7 @@ private fun ColumnScope.ListenStep(
 
 private sealed class SoundPage {
     data class Letter(val sound: LetterSound) : SoundPage()
-    data class Blend(val word: String) : SoundPage()
+    data class Blend(val word: BlendWord) : SoundPage()
     data class Tricky(val words: List<String>) : SoundPage()
 }
 
@@ -238,11 +240,9 @@ private fun ColumnScope.SoundStep(
 ) {
     val pages = remember(lesson.id) {
         lesson.phonics.sounds.map { SoundPage.Letter(it) } +
-            lesson.phonics.blendWords.take(4).map { SoundPage.Blend(it) } +
+            BlendWord.of(lesson.phonics, com.jomenglish.app.data.Content.soundsByKey).take(4).map { SoundPage.Blend(it) } +
             SoundPage.Tricky(lesson.phonics.trickyWords)
     }
-    val soundsByLetter = remember { com.jomenglish.app.data.Content.lessons
-        .flatMap { it.phonics.sounds }.associateBy { it.letter } }
     var i by remember { mutableIntStateOf(if (fromEnd) pages.lastIndex else 0) }
     val sp = helper.speaker
 
@@ -252,12 +252,17 @@ private fun ColumnScope.SoundStep(
             val example = page.sound.exampleWord
             val soundLit = sp.highlight?.text == letter
             LaunchedEffect(i) { sp.playSound(page.sound) }
-            HelperInstruction(helper, "This letter makes a sound. Tap it!",
-                "Huruf ini ada bunyi. Belajar bunyinya, bukan namanya. Sentuh huruf!")
+            if (letter.length == 1) {
+                HelperInstruction(helper, "This letter makes a sound. Tap it!",
+                    "Huruf ini ada bunyi. Belajar bunyinya, bukan namanya. Sentuh huruf!")
+            } else {
+                HelperInstruction(helper, "These letters make one sound together. Tap them!",
+                    "Huruf-huruf ini bergabung menjadi satu bunyi. Sentuh untuk dengar!")
+            }
             Counter(i, pages.size)
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                LetterTile(letter, soundLit, 180.dp, 120.sp, 36.dp) { sp.playSound(page.sound) }
+                LetterTile(letter, soundLit, 180.dp, if (letter.length == 1) 120.sp else 96.sp, 36.dp) { sp.playSound(page.sound) }
                 Spacer(Modifier.height(16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.clickable { sp.sayWord(example) }) {
@@ -281,25 +286,32 @@ private fun ColumnScope.SoundStep(
             }
         }
         is SoundPage.Blend -> {
-            val sounds = page.word.map { soundsByLetter[it.toString()] }
+            val word = page.word
             LaunchedEffect(i) { sp.say("Let's blend!") }
             HelperInstruction(helper, "Tap each sound, then blend!",
                 "Sentuh setiap bunyi, kemudian gabungkan!")
             Counter(i, pages.size)
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // Matched by position, so only one "d" of "dad" lights at a time.
-                    val lit = sp.highlight?.takeIf { it.text == page.word }?.range
-                    sounds.forEachIndexed { at, s ->
-                        LetterTile(page.word[at].toString(), lit != null && at in lit, 84.dp, 56.sp, 20.dp) {
-                            s?.let { sp.playSound(it, Highlight(page.word, at..at)) }
+                BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    // One tile per sound. Four or more shrink to fit a narrow phone.
+                    val gap = 10.dp
+                    val n = word.parts.size
+                    val tile = minOf(84.dp, (maxWidth - gap * (n - 1)) / n)
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        // Matched by position, so only one "d" of "dad" lights at a time.
+                        val lit = sp.highlight?.takeIf { it.text == word.text }?.range
+                        word.parts.forEach { part ->
+                            val size = tile.value * if (part.letters.length == 1) 0.66f else 0.52f
+                            LetterTile(part.letters, lit != null && part.range.first in lit, tile, size.sp, 20.dp) {
+                                part.sound?.let { sp.playSound(it, Highlight(word.text, part.range)) }
+                            }
                         }
                     }
                 }
                 Spacer(Modifier.height(24.dp))
-                BigButton("🔗 Blend: ${page.word}", color = JomColors.Blue, modifier = Modifier.padding(horizontal = 32.dp)) {
-                    sp.soundOut(page.word, sounds)
+                BigButton("🔗 Blend: ${word.text}", color = JomColors.Blue, modifier = Modifier.padding(horizontal = 32.dp)) {
+                    sp.soundOut(word)
                 }
             }
         }
