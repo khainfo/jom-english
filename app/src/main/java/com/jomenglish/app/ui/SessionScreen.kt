@@ -457,7 +457,7 @@ private fun ColumnScope.PlayStep(
                         val ok = w.pic == item.target.pic
                         PicTile(w.pic, if (band == Band.PUCUK || chosen != null) w.en else null,
                             state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null,
-                            size = 88.dp) { choose(idx, ok, "This is ${item.target.en}.") }
+                            size = 88.dp) { choose(idx, ok, "${item.target.en}.") }
                     }
                 }
             }

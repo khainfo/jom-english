@@ -48,6 +48,8 @@ If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK 
 | `audio/Listener.kt` | On-device speech recognition |
 | `ui/` | Compose screens |
 
+A word with no emoji can use a short text as its picture: the days show the Malay calendar names (`Isn`, `Sel`, ...).
+
 To add a lesson, add it to `content.json`. `ContentTest` and `ContentCheck` check that blend words only use sounds already taught.
 
 ## Updating lessons (no reinstall)
@@ -94,10 +96,14 @@ Checked against KSSR (Semakan 2017) English for Year 1 and Year 2 and its Super 
 | 18 | Town: At the shop | 2 | Unit 7 Get dressed (shoes), shopping language |
 | 19 | Sports: My body | 2 | Unit 8 The robot (body parts) |
 | 20 | Sports: Sports day | 2 | Unit 5 Free time |
+| 25-26 | Numbers: One to five, Six to ten | 1 | Introduction (numbers) |
+| 27-28 | Days of the week: Monday to Friday, Saturday and Sunday | 2 | Unit 5 Free time |
+| 29-30 | Rooms: Rooms in my house, My new house | 2 | Unit 6 The old house |
+| 31-32 | Clothes: Get dressed, What do you wear? | 2 | Unit 7 Get dressed |
 
 Phonics follows the DSKP Year 1 phoneme order: s a t p, i n m d, g o c k, e u r, h b f l, j v w x, y z qu (steps 1 to 11). Steps 12 to 20 review sounds Malay speakers mix up (short vowels, final t/d, p/b, g/k, s/z, f/v).
 
-Gaps: the DSKP's Year 1 digraphs (ch sh th ng, ai ee igh oa oo, ar or ur ow) are not taught yet, because the blend screen shows one tile per letter; teaching them needs an app update. Not covered yet: numbers as a lesson, days of the week (Unit 5), rooms (Unit 6), clothes beyond shoes and dress (Unit 7).
+Gaps: the DSKP's Year 1 digraphs (ch sh th ng, ai ee igh oa oo, ar or ur ow) are not taught yet, because the blend screen shows one tile per letter; teaching them needs an app update.
 
 From January 2027, Year 1 moves to the new KP2027 curriculum (Year 2 follows in 2028). The lessons above still follow KSSR 2017 and need checking against the KP2027 Year 1 English document.
 

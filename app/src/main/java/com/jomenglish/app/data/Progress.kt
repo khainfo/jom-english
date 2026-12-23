@@ -82,7 +82,15 @@ object Buddy {
 
 /** Gentle pronunciation scoring: rewards being understood, never shames. */
 object SayItScore {
-    private fun norm(s: String) = s.lowercase().replace(Regex("[^a-z ]"), "").trim()
+    /** Phones often write a number they heard as a digit, or as a word that sounds the same. */
+    private val soundsLike = mapOf(
+        "1" to "one", "2" to "two", "3" to "three", "4" to "four", "5" to "five",
+        "6" to "six", "7" to "seven", "8" to "eight", "9" to "nine", "10" to "ten",
+        "won" to "one", "to" to "two", "too" to "two", "for" to "four", "ate" to "eight",
+    )
+
+    private fun norm(s: String) = s.lowercase().replace("-", "").replace(Regex("[^a-z0-9 ]"), "").trim()
+        .split(Regex(" +")).joinToString(" ") { soundsLike[it] ?: it }
 
     fun levenshtein(a: String, b: String): Int {
         val dp = IntArray(b.length + 1) { it }
@@ -103,7 +111,7 @@ object SayItScore {
         val t = norm(target)
         var best = 1
         for (h in heard.map(::norm)) {
-            if (h == t || h.split(" ").contains(t)) return 3
+            if (h == t || h.split(" ").contains(t) || h.replace(" ", "") == t.replace(" ", "")) return 3
             val words = h.split(" ") + h
             if (words.any { levenshtein(it, t) <= maxOf(1, (t.length + 2) / 3) }) best = 2
         }

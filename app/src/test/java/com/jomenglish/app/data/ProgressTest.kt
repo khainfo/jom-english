@@ -44,6 +44,16 @@ class ProgressTest {
         assertEquals(1, SayItScore.stars("banana", emptyList()))
     }
 
+    @Test fun numbersHeardAsDigitsOrSoundAlikesCount() {
+        assertEquals(3, SayItScore.stars("two", listOf("2")))
+        assertEquals(3, SayItScore.stars("two", listOf("to")))
+        assertEquals(3, SayItScore.stars("four", listOf("for")))
+        assertEquals(3, SayItScore.stars("ten", listOf("10")))
+        assertEquals(1, SayItScore.stars("seven", listOf("4")))
+        assertEquals(3, SayItScore.stars("T-shirt", listOf("t shirt")))
+        assertEquals(3, SayItScore.stars("T-shirt", listOf("T-shirt")))
+    }
+
     @Test fun lessonsUnlockInOrder() {
         val p = Profile("1", "Aina", "🐱", Band.TUNAS)
         assertTrue(p.isUnlocked("school1"))

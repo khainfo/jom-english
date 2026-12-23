@@ -154,7 +154,10 @@ fun PicTile(
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(size), contentAlignment = Alignment.Center) { Emoji(pic, size = (size.value * 0.5f).toInt()) }
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            // Days have no emoji, so they show the short Malay calendar name ("Isn"), a little smaller to fit.
+            Emoji(pic, size = (size.value * if (pic.first().isLetter()) 0.38f else 0.5f).toInt())
+        }
         if (label != null) Text(label, style = MaterialTheme.typography.titleLarge)
     }
 }

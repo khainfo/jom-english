@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 4,
+  "version": 5,
   "app": {
     "versionCode": 9,
     "versionName": "0.5.1",
@@ -277,8 +277,7 @@
                 "id": "cab",
                 "en": "cab",
                 "ms": "teksi",
-                "pic": "🚕",
-                "cognate": true
+                "pic": "🚕"
               },
               "spot": "FINAL_SOUND"
             }
@@ -774,7 +773,7 @@
               "b": {
                 "id": "hens",
                 "en": "hens",
-                "ms": "ayam-ayam",
+                "ms": "ayam-ayam betina",
                 "pic": "🐔🐔"
               },
               "spot": "PLURAL_S"
@@ -928,7 +927,7 @@
                 "id": "sit",
                 "en": "sit",
                 "ms": "duduk",
-                "pic": "🪑"
+                "pic": "🧘"
               },
               "b": {
                 "id": "seat",
@@ -987,8 +986,8 @@
                 "answerIndex": 2
               },
               {
-                "question": "What comes?",
-                "questionMs": "Apa yang datang?",
+                "question": "What falls from the sky?",
+                "questionMs": "Apa yang turun dari langit?",
                 "options": [
                   "🌧️",
                   "🌈",
@@ -1166,7 +1165,7 @@
               }
             ]
           },
-          "parentPrompt": "Minta anak ceritakan semula: \"What did Ravi see?\" Terima jawapan pendek dulu, kemudian bantu dengan ayat: \"Ravi sees a crab.\"",
+          "parentPrompt": "Minta anak ceritakan semula: \"What does Ravi see?\" Terima jawapan pendek dulu, kemudian bantu dengan ayat: \"Ravi sees a crab.\"",
           "cefr": "A1",
           "kssrYear": "Year 2",
           "sticker": "🦀"
@@ -1193,8 +1192,7 @@
               "id": "bucket",
               "en": "bucket",
               "ms": "baldi",
-              "pic": "🪣",
-              "cognate": true
+              "pic": "🪣"
             },
             {
               "id": "swim",
@@ -1374,13 +1372,13 @@
             {
               "id": "brother",
               "en": "brother",
-              "ms": "abang",
+              "ms": "abang / adik lelaki",
               "pic": "👦"
             },
             {
               "id": "sister",
               "en": "sister",
-              "ms": "kakak",
+              "ms": "kakak / adik perempuan",
               "pic": "👧"
             }
           ],
@@ -1423,13 +1421,13 @@
               "a": {
                 "id": "sister",
                 "en": "sister",
-                "ms": "kakak",
+                "ms": "kakak / adik perempuan",
                 "pic": "👧"
               },
               "b": {
                 "id": "sisters",
                 "en": "sisters",
-                "ms": "kakak-kakak",
+                "ms": "adik-beradik perempuan",
                 "pic": "👧👧"
               },
               "spot": "PLURAL_S"
@@ -2035,7 +2033,7 @@
             {
               "id": "lamp",
               "en": "lamp",
-              "ms": "pelita",
+              "ms": "lampu pelita",
               "pic": "🪔"
             },
             {
@@ -2047,19 +2045,19 @@
             {
               "id": "drum",
               "en": "drum",
-              "ms": "beduk",
+              "ms": "gendang",
               "pic": "🥁"
             },
             {
               "id": "dress",
               "en": "dress",
-              "ms": "baju",
+              "ms": "gaun",
               "pic": "👗"
             },
             {
               "id": "cookie",
               "en": "cookie",
-              "ms": "kuih raya",
+              "ms": "biskut",
               "pic": "🍪"
             }
           ],
@@ -2512,7 +2510,7 @@
               }
             ]
           },
-          "parentPrompt": "Buat bunyi haiwan bersama. Tanya: \"What says roar?\" Anak jawab: \"Lion!\" Kemudian tukar giliran.",
+          "parentPrompt": "Buat bunyi haiwan bersama. Tanya: \"Which animal says roar?\" Anak jawab: \"Lion!\" Kemudian tukar giliran.",
           "cefr": "A1",
           "kssrYear": "Year 2",
           "sticker": "🦓"
@@ -2575,8 +2573,8 @@
               "tab",
               "rip",
               "rib",
-              "pet",
-              "bet"
+              "pin",
+              "bin"
             ],
             "trickyWords": [
               "out",
@@ -2782,7 +2780,7 @@
               "b": {
                 "id": "lock",
                 "en": "lock",
-                "ms": "kunci",
+                "ms": "ibu kunci",
                 "pic": "🔒"
               },
               "spot": "FINAL_SOUND"
@@ -3197,7 +3195,7 @@
               "id": "jump",
               "en": "jump",
               "ms": "lompat",
-              "pic": "🤸"
+              "pic": "🦘"
             },
             {
               "id": "medal",
@@ -3324,8 +3322,8 @@
                 "text": "Mei Ling runs fast."
               },
               {
-                "pic": "🤸",
-                "text": "Adam jumps high."
+                "pic": "🦘",
+                "text": "Adam jumps high, like a kangaroo."
               },
               {
                 "pic": "🏅",
@@ -3348,7 +3346,7 @@
                 "questionMs": "Adam buat apa?",
                 "options": [
                   "😴",
-                  "🤸",
+                  "🦘",
                   "🍽️"
                 ],
                 "answerIndex": 1
@@ -3359,6 +3357,1329 @@
           "cefr": "A1",
           "kssrYear": "Year 2",
           "sticker": "🥇"
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "name": "Numbers",
+      "nameMs": "Nombor",
+      "pic": "🔢",
+      "band": "PUCUK",
+      "lessons": [
+        {
+          "id": "numbers1",
+          "title": "One to five",
+          "titleMs": "Satu hingga lima",
+          "words": [
+            {
+              "id": "one",
+              "en": "one",
+              "ms": "satu",
+              "pic": "1️⃣"
+            },
+            {
+              "id": "two",
+              "en": "two",
+              "ms": "dua",
+              "pic": "2️⃣"
+            },
+            {
+              "id": "three",
+              "en": "three",
+              "ms": "tiga",
+              "pic": "3️⃣"
+            },
+            {
+              "id": "four",
+              "en": "four",
+              "ms": "empat",
+              "pic": "4️⃣"
+            },
+            {
+              "id": "five",
+              "en": "five",
+              "ms": "lima",
+              "pic": "5️⃣"
+            }
+          ],
+          "phonics": {
+            "number": 21,
+            "sounds": [
+              {
+                "letter": "s",
+                "exampleWord": "sun",
+                "examplePic": "☀️"
+              },
+              {
+                "letter": "x",
+                "exampleWord": "box",
+                "examplePic": "📦"
+              }
+            ],
+            "blendWords": [
+              "six",
+              "fix",
+              "mix",
+              "box",
+              "sit",
+              "sad"
+            ],
+            "trickyWords": [
+              "one",
+              "two"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "three",
+                "en": "three",
+                "ms": "tiga",
+                "pic": "3️⃣"
+              },
+              "b": {
+                "id": "tree",
+                "en": "tree",
+                "ms": "pokok",
+                "pic": "🌳"
+              },
+              "spot": "TH_SOUND"
+            },
+            {
+              "a": {
+                "id": "star",
+                "en": "star",
+                "ms": "bintang",
+                "pic": "⭐"
+              },
+              "b": {
+                "id": "stars",
+                "en": "stars",
+                "ms": "bintang-bintang",
+                "pic": "⭐⭐"
+              },
+              "spot": "PLURAL_S"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "⭐⭐⭐⭐",
+              "correct": "four stars",
+              "wrong": "four star",
+              "spot": "PLURAL_S",
+              "hintMs": "Empat bintang: tambah -s."
+            },
+            {
+              "pic": "🐱🐱",
+              "correct": "There are two cats.",
+              "wrong": "There is two cats.",
+              "spot": "VERB_BE",
+              "hintMs": "Lebih daripada satu: guna \"are\"."
+            }
+          ],
+          "story": {
+            "title": "Count the ducks",
+            "pages": [
+              {
+                "pic": "🦆",
+                "text": "Ravi sees one duck."
+              },
+              {
+                "pic": "🦆🦆",
+                "text": "Now he sees two ducks."
+              },
+              {
+                "pic": "🦆🦆🦆🦆",
+                "text": "Splash! Two more ducks come. Now there are four!"
+              },
+              {
+                "pic": "5️⃣",
+                "text": "Here comes one more duck. Five ducks! Quack, quack!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "What does Ravi see?",
+                "questionMs": "Ravi nampak apa?",
+                "options": [
+                  "🐱",
+                  "🦆",
+                  "🐟"
+                ],
+                "answerIndex": 1
+              },
+              {
+                "question": "How many ducks are there at the end?",
+                "questionMs": "Berapa ekor itik pada akhir cerita?",
+                "options": [
+                  "2️⃣",
+                  "4️⃣",
+                  "5️⃣"
+                ],
+                "answerIndex": 2
+              }
+            ]
+          },
+          "parentPrompt": "Kira benda di rumah bersama: \"One cup, two cups, three cups.\" Tanya: \"How many?\" Anak jawab: \"Five!\"",
+          "cefr": "Pre-A1",
+          "kssrYear": "Year 1",
+          "sticker": "🦆"
+        },
+        {
+          "id": "numbers2",
+          "title": "Six to ten",
+          "titleMs": "Enam hingga sepuluh",
+          "words": [
+            {
+              "id": "six",
+              "en": "six",
+              "ms": "enam",
+              "pic": "6️⃣"
+            },
+            {
+              "id": "seven",
+              "en": "seven",
+              "ms": "tujuh",
+              "pic": "7️⃣"
+            },
+            {
+              "id": "eight",
+              "en": "eight",
+              "ms": "lapan",
+              "pic": "8️⃣"
+            },
+            {
+              "id": "nine",
+              "en": "nine",
+              "ms": "sembilan",
+              "pic": "9️⃣"
+            },
+            {
+              "id": "ten",
+              "en": "ten",
+              "ms": "sepuluh",
+              "pic": "🔟"
+            }
+          ],
+          "phonics": {
+            "number": 22,
+            "sounds": [
+              {
+                "letter": "e",
+                "exampleWord": "egg",
+                "examplePic": "🥚"
+              },
+              {
+                "letter": "i",
+                "exampleWord": "insect",
+                "examplePic": "🐛"
+              }
+            ],
+            "blendWords": [
+              "ten",
+              "tin",
+              "pen",
+              "pin",
+              "pet",
+              "pit"
+            ],
+            "trickyWords": [
+              "how",
+              "many"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "six",
+                "en": "six",
+                "ms": "enam",
+                "pic": "6️⃣"
+              },
+              "b": {
+                "id": "sick",
+                "en": "sick",
+                "ms": "sakit",
+                "pic": "🤒"
+              },
+              "spot": "FINAL_SOUND"
+            },
+            {
+              "a": {
+                "id": "candle",
+                "en": "candle",
+                "ms": "lilin",
+                "pic": "🕯️"
+              },
+              "b": {
+                "id": "candles",
+                "en": "candles",
+                "ms": "lilin-lilin",
+                "pic": "🕯️🕯️"
+              },
+              "spot": "PLURAL_S"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "🎈🎈🎈",
+              "correct": "three balloons",
+              "wrong": "three balloon",
+              "spot": "PLURAL_S",
+              "hintMs": "Tiga belon: tambah -s."
+            },
+            {
+              "pic": "🎂",
+              "correct": "I am eight years old.",
+              "wrong": "I eight years old.",
+              "spot": "VERB_BE",
+              "hintMs": "Sebut umur dengan \"I am\"."
+            }
+          ],
+          "story": {
+            "title": "Happy birthday, Mei Ling!",
+            "pages": [
+              {
+                "pic": "🎂",
+                "text": "It is Mei Ling's birthday. She is seven."
+              },
+              {
+                "pic": "🕯️",
+                "text": "There are seven candles on the cake."
+              },
+              {
+                "pic": "🎈",
+                "text": "Adam counts the balloons. Eight, nine, ten!"
+              },
+              {
+                "pic": "🥳",
+                "text": "Mei Ling blows out the candles. Happy birthday!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "How old is Mei Ling?",
+                "questionMs": "Berapa umur Mei Ling?",
+                "options": [
+                  "6️⃣",
+                  "7️⃣",
+                  "🔟"
+                ],
+                "answerIndex": 1
+              },
+              {
+                "question": "How many balloons are there?",
+                "questionMs": "Ada berapa biji belon?",
+                "options": [
+                  "🔟",
+                  "8️⃣",
+                  "5️⃣"
+                ],
+                "answerIndex": 0
+              }
+            ]
+          },
+          "parentPrompt": "Tanya: \"How old are you?\" Bantu anak jawab: \"I am seven.\" Kemudian kira jari bersama dari satu hingga sepuluh.",
+          "cefr": "Pre-A1",
+          "kssrYear": "Year 1",
+          "sticker": "🎂"
+        }
+      ]
+    },
+    {
+      "id": "days",
+      "name": "Days of the week",
+      "nameMs": "Hari dalam seminggu",
+      "pic": "📅",
+      "band": "PUCUK",
+      "lessons": [
+        {
+          "id": "days1",
+          "title": "Monday to Friday",
+          "titleMs": "Isnin hingga Jumaat",
+          "words": [
+            {
+              "id": "monday",
+              "en": "Monday",
+              "ms": "Isnin",
+              "pic": "Isn"
+            },
+            {
+              "id": "tuesday",
+              "en": "Tuesday",
+              "ms": "Selasa",
+              "pic": "Sel"
+            },
+            {
+              "id": "wednesday",
+              "en": "Wednesday",
+              "ms": "Rabu",
+              "pic": "Rab"
+            },
+            {
+              "id": "thursday",
+              "en": "Thursday",
+              "ms": "Khamis",
+              "pic": "Kha"
+            },
+            {
+              "id": "friday",
+              "en": "Friday",
+              "ms": "Jumaat",
+              "pic": "Jum"
+            }
+          ],
+          "phonics": {
+            "number": 23,
+            "sounds": [
+              {
+                "letter": "m",
+                "exampleWord": "moon",
+                "examplePic": "🌙"
+              },
+              {
+                "letter": "n",
+                "exampleWord": "nose",
+                "examplePic": "👃"
+              }
+            ],
+            "blendWords": [
+              "sun",
+              "mum",
+              "man",
+              "run",
+              "fun",
+              "met"
+            ],
+            "trickyWords": [
+              "on",
+              "day"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "day",
+                "en": "day",
+                "ms": "hari",
+                "pic": "📅"
+              },
+              "b": {
+                "id": "days",
+                "en": "days",
+                "ms": "hari-hari",
+                "pic": "📅📅"
+              },
+              "spot": "PLURAL_S"
+            },
+            {
+              "a": {
+                "id": "seed",
+                "en": "seed",
+                "ms": "biji benih",
+                "pic": "🌱"
+              },
+              "b": {
+                "id": "seat",
+                "en": "seat",
+                "ms": "tempat duduk",
+                "pic": "💺"
+              },
+              "spot": "FINAL_SOUND"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "📅",
+              "correct": "Today is Monday.",
+              "wrong": "Today Monday.",
+              "spot": "VERB_BE",
+              "hintMs": "Jangan lupa \"is\"."
+            },
+            {
+              "pic": "🏫",
+              "correct": "It is a school day.",
+              "wrong": "It is school day.",
+              "spot": "ARTICLES",
+              "hintMs": "Satu hari: guna \"a\"."
+            }
+          ],
+          "story": {
+            "title": "Adam's week",
+            "pages": [
+              {
+                "pic": "📖",
+                "text": "On Monday, Adam reads a book."
+              },
+              {
+                "pic": "⚽",
+                "text": "On Tuesday, he plays football."
+              },
+              {
+                "pic": "🎨",
+                "text": "On Wednesday, he paints."
+              },
+              {
+                "pic": "🏊",
+                "text": "On Thursday, he swims."
+              },
+              {
+                "pic": "🍢",
+                "text": "On Friday, he eats satay with Ayah. Yum!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "What does Adam do on Tuesday?",
+                "questionMs": "Adam buat apa pada hari Selasa?",
+                "options": [
+                  "🎨",
+                  "🏊",
+                  "⚽"
+                ],
+                "answerIndex": 2
+              },
+              {
+                "question": "When does Adam swim?",
+                "questionMs": "Bila Adam berenang?",
+                "options": [
+                  "Isn",
+                  "Kha",
+                  "Jum"
+                ],
+                "answerIndex": 1
+              }
+            ]
+          },
+          "parentPrompt": "Setiap pagi, tanya: \"What day is it today?\" Anak jawab: \"Today is Monday.\" Tunjuk hari itu pada kalendar.",
+          "cefr": "A1",
+          "kssrYear": "Year 2",
+          "sticker": "📅"
+        },
+        {
+          "id": "days2",
+          "title": "Saturday and Sunday",
+          "titleMs": "Sabtu dan Ahad",
+          "words": [
+            {
+              "id": "saturday",
+              "en": "Saturday",
+              "ms": "Sabtu",
+              "pic": "Sab"
+            },
+            {
+              "id": "sunday",
+              "en": "Sunday",
+              "ms": "Ahad",
+              "pic": "Ahd"
+            },
+            {
+              "id": "morning",
+              "en": "morning",
+              "ms": "pagi",
+              "pic": "🌅"
+            },
+            {
+              "id": "afternoon",
+              "en": "afternoon",
+              "ms": "petang",
+              "pic": "🌤️"
+            },
+            {
+              "id": "night",
+              "en": "night",
+              "ms": "malam",
+              "pic": "🌃"
+            }
+          ],
+          "phonics": {
+            "number": 24,
+            "sounds": [
+              {
+                "letter": "w",
+                "exampleWord": "web",
+                "examplePic": "🕸️"
+              },
+              {
+                "letter": "y",
+                "exampleWord": "yo-yo",
+                "examplePic": "🪀"
+              }
+            ],
+            "blendWords": [
+              "wet",
+              "win",
+              "wig",
+              "yes",
+              "yum",
+              "yet"
+            ],
+            "trickyWords": [
+              "we",
+              "at"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "night",
+                "en": "night",
+                "ms": "malam",
+                "pic": "🌃"
+              },
+              "b": {
+                "id": "nine",
+                "en": "nine",
+                "ms": "sembilan",
+                "pic": "9️⃣"
+              },
+              "spot": "FINAL_SOUND"
+            },
+            {
+              "a": {
+                "id": "cloud",
+                "en": "cloud",
+                "ms": "awan",
+                "pic": "☁️"
+              },
+              "b": {
+                "id": "clouds",
+                "en": "clouds",
+                "ms": "awan-awan",
+                "pic": "☁️☁️"
+              },
+              "spot": "PLURAL_S"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "🌃",
+              "correct": "The night is dark.",
+              "wrong": "The night dark.",
+              "spot": "VERB_BE",
+              "hintMs": "Jangan lupa \"is\"."
+            },
+            {
+              "pic": "⭐",
+              "correct": "I see a star.",
+              "wrong": "I see star.",
+              "spot": "ARTICLES",
+              "hintMs": "Satu bintang: guna \"a\"."
+            }
+          ],
+          "story": {
+            "title": "Two fun days",
+            "pages": [
+              {
+                "pic": "🌅",
+                "text": "It is Saturday morning. Aina rides her bicycle."
+              },
+              {
+                "pic": "🌤️",
+                "text": "In the afternoon, she plays at the park."
+              },
+              {
+                "pic": "🏖️",
+                "text": "On Sunday, Aina and her family go to the beach."
+              },
+              {
+                "pic": "🌃",
+                "text": "At night, Aina is tired. Good night, Aina!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "What does Aina ride?",
+                "questionMs": "Aina naik apa?",
+                "options": [
+                  "🚲",
+                  "🚌",
+                  "🚗"
+                ],
+                "answerIndex": 0
+              },
+              {
+                "question": "When do they go to the beach?",
+                "questionMs": "Bila mereka pergi ke pantai?",
+                "options": [
+                  "Sab",
+                  "Ahd"
+                ],
+                "answerIndex": 1
+              }
+            ]
+          },
+          "parentPrompt": "Ucap mengikut waktu: \"Good morning!\" pada waktu pagi dan \"Good night!\" sebelum tidur. Tanya: \"What do you do on Sunday?\"",
+          "cefr": "A1",
+          "kssrYear": "Year 2",
+          "sticker": "🌅"
+        }
+      ]
+    },
+    {
+      "id": "rooms",
+      "name": "Rooms",
+      "nameMs": "Bilik di rumah",
+      "pic": "🛋️",
+      "band": "PUCUK",
+      "lessons": [
+        {
+          "id": "rooms1",
+          "title": "Rooms in my house",
+          "titleMs": "Bilik di rumah saya",
+          "words": [
+            {
+              "id": "bedroom",
+              "en": "bedroom",
+              "ms": "bilik tidur",
+              "pic": "🛌"
+            },
+            {
+              "id": "bathroom",
+              "en": "bathroom",
+              "ms": "bilik air",
+              "pic": "🚿"
+            },
+            {
+              "id": "kitchen",
+              "en": "kitchen",
+              "ms": "dapur",
+              "pic": "🧑‍🍳"
+            },
+            {
+              "id": "living_room",
+              "en": "living room",
+              "ms": "ruang tamu",
+              "pic": "🛋️"
+            },
+            {
+              "id": "toilet",
+              "en": "toilet",
+              "ms": "tandas",
+              "pic": "🚽"
+            }
+          ],
+          "phonics": {
+            "number": 25,
+            "sounds": [
+              {
+                "letter": "b",
+                "exampleWord": "ball",
+                "examplePic": "⚽"
+              },
+              {
+                "letter": "d",
+                "exampleWord": "duck",
+                "examplePic": "🦆"
+              }
+            ],
+            "blendWords": [
+              "bed",
+              "bad",
+              "bud",
+              "bid",
+              "dad",
+              "dab"
+            ],
+            "trickyWords": [
+              "in",
+              "where"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "bed",
+                "en": "bed",
+                "ms": "katil",
+                "pic": "🛏️"
+              },
+              "b": {
+                "id": "beds",
+                "en": "beds",
+                "ms": "katil-katil",
+                "pic": "🛏️🛏️"
+              },
+              "spot": "PLURAL_S"
+            },
+            {
+              "a": {
+                "id": "soup",
+                "en": "soup",
+                "ms": "sup",
+                "pic": "🍲",
+                "cognate": true
+              },
+              "b": {
+                "id": "soap",
+                "en": "soap",
+                "ms": "sabun",
+                "pic": "🧼"
+              },
+              "spot": "VOWEL_LENGTH"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "🛋️",
+              "correct": "The sofa is in the living room.",
+              "wrong": "The sofa in the living room.",
+              "spot": "VERB_BE",
+              "hintMs": "Jangan lupa \"is\"."
+            },
+            {
+              "pic": "🛏️🛏️",
+              "correct": "There are two beds.",
+              "wrong": "There is two beds.",
+              "spot": "VERB_BE",
+              "hintMs": "Lebih daripada satu: guna \"are\"."
+            }
+          ],
+          "story": {
+            "title": "Where is the cat?",
+            "pages": [
+              {
+                "pic": "🐱",
+                "text": "Aina looks for Tok Wan's cat. Where is it?"
+              },
+              {
+                "pic": "🧑‍🍳",
+                "text": "Is it in the kitchen? No!"
+              },
+              {
+                "pic": "🚿",
+                "text": "Is it in the bathroom? No!"
+              },
+              {
+                "pic": "🛌",
+                "text": "It is in the bedroom. The cat is on the bed!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "Where is the cat?",
+                "questionMs": "Kucing di mana?",
+                "options": [
+                  "🧑‍🍳",
+                  "🚿",
+                  "🛌"
+                ],
+                "answerIndex": 2
+              },
+              {
+                "question": "Who looks for the cat?",
+                "questionMs": "Siapa yang mencari kucing?",
+                "options": [
+                  "👧",
+                  "👦",
+                  "👨"
+                ],
+                "answerIndex": 0
+              }
+            ]
+          },
+          "parentPrompt": "Main sorok-sorok dengan anak patung. Tanya: \"Is it in the kitchen?\" Anak jawab: \"Yes!\" atau \"No! It is in the bedroom.\"",
+          "cefr": "A1",
+          "kssrYear": "Year 2",
+          "sticker": "🛋️"
+        },
+        {
+          "id": "rooms2",
+          "title": "My new house",
+          "titleMs": "Rumah baharu saya",
+          "words": [
+            {
+              "id": "window",
+              "en": "window",
+              "ms": "tingkap",
+              "pic": "🪟"
+            },
+            {
+              "id": "television",
+              "en": "television",
+              "ms": "televisyen",
+              "pic": "📺",
+              "cognate": true
+            },
+            {
+              "id": "mirror",
+              "en": "mirror",
+              "ms": "cermin",
+              "pic": "🪞"
+            },
+            {
+              "id": "key",
+              "en": "key",
+              "ms": "kunci",
+              "pic": "🔑"
+            },
+            {
+              "id": "garden",
+              "en": "garden",
+              "ms": "taman bunga",
+              "pic": "🌻"
+            }
+          ],
+          "phonics": {
+            "number": 26,
+            "sounds": [
+              {
+                "letter": "r",
+                "exampleWord": "rabbit",
+                "examplePic": "🐇"
+              },
+              {
+                "letter": "l",
+                "exampleWord": "lion",
+                "examplePic": "🦁"
+              }
+            ],
+            "blendWords": [
+              "red",
+              "rug",
+              "rat",
+              "lid",
+              "log",
+              "leg"
+            ],
+            "trickyWords": [
+              "has",
+              "big"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "key",
+                "en": "key",
+                "ms": "kunci",
+                "pic": "🔑"
+              },
+              "b": {
+                "id": "keys",
+                "en": "keys",
+                "ms": "kunci-kunci",
+                "pic": "🔑🔑"
+              },
+              "spot": "PLURAL_S"
+            },
+            {
+              "a": {
+                "id": "goat",
+                "en": "goat",
+                "ms": "kambing",
+                "pic": "🐐"
+              },
+              "b": {
+                "id": "goal",
+                "en": "goal",
+                "ms": "gol",
+                "pic": "🥅",
+                "cognate": true
+              },
+              "spot": "FINAL_SOUND"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "🔑",
+              "correct": "This is a key.",
+              "wrong": "This is key.",
+              "spot": "ARTICLES",
+              "hintMs": "Sebut \"a\" sebelum satu benda."
+            },
+            {
+              "pic": "🪟🪟",
+              "correct": "The windows are big.",
+              "wrong": "The windows is big.",
+              "spot": "VERB_BE",
+              "hintMs": "Lebih daripada satu: guna \"are\"."
+            }
+          ],
+          "story": {
+            "title": "Ravi's new house",
+            "pages": [
+              {
+                "pic": "🔑",
+                "text": "Ravi has a new house. Ayah has the key."
+              },
+              {
+                "pic": "🪟",
+                "text": "The living room has a big window."
+              },
+              {
+                "pic": "🪞",
+                "text": "Ravi looks in the mirror. Hello, Ravi!"
+              },
+              {
+                "pic": "🌻",
+                "text": "There are flowers in the garden. Ravi is happy!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "Who has the key?",
+                "questionMs": "Siapa yang ada kunci?",
+                "options": [
+                  "👵",
+                  "👨",
+                  "👶"
+                ],
+                "answerIndex": 1
+              },
+              {
+                "question": "What is in the garden?",
+                "questionMs": "Apa yang ada di taman bunga?",
+                "options": [
+                  "🐟",
+                  "🚗",
+                  "🌻"
+                ],
+                "answerIndex": 2
+              }
+            ]
+          },
+          "parentPrompt": "Minta anak jadi pemandu pelancong di rumah: \"This is the kitchen.\" \"This is my bedroom.\" Anda jawab: \"Wow! It is nice!\"",
+          "cefr": "A1",
+          "kssrYear": "Year 2",
+          "sticker": "🔑"
+        }
+      ]
+    },
+    {
+      "id": "clothes",
+      "name": "Clothes",
+      "nameMs": "Pakaian",
+      "pic": "👕",
+      "band": "PUCUK",
+      "lessons": [
+        {
+          "id": "clothes1",
+          "title": "Get dressed",
+          "titleMs": "Pakai baju",
+          "words": [
+            {
+              "id": "tshirt",
+              "en": "T-shirt",
+              "ms": "baju-T",
+              "pic": "👕"
+            },
+            {
+              "id": "trousers",
+              "en": "trousers",
+              "ms": "seluar panjang",
+              "pic": "👖"
+            },
+            {
+              "id": "shorts",
+              "en": "shorts",
+              "ms": "seluar pendek",
+              "pic": "🩳"
+            },
+            {
+              "id": "socks",
+              "en": "socks",
+              "ms": "stoking",
+              "pic": "🧦"
+            },
+            {
+              "id": "jacket",
+              "en": "jacket",
+              "ms": "jaket",
+              "pic": "🧥",
+              "cognate": true
+            }
+          ],
+          "phonics": {
+            "number": 27,
+            "sounds": [
+              {
+                "letter": "h",
+                "exampleWord": "hat",
+                "examplePic": "🎩"
+              },
+              {
+                "letter": "j",
+                "exampleWord": "jet",
+                "examplePic": "✈️"
+              }
+            ],
+            "blendWords": [
+              "hat",
+              "hot",
+              "hug",
+              "jam",
+              "jet",
+              "jug"
+            ],
+            "trickyWords": [
+              "his",
+              "put"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "jacket",
+                "en": "jacket",
+                "ms": "jaket",
+                "pic": "🧥",
+                "cognate": true
+              },
+              "b": {
+                "id": "jackets",
+                "en": "jackets",
+                "ms": "jaket-jaket",
+                "pic": "🧥🧥"
+              },
+              "spot": "PLURAL_S"
+            },
+            {
+              "a": {
+                "id": "bell",
+                "en": "bell",
+                "ms": "loceng",
+                "pic": "🔔"
+              },
+              "b": {
+                "id": "ball",
+                "en": "ball",
+                "ms": "bola",
+                "pic": "⚽",
+                "cognate": true
+              },
+              "spot": "VOWEL_LENGTH"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "🧦",
+              "correct": "My socks are new.",
+              "wrong": "My socks is new.",
+              "spot": "VERB_BE",
+              "hintMs": "Sepasang stoking ada dua: guna \"are\"."
+            },
+            {
+              "pic": "🧥",
+              "correct": "I have a jacket.",
+              "wrong": "I have jacket.",
+              "spot": "ARTICLES",
+              "hintMs": "Satu benda: guna \"a\"."
+            }
+          ],
+          "story": {
+            "title": "Adam gets dressed",
+            "pages": [
+              {
+                "pic": "👕",
+                "text": "Adam puts on a blue T-shirt."
+              },
+              {
+                "pic": "👖",
+                "text": "Now he puts on his trousers."
+              },
+              {
+                "pic": "🧦",
+                "text": "Where are his socks? They are under the bed!"
+              },
+              {
+                "pic": "🧥",
+                "text": "It is cold on the bus. Adam takes his jacket."
+              }
+            ],
+            "questions": [
+              {
+                "question": "What colour is the T-shirt?",
+                "questionMs": "Apa warna baju-T itu?",
+                "options": [
+                  "🟥",
+                  "🟦",
+                  "🟨"
+                ],
+                "answerIndex": 1
+              },
+              {
+                "question": "What is under the bed?",
+                "questionMs": "Apa yang ada di bawah katil?",
+                "options": [
+                  "🧦",
+                  "👟",
+                  "🧢"
+                ],
+                "answerIndex": 0
+              }
+            ]
+          },
+          "parentPrompt": "Semasa anak bersiap, sebut bersama: \"Put on your T-shirt.\" \"Put on your socks.\" Kemudian tanya: \"What colour is it?\"",
+          "cefr": "A1",
+          "kssrYear": "Year 2",
+          "sticker": "👕"
+        },
+        {
+          "id": "clothes2",
+          "title": "What do you wear?",
+          "titleMs": "Kamu pakai apa?",
+          "words": [
+            {
+              "id": "shirt",
+              "en": "shirt",
+              "ms": "kemeja",
+              "pic": "👔"
+            },
+            {
+              "id": "headscarf",
+              "en": "headscarf",
+              "ms": "tudung",
+              "pic": "🧕"
+            },
+            {
+              "id": "glasses",
+              "en": "glasses",
+              "ms": "cermin mata",
+              "pic": "👓"
+            },
+            {
+              "id": "slippers",
+              "en": "slippers",
+              "ms": "selipar",
+              "pic": "🩴",
+              "cognate": true
+            },
+            {
+              "id": "boots",
+              "en": "boots",
+              "ms": "but",
+              "pic": "👢👢",
+              "cognate": true
+            }
+          ],
+          "phonics": {
+            "number": 28,
+            "sounds": [
+              {
+                "letter": "p",
+                "exampleWord": "penguin",
+                "examplePic": "🐧"
+              },
+              {
+                "letter": "f",
+                "exampleWord": "frog",
+                "examplePic": "🐸"
+              }
+            ],
+            "blendWords": [
+              "pan",
+              "fan",
+              "pin",
+              "fin",
+              "pit",
+              "fit"
+            ],
+            "trickyWords": [
+              "her",
+              "new"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "boot",
+                "en": "boot",
+                "ms": "but",
+                "pic": "👢",
+                "cognate": true
+              },
+              "b": {
+                "id": "boots",
+                "en": "boots",
+                "ms": "but",
+                "pic": "👢👢",
+                "cognate": true
+              },
+              "spot": "PLURAL_S"
+            },
+            {
+              "a": {
+                "id": "boot",
+                "en": "boot",
+                "ms": "but",
+                "pic": "👢",
+                "cognate": true
+              },
+              "b": {
+                "id": "boat",
+                "en": "boat",
+                "ms": "bot",
+                "pic": "⛵",
+                "cognate": true
+              },
+              "spot": "VOWEL_LENGTH"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "👓",
+              "correct": "These are my glasses.",
+              "wrong": "These is my glasses.",
+              "spot": "VERB_BE",
+              "hintMs": "\"These\" sentiasa dengan \"are\"."
+            },
+            {
+              "pic": "👔",
+              "correct": "He has a new shirt.",
+              "wrong": "He has new shirt.",
+              "spot": "ARTICLES",
+              "hintMs": "Satu benda: guna \"a\"."
+            }
+          ],
+          "story": {
+            "title": "A rainy walk",
+            "pages": [
+              {
+                "pic": "🧕",
+                "text": "Mum wears a new headscarf."
+              },
+              {
+                "pic": "👓",
+                "text": "Ayah wears his glasses."
+              },
+              {
+                "pic": "👢",
+                "text": "It is wet! Aina wears her boots."
+              },
+              {
+                "pic": "🌧️",
+                "text": "Aina jumps in the water. Splash! They all laugh."
+              }
+            ],
+            "questions": [
+              {
+                "question": "Who wears glasses?",
+                "questionMs": "Siapa yang pakai cermin mata?",
+                "options": [
+                  "👩",
+                  "👧",
+                  "👨"
+                ],
+                "answerIndex": 2
+              },
+              {
+                "question": "What does Aina wear?",
+                "questionMs": "Aina pakai apa?",
+                "options": [
+                  "🩴",
+                  "👢",
+                  "🧢"
+                ],
+                "answerIndex": 1
+              }
+            ]
+          },
+          "parentPrompt": "Sebelum keluar rumah, tanya: \"What do you wear today?\" Bantu anak jawab: \"I wear a T-shirt and trousers.\"",
+          "cefr": "A1",
+          "kssrYear": "Year 2",
+          "sticker": "👢"
         }
       ]
     }
