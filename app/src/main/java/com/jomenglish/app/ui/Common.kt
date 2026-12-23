@@ -131,6 +131,15 @@ fun LetterTile(letter: String, lit: Boolean, size: Dp, fontSize: TextUnit, corne
     ) { Text(letter, fontSize = fontSize, fontWeight = FontWeight.Bold) }
 }
 
+/** How many pictures a string shows: "🛏️🛏️" is 2, and joined emoji such as "🧑‍🍳" are 1. */
+private fun pictureCount(pic: String): Int {
+    val it = android.icu.text.BreakIterator.getCharacterInstance()
+    it.setText(pic)
+    var n = 0
+    while (it.next() != android.icu.text.BreakIterator.DONE) n++
+    return n
+}
+
 /** A tappable picture tile. [state]: null = neutral, true = right, false = wrong. */
 @Composable
 fun PicTile(
@@ -157,7 +166,9 @@ fun PicTile(
     ) {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             // Days have no emoji, so they show the short Malay calendar name ("Isn"), a little smaller to fit.
-            Emoji(pic, size = (size.value * if (pic.first().isLetter()) 0.38f else 0.5f).toInt())
+            // Two or more emoji ("beds") are smaller too, so neither is cut off.
+            val scale = if (pic.first().isLetter()) 0.38f else if (pictureCount(pic) > 1) 0.36f else 0.5f
+            Emoji(pic, size = (size.value * scale).toInt())
         }
         if (label != null) {
             // Long words ("basketball") get smaller letters, so they stay on one line inside the tile.
