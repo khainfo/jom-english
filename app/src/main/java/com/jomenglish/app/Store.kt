@@ -2,6 +2,7 @@ package com.jomenglish.app
 
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
+import com.jomenglish.app.data.Buddy
 import com.jomenglish.app.data.Profile
 import com.jomenglish.app.data.ReviewCard
 
@@ -79,6 +80,9 @@ class Store(context: Context) {
             },
             activeDays = (0 until days.length()).map { days.getLong(it) }.toSet(),
             secondsByDay = secs.keys().asSequence().associate { it.toLong() to secs.getInt(it) },
-        )
+        ).let {
+            // Before 0.9.0 a king always wore the crown and no hat was saved, so it keeps the crown.
+            if (!o.has("hat") && it.buddyStage == 3) it.copy(hat = Buddy.crown.pic) else it
+        }
     }
 }

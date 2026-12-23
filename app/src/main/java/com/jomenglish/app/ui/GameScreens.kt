@@ -242,9 +242,8 @@ fun ColumnScope.MemoryGame(words: List<Word>, pairs: Int, speaker: Speaker, chee
                             if (card.isPicture) {
                                 FittedPic(card.word.pic, width * 0.95f)
                             } else {
-                                val longest = card.word.en.split(" ").maxOf { it.length }
-                                Text(card.word.en, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold,
-                                    fontSize = minOf(26f, width.value * 1.45f / longest).sp)
+                                FittedLitText(card.word.en, null, MaterialTheme.typography.headlineMedium,
+                                    Modifier.width(width - 14.dp))
                             }
                         }
                     }
@@ -369,14 +368,14 @@ fun DressUpScreen(app: AppState, speaker: Speaker) {
     var jump by remember { mutableIntStateOf(0) }
     Page {
         Text("Hias Sang Kancil", style = MaterialTheme.typography.headlineMedium)
-        Text("Dress up! Kumpul ⭐ untuk topi baharu. Kamu ada ⭐ ${p.stars}.", style = MaterialTheme.typography.bodyLarge)
+        Text("Dress up! Kumpul ⭐ untuk topi baharu. Kamu ada ⭐ ${p.stars}. Belajar ${Buddy.KING_WORDS} perkataan untuk mahkota 👑.", style = MaterialTheme.typography.bodyLarge)
         Box(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
             Kancil(KancilLook(p), 120.dp, mood = if (jump > 0) Mood.HAPPY else Mood.IDLE, jump = jump)
         }
         LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(listOf(Buddy.Hat("", 0)) + Buddy.hats) { hat ->
-                val open = p.stars >= hat.stars
+            items(listOf(Buddy.Hat("", 0)) + Buddy.hats + Buddy.crown) { hat ->
+                val open = p.canWear(hat)
                 val shape = RoundedCornerShape(20.dp)
                 Column(
                     Modifier
@@ -397,7 +396,7 @@ fun DressUpScreen(app: AppState, speaker: Speaker) {
                         open -> Emoji(hat.pic, 42)
                         else -> {
                             Emoji(hat.pic, 30, Modifier.graphicsLayer { alpha = 0.35f })
-                            Text("🔒 ⭐ ${hat.stars}", style = MaterialTheme.typography.bodyMedium)
+                            Text(if (hat == Buddy.crown) "🔒 Raja" else "🔒 ⭐ ${hat.stars}", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }

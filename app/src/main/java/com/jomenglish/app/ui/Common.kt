@@ -203,10 +203,7 @@ fun PicTile(
         }
         if (label != null) {
             // Long words ("basketball") get smaller letters, so they stay on one line inside the tile.
-            val longest = label.split(" ").maxOf { it.length }
-            val style = MaterialTheme.typography.titleLarge
-            Text(label, Modifier.width(size), textAlign = TextAlign.Center,
-                style = style.copy(fontSize = minOf(style.fontSize.value, size.value * 1.8f / longest).sp))
+            FittedLitText(label, null, MaterialTheme.typography.titleLarge, Modifier.width(size))
         }
     }
 }

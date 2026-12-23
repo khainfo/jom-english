@@ -38,7 +38,7 @@ import com.jomenglish.app.data.Profile
 
 enum class Mood { IDLE, HAPPY, KIND }
 
-/** How the child's Sang Kancil looks now: 0 is the egg, 3 the king. */
+/** How the child's Sang Kancil looks now: 0 is the egg, 3 the king (who earns the crown hat). */
 data class KancilLook(val stage: Int, val hat: String) {
     constructor(p: Profile) : this(p.buddyStage, p.hat)
 }
@@ -68,7 +68,7 @@ fun Kancil(look: KancilLook, size: Dp, modifier: Modifier = Modifier, mood: Mood
             hop.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 500f))
         }
     }
-    val hat = look.hat.ifEmpty { if (look.stage == 3) "👑" else "" }
+    val hat = look.hat
     Box(modifier.size(size).graphicsLayer {
         translationY = -this.size.height * (0.03f * bob + 0.2f * hop.value)
         rotationZ = (bob - 0.5f) * 4f

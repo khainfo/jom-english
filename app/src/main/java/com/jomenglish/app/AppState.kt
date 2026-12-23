@@ -148,14 +148,19 @@ class AppState(private val store: Store) {
             p.copy(cards = cards, completedLessons = completed, activeDays = p.activeDays + day)
         }
         val after = current
-        val newHat = if (before != null && after != null) Buddy.newHat(before.stars, after.stars) else null
+        val grew = before != null && after != null && after.buddyStage > before.buddyStage
+        val newHat = when {
+            before == null || after == null -> null
+            grew && after.buddyStage == 3 -> Buddy.crown
+            else -> Buddy.newHat(before.stars, after.stars)
+        }
         // A new hat goes straight on; the child can change it on the dress-up page.
         if (newHat != null) update { it.copy(hat = newHat.pic) }
         screen = Screen.Reward(
             lessonId, stars,
             newSticker = if (lesson != null && !hadSticker) lesson.sticker else null,
             newHat = newHat?.pic,
-            buddyGrew = before != null && after != null && after.buddyStage > before.buddyStage,
+            buddyGrew = grew,
         )
     }
 }

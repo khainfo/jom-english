@@ -62,6 +62,14 @@ class FunTest {
         assertEquals(lesson.words.toSet(), GameBuilder.learnedWords(p, Random(4)).toSet())
     }
 
+    @Test fun crownComesOnlyWithTheKing() {
+        fun child(words: Int) = Profile("1", "Aina", "🐱", Band.TUNAS,
+            completedLessons = Content.lessons.associate { it.id to 3 },
+            cards = (1..words).associate { "w$it" to ReviewCard(1, 0) })
+        assertTrue(!child(Buddy.KING_WORDS - 1).canWear(Buddy.crown))
+        assertTrue(child(Buddy.KING_WORDS).canWear(Buddy.crown))
+    }
+
     @Test fun hatsUnlockWithStars() {
         assertNull(Buddy.newHat(0, 2))
         assertEquals("🎀", Buddy.newHat(2, 3)?.pic)
