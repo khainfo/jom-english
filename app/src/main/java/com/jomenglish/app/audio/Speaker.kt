@@ -9,6 +9,7 @@ import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.jomenglish.app.data.BlendWord
 import com.jomenglish.app.data.LetterSound
 import java.util.Locale
 
@@ -120,6 +121,10 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
     fun sayWord(word: String, then: (() -> Unit)? = null) =
         speak(Pronounce.single(word), english = true, rate = speed.word, then = then, mark = Highlight(word))
 
+    /** Speak a sentence shown on its own, lighting each word as it is read. */
+    fun saySentence(text: String) =
+        speak(text, english = true, rate = speed.sentence, then = null, mark = Highlight(text))
+
     /** Speak the word the child tapped in a sentence, with context for weak words. */
     fun sayWordIn(tokens: List<String>, index: Int) = say(Pronounce.wordInContext(tokens, index), slow = true)
 
@@ -174,21 +179,20 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
     }
 
     /**
-     * Sound out [word] one letter at a time, lighting each letter as its sound
-     * plays, then say the whole word with every letter lit. [sounds] has one
-     * entry per letter; a letter with no known sound is skipped.
+     * Sound out [word] one sound at a time, lighting its letters as it plays
+     * ("sh" together), then say the whole word with every letter lit. A part
+     * with no known sound is skipped.
      */
-    fun soundOut(word: String, sounds: List<LetterSound?>) = soundOutFrom(word, sounds, 0)
+    fun soundOut(word: BlendWord) = soundOutFrom(word, 0)
 
-    private fun soundOutFrom(word: String, sounds: List<LetterSound?>, from: Int) {
-        val index = (from..sounds.lastIndex).firstOrNull { sounds[it] != null }
+    private fun soundOutFrom(word: BlendWord, from: Int) {
+        val index = (from..word.parts.lastIndex).firstOrNull { word.parts[it].sound != null }
         if (index == null) {
-            sayWord(word)
+            sayWord(word.text)
             return
         }
-        playSound(sounds[index]!!, Highlight(word, index..index)) {
-            soundOutFrom(word, sounds, index + 1)
-        }
+        val part = word.parts[index]
+        playSound(part.sound!!, Highlight(word.text, part.range)) { soundOutFrom(word, index + 1) }
     }
 
     private fun speak(

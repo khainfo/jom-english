@@ -193,7 +193,7 @@ fun MapScreen(app: AppState, speaker: Speaker) {
             Spacer(Modifier.height(8.dp))
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(Content.places) { place ->
+            items(Content.placesFor(p.band)) { place ->
                 Column(
                     Modifier
                         .fillMaxWidth()

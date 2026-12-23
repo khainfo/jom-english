@@ -26,11 +26,11 @@ class ContentPackTest {
         val l = b.places[0].lessons[0]
         val badAnswer = l.copy(story = l.story.copy(questions = listOf(PictureQuestion("q", "q", listOf("x"), 3))))
         val badBlend = l.copy(phonics = l.phonics.copy(blendWords = listOf("zip")))
-        fun with(lesson: Lesson) = b.copy(places = listOf(b.places[0].copy(lessons = listOf(lesson))))
+        fun with(lesson: Lesson) = b.copy(places = listOf(b.places[0].copy(lessons = listOf(lesson))), pokok = emptyList())
         assertTrue(ContentCheck.problems(with(badAnswer)).isNotEmpty())
         assertTrue(ContentCheck.problems(with(badBlend)).isNotEmpty())
         assertTrue(ContentCheck.problems(b.copy(schema = Content.SCHEMA + 1)).isNotEmpty())
-        assertTrue(ContentCheck.problems(b.copy(places = emptyList())).isNotEmpty())
+        assertTrue(ContentCheck.problems(b.copy(places = emptyList(), pokok = emptyList())).isNotEmpty())
     }
 
     @Test fun switchingContentChangesWhatTheAppAndVoiceUse() {

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -154,8 +155,17 @@ fun PicTile(
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(size), contentAlignment = Alignment.Center) { Emoji(pic, size = (size.value * 0.5f).toInt()) }
-        if (label != null) Text(label, style = MaterialTheme.typography.titleLarge)
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            // Days have no emoji, so they show the short Malay calendar name ("Isn"), a little smaller to fit.
+            Emoji(pic, size = (size.value * if (pic.first().isLetter()) 0.38f else 0.5f).toInt())
+        }
+        if (label != null) {
+            // Long words ("basketball") get smaller letters, so they stay on one line inside the tile.
+            val longest = label.split(" ").maxOf { it.length }
+            val style = MaterialTheme.typography.titleLarge
+            Text(label, Modifier.width(size), textAlign = TextAlign.Center,
+                style = style.copy(fontSize = minOf(style.fontSize.value, size.value * 1.8f / longest).sp))
+        }
     }
 }
 

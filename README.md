@@ -1,22 +1,22 @@
 # Jom English (MVP)
 
-An offline-first Android app that helps Malay-speaking children aged 6 to 8 learn English
+An offline-first Android app that helps Malay-speaking children aged 6 to 10 learn English
 through a daily 10 to 15 minute "adventure". Built from the project's research doc.
 
 ## What's in the MVP
 
-- **Up to 3 child profiles** with an avatar, no passwords. Each child is set to the Tunas (6–7) or Pucuk (7–8) band.
+- **Up to 3 child profiles** with an avatar, no passwords. Each child is set to the Tunas (6–7), Pucuk (7–8) or Pokok (9–10) band. A Pokok child starts at the first Pokok lesson, with the younger lessons further down the map; younger children reach Pokok after their own lessons.
 - **Town map** with four places (Sekolah, Pasar malam, Kampung, Pantai) and eight lessons that unlock in order.
 - **The daily session**, with the same five steps every time:
   1. **Listen**: new words with a picture, audio and a Malay gloss. Words shared with Malay (bas, beg, kek) are marked as "almost the same as BM".
-  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words: the Blend button plays each sound with its letter lit, then the whole word. Tricky words (the, is, are, was) are flagged as sight words.
-  3. **Say it**: the phone's own speech recogniser gives a gentle 1 to 3 star score that rewards being understood, never accent. Children never get zero stars.
+  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words: the Blend button plays each sound with its letter lit, then the whole word. Letters that make one sound together (sh, ch, th, ee) share one tile and light up together. Tricky words (the, is, are, was) are flagged as sight words.
+  3. **Say it**: the phone's own speech recogniser gives a gentle 1 to 3 star score that rewards being understood, never accent. Children never get zero stars. In Pokok lessons the child says whole sentences, scored by how many of the words were heard.
   4. **Play**: Listen and point, Sound twins (ship/sheep, pen/pan, cap/cab, book/books, three/tree), sentence patterns for plural -s, is/are and a/the, and words due for review.
   5. **Read together**: a short local story (Aina, Adam, Mei Ling, Ravi, Tok Wan) read aloud with word highlighting and two picture questions. It ends with a Malay prompt for the parent.
 - **Spaced review queue**: missed words come back after 1 day. Correct recalls return after 3, 7 and then 14 days. When words are due, an "Ulang kaji" button appears on the map.
 - **Rewards**: stars, a sticker book, and a Sang Kancil buddy that grows with words learned, not with taps. The streak is forgiving: it counts days per week against a target, and it never resets.
 - **Parent area** behind a parent gate (a multiplication sum written in Malay words). It has a progress view (words learned, sounds mastered, minutes this week, next KSSR topic), a weekly tip in Malay with a WhatsApp share button, a daily time cap with a "Jumpa esok!" screen, a voice speed choice (slow by default), a Malay-helper toggle, a band setting and profile delete.
-- **Malay helper**: Malay instructions are always shown for Tunas. For Pucuk, a "BM" button shows them. It reads them aloud too if the phone has a Malay voice.
+- **Malay helper**: Malay instructions are always shown for Tunas. For Pucuk and Pokok, a "BM" button shows them. It reads them aloud too if the phone has a Malay voice.
 - **Privacy**: no ads and no analytics. Progress is stored on the phone, and speech is recognised on the device and never saved. The only network use is downloading the public lesson file (see below); nothing about the child is sent.
 - **Lesson updates over the air** (0.2.0+): see "Updating lessons" below.
 
@@ -48,6 +48,8 @@ If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK 
 | `audio/Listener.kt` | On-device speech recognition |
 | `ui/` | Compose screens |
 
+A word with no emoji can use a short text as its picture: the days show the Malay calendar names (`Isn`, `Sel`, ...).
+
 To add a lesson, add it to `content.json`. `ContentTest` and `ContentCheck` check that blend words only use sounds already taught.
 
 ## Updating lessons (no reinstall)
@@ -65,6 +67,14 @@ That is the same file the APK bundles, so there is only one copy to edit: a chan
 - Keep word and lesson `id`s stable: progress and the review queue are stored by id.
 - `schema` changes only when the app's code must change to read the file. Unknown fields are ignored, so adding optional fields is safe.
 - `"app"` names the newest APK. The home screen compares it with the installed `versionCode` to say "Versi terkini" or "Versi baharu ... tersedia", and the parent area shows a "Muat turun versi baharu" button when the installed app is older.
+
+## Letters that share a sound
+
+`blendWords` are split into one tile per letter. For words with sh, ch, th or ee, use `soundWords` in the lesson's `phonics` and split them by hand: `"sh-i-p"`, `"t-ee-th"`. The first four are shown, instead of `blendWords`.
+
+- Each part is a sound's `letter`, or its `sound` name where the same letters have two sounds: `dh` is the buzzing th, so `"dh-i-s"` shows "this".
+- Always fill `blendWords` too, with plain words such as "sit". Apps before 0.6.0 ignore `soundWords` and would split "ship" into four letters.
+- The clip for a sound is `res/raw/snd_<name>.ogg`.
 
 ## Releasing a new APK
 
@@ -94,17 +104,71 @@ Checked against KSSR (Semakan 2017) English for Year 1 and Year 2 and its Super 
 | 18 | Town: At the shop | 2 | Unit 7 Get dressed (shoes), shopping language |
 | 19 | Sports: My body | 2 | Unit 8 The robot (body parts) |
 | 20 | Sports: Sports day | 2 | Unit 5 Free time |
+| 21 | Harbour: The fish shop (sh) | 1 | DSKP Year 1 phonemes; food and shopping words |
+| 22 | Harbour: Chicken and chips (ch) | 1 | DSKP Year 1 phonemes; extends Unit 4 Lunchtime |
+| 23 | Clinic: A bad tooth (th) | 1 | DSKP Year 1 phonemes; body parts |
+| 24 | Clinic: Adam needs to sleep (ee) | 1 | DSKP Year 1 phonemes; body and health words |
+| 25-26 | Numbers: One to five, Six to ten | 1 | Introduction (numbers) |
+| 27-28 | Days of the week: Monday to Friday, Saturday and Sunday | 2 | Unit 5 Free time |
+| 29-30 | Rooms: Rooms in my house, My new house | 2 | Unit 6 The old house |
+| 31-32 | Clothes: Get dressed, What do you wear? | 2 | Unit 7 Get dressed |
 
-Phonics follows the DSKP Year 1 phoneme order: s a t p, i n m d, g o c k, e u r, h b f l, j v w x, y z qu (steps 1 to 11). Steps 12 to 20 review sounds Malay speakers mix up (short vowels, final t/d, p/b, g/k, s/z, f/v).
+Phonics follows the DSKP Year 1 phoneme order: s a t p, i n m d, g o c k, e u r, h b f l, j v w x, y z qu (steps 1 to 11). Steps 12 to 20 review sounds Malay speakers mix up (short vowels, final t/d, p/b, g/k, s/z, f/v). Steps 21 to 24 teach sh, ch, th (soft as in "thin", buzzing as in "this") and ee. Steps 25 to 32 review single sounds, including pairs that children mix up (b/d, p/f).
 
-Gaps: the DSKP's Year 1 digraphs (ch sh th ng, ai ee igh oa oo, ar or ur ow) are not taught yet, because the blend screen shows one tile per letter; teaching them needs an app update. Not covered yet: numbers as a lesson, days of the week (Unit 5), rooms (Unit 6), clothes beyond shoes and dress (Unit 7).
+Gaps: the DSKP's other Year 1 digraphs (ng, ai igh oa oo, ar or ur ow) are not taught yet. The Blend screen can show them (see "Letters that share a sound"), but each needs a recorded clip in a new APK.
 
-From January 2027, Year 1 moves to the new KP2027 curriculum (Year 2 follows in 2028). The lessons above still follow KSSR 2017 and need checking against the KP2027 Year 1 English document.
+### Pokok: Year 3 and Year 4
+
+One lesson for each textbook unit, in the same order. Phonics steps 33 to 52 practise consonant clusters (hand, stop, frog) and words with sh, ch, th and ee.
+
+| # | Lesson | Unit | Grammar |
+|---|---|---|---|
+| 33 | My new friend | Y3 U1 Welcome! | have got, can, his/her |
+| 34 | Every day | Y3 U2 Every day | present simple, want to be |
+| 35 | Right now | Y3 U3 Right now | present continuous |
+| 36 | Year in, year out | Y3 U4 Year in, year out | in + month, on + day, weather |
+| 37 | Where is it? | Y3 U5 My new house | there is/are, whose, prepositions of place |
+| 38 | Food, please! | Y3 U6 Food, please! | some, any, would like |
+| 39 | Which way? | Y3 U7 Out and about | instructions, don't, irregular plurals |
+| 40 | Where were you yesterday? | Y3 U8 Where were you yesterday? | was, were |
+| 41 | On holiday | Y3 U9 On holiday | past simple |
+| 42 | The world around us | Y3 U10 The world around us | short comparatives and superlatives |
+| 43 | Where are you from? | Y4 U1 Where are you from? | personal questions, present simple |
+| 44 | My week | Y4 U2 My week | have to, how often |
+| 45 | In the past | Y4 U3 In the past | past simple, irregular verbs |
+| 46 | Celebrations | Y4 U4 Celebrations | going to |
+| 47 | Eating right | Y4 U5 Eating right | how much/many, a few, a little |
+| 48 | Getting around safely | Y4 U6 Getting around | instructions, by bus |
+| 49 | Helping out | Y4 U7 Helping out | me, him, her, us, them |
+| 50 | Amazing animals | Y4 U8 Amazing animals | comparatives with more |
+| 51 | Get active! | Y4 U9 Get active! | superlatives |
+| 52 | What's the matter? | Y4 U10 What's the matter? | should, shouldn't |
+
+Sources: the Year 3 units and grammar come from the Ministry's "Primary Year 3 SK Scheme of Work" (Get Smart plus 3). The Year 4 units and grammar were pieced together from search summaries of the Year 4 SK Scheme of Work and teachers' material for Get Smart plus 4, because the document itself could not be opened; check them against the Year 4 book. Words, stories and sentences were written for this app, not copied from the textbooks.
+
+**Where Pokok lessons go**: in the top-level `"pokok"` list of content.json, never in `"places"`. Apps before 0.8.0 ignore `"pokok"`, but a `POKOK` band or a newer trouble spot inside `"places"` would make them reject the whole file, including the notice that a new app is out. `PokokTest` and `ContentCheck` guard this. Each Pokok lesson also has `"sentences"`, one for each word, used in Say it.
+
+### KP2027 (Year 1 from January 2027, Year 2 from 2028)
+
+Checked on 23 December 2026 against the ministry's *Dokumen Kurikulum Bahasa Inggeris Sekolah Kebangsaan Tahun 1* (uploaded 29 November 2026). It sets no topic or word list, so no lesson had to be removed or moved.
+
+| KP2027 Year 1 asks for | In the lessons |
+|---|---|
+| Level Pre-A1 (A1 Low in Year 2) | Matches: Year 1 lessons are Pre-A1, Year 2 lessons A1 or below |
+| Themes: Self, Family and Friends; Stories; Knowledge | Covered. The stories are original ones, not folk tales |
+| Topics: health, sea and land life, money, road safety | Covered by the clinic, beach, zoo, shop and town lessons |
+| Phonics groups a to g: single letters, ck, ff, ll, ss, zz, qu | All 26 letters taught; the letter pairs ck, ff, ll, ss, zz, qu are not |
+| Phonics groups h to j | sh, ch, th, ee taught; ng, ai, igh, oa, oo, ar, or, ur, ow, oi are not |
+| Blend and segment CVC and CCVC words | CVC only (no "frog", "stop") |
+| Grammar: is/are/am, a/an/the, in/on/under, pronouns, my/his/her/your/their, colours and sizes | Covered, but "am" appears only once |
+| Grammar: negatives ("I don't like frogs"), our/its, us/them, shapes, "Why?" | Not covered |
+| Greet, thank, apologise, take leave; say name and age | Only "Thank you", "Hello" and age |
+| Read signs, prices, menus and invitations; writing | Not covered (the app has no writing) |
 
 ## Known limits and next steps
 
-- **Audio**: letter sounds for all 26 letters are bundled clips in `app/src/main/res/raw/` (`snd_a.ogg` to `snd_z.ogg`) from [Phonicademy](https://phonicademy.com), free for use in apps with credit ([licence](https://phonicademy.com/audio-license)); the credit is on the Parent screen. The licence does not allow sharing the sound files on their own, so don't copy them out of this app. `tools/letter-sounds/import_phonicademy.py` makes the clips from their MP3s. Everything else (words, sentences, instructions) uses the phone's text-to-speech. A sound added later over the air with no clip (for example "sh") falls back to saying the example word twice.
+- **Audio**: sounds for all 26 letters and sh, ch, th (two sounds) and ee are bundled clips in `app/src/main/res/raw/` (`snd_a.ogg` to `snd_z.ogg`, `snd_sh.ogg` and so on) from [Phonicademy](https://phonicademy.com), free for use in apps with credit ([licence](https://phonicademy.com/audio-license)); the credit is on the Parent screen. The licence does not allow sharing the sound files on their own, so don't copy them out of this app. `tools/letter-sounds/import_phonicademy.py` makes the clips from their MP3s. Everything else (words, sentences, instructions) uses the phone's text-to-speech. A sound added later over the air with no clip (for example "ng") falls back to saying the example word twice.
 - **Pictures**: they're emoji, so the app needs no image downloads. Some newer emoji (🫘, 🛖, 🪣) may show as boxes on old phones without Google Play services. Swap in WebP illustrations later.
-- **Content**: 20 lessons in 10 places and about 100 core words (content version 2), against the MVP target of about 20 units and 400 words. See "KSSR alignment" below.
+- **Content**: 52 lessons in 26 places and about 250 core words (content version 8), against the MVP target of about 20 units and 400 words. See "KSSR alignment" below.
 - **Say it**: on-device recognition quality varies by phone. Where no recogniser exists, the child says the word aloud and taps ✔. Playing back the child's own recording is not built yet.
-- **Not built yet** (from the doc): download-by-band audio packs, cloud backup or sync beyond Android's own backup, and the Pokok band and Sentence builder (these are outside the MVP).
+- **Not built yet** (from the doc): download-by-band audio packs, cloud backup or sync beyond Android's own backup and the Sentence builder.

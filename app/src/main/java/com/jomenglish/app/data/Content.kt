@@ -29,8 +29,9 @@ object Content {
     val bundled: ContentPack by lazy { parse(bundledText) }
 
     private class Derived(val pack: ContentPack) {
-        val lessons = pack.places.flatMap { it.lessons }
+        val lessons = pack.allPlaces.flatMap { it.lessons }
         val wordsById = lessons.flatMap { l -> l.words + l.pairs.flatMap { listOf(it.a, it.b) } }.associateBy { it.id }
+        val soundsByKey = lessons.flatMap { it.phonics.sounds }.associateBy { it.key }
     }
 
     // Compose state, so screens redraw when a downloaded update is switched in.
@@ -44,11 +45,18 @@ object Content {
         derived = Derived(pack)
     }
 
-    val places: List<Place> get() = d.pack.places
+    val places: List<Place> get() = d.pack.allPlaces
 
     val lessons: List<Lesson> get() = d.lessons
 
     fun lesson(id: String): Lesson? = lessons.firstOrNull { it.id == id }
+
+    /** The places on the map, with the child's own level first for Pokok. */
+    fun placesFor(band: Band): List<Place> =
+        if (band == Band.POKOK) places.sortedBy { it.band != Band.POKOK } else places
+
+    /** The first Pokok lesson: open from the start for a child set to Pokok. */
+    val firstPokokLesson: Lesson? get() = d.pack.pokok.firstOrNull()?.lessons?.firstOrNull()
 
     fun placeOf(lessonId: String): Place? = places.firstOrNull { p -> p.lessons.any { it.id == lessonId } }
 
@@ -62,6 +70,13 @@ object Content {
         all.takeWhile { it.id != lesson.id }.flatMap { it.phonics.sounds.map { s -> s.letter } }.toSet() +
             lesson.phonics.sounds.map { it.letter }
 
+    /** Keys of the sounds taught up to and including [lesson], for [PhonicsStep.soundWords]. */
+    fun soundKeysTaughtThrough(all: List<Lesson>, lesson: Lesson): Set<String> =
+        (all.takeWhile { it.id != lesson.id } + lesson).flatMap { it.phonics.sounds.map { s -> s.key } }.toSet()
+
+    /** Every sound in the lessons, by [LetterSound.key]. */
+    val soundsByKey: Map<String, LetterSound> get() = d.soundsByKey
+
     /** Malay tips for parents; one per week, rotating. */
     val weeklyTips: List<String> get() = d.pack.weeklyTips.ifEmpty { listOf("Bacakan cerita 5 minit bersama anak setiap hari.") }
 }
@@ -74,7 +89,9 @@ object ContentCheck {
     fun problems(pack: ContentPack): List<String> {
         val out = mutableListOf<String>()
         if (pack.schema > Content.SCHEMA) out += "schema ${pack.schema} needs a newer app (this app reads ${Content.SCHEMA})"
-        val lessons = pack.places.flatMap { it.lessons }
+        if (pack.places.any { it.band == Band.POKOK }) out += "Pokok places belong in 'pokok', not 'places'"
+        if (pack.pokok.any { it.band != Band.POKOK }) out += "'pokok' may only hold Pokok places"
+        val lessons = pack.allPlaces.flatMap { it.lessons }
         if (lessons.isEmpty()) out += "no lessons"
         val ids = lessons.map { it.id }
         ids.groupBy { it }.filter { it.value.size > 1 }.keys.forEach { out += "lesson id '$it' is used twice" }
@@ -93,6 +110,11 @@ object ContentCheck {
             for (w in l.phonics.blendWords) {
                 val missing = w.map { it.toString() }.filter { it !in taught }
                 if (missing.isNotEmpty()) out += "${l.id}: blend word '$w' uses sounds not taught yet $missing"
+            }
+            val keys = Content.soundKeysTaughtThrough(lessons, l)
+            for (w in l.phonics.soundWords) {
+                val missing = w.split("-").filter { it !in keys }
+                if (missing.isNotEmpty()) out += "${l.id}: sound word '$w' uses sounds not taught yet $missing"
             }
         }
         pack.app?.let { if (!it.apkUrl.startsWith("https://")) out += "app.apkUrl must start with https://" }
