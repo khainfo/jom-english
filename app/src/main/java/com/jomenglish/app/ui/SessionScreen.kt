@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -370,6 +371,8 @@ private fun ColumnScope.SayStep(
 
     fun startListening() {
         helper.speaker.stop()
+        helper.cheer.clear()
+        stars = null
         listening = true
         listener.listen { heard ->
             listening = false
@@ -389,10 +392,17 @@ private fun ColumnScope.SayStep(
     Counter(i, total)
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Emoji(pic, 80, Modifier.popIn(i).bouncyClick { sayTarget() })
+        // Small phones need the room for a long sentence and the stars.
+        val compact = LocalConfiguration.current.screenHeightDp < 680
+        Emoji(pic, if (compact) 56 else 80, Modifier.popIn(i).bouncyClick { sayTarget() })
         SpokenWord(target, helper.speaker,
-            if (sentences.isEmpty()) MaterialTheme.typography.displayLarge else MaterialTheme.typography.headlineLarge)
-        Spacer(Modifier.height(16.dp))
+            when {
+                sentences.isEmpty() && compact -> MaterialTheme.typography.displayLarge.copy(fontSize = 50.sp)
+                sentences.isEmpty() -> MaterialTheme.typography.displayLarge
+                compact || target.length > 24 -> MaterialTheme.typography.headlineMedium
+                else -> MaterialTheme.typography.headlineLarge
+            })
+        Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             RoundIconButton("🔊") { sayTarget() }
             if (canRecognise) {
@@ -407,14 +417,14 @@ private fun ColumnScope.SayStep(
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        when {
-            listening -> Text("Sebut sekarang… (Say it now)", style = MaterialTheme.typography.titleLarge)
-            stars != null -> Box(Modifier.popIn(helper.cheer.line ?: Unit)) { StarRow(stars!!, size = 30) }
-            !canRecognise -> Text("Sebut kuat-kuat, kemudian tekan ✔", style = MaterialTheme.typography.bodyLarge)
-        }
+        Spacer(Modifier.height(8.dp))
+        stars?.let { Box(Modifier.popIn(helper.cheer.line ?: Unit)) { StarRow(it, size = 30) } }
     }
-    CheerBar(helper.cheer)
+    CheerBar(helper.cheer, waiting = when {
+        listening -> "Sebut sekarang… (Say it now)"
+        !canRecognise -> "Sebut kuat-kuat, kemudian tekan ✔"
+        else -> null
+    })
     fun stopListening() { listener.cancel(); listening = false }
     StepNav(helper, i, total, onBack?.let { { stopListening(); it() } },
         onDone = { stopListening(); onDone() }) { stopListening(); i = it }
@@ -498,6 +508,8 @@ private fun ColumnScope.PlayStep(
             is PlayItem.Pattern -> {
                 Emoji(item.q.pic, 72, Modifier.popIn(i))
                 Spacer(Modifier.height(8.dp))
+                // One size for both answers, so the letters never give the right one away.
+                val answerSize = if (item.options.any { it.length > 24 }) 22.sp else 26.sp
                 item.options.forEachIndexed { idx, sentence ->
                     val ok = sentence == item.q.correct
                     val bg = when {
@@ -516,7 +528,7 @@ private fun ColumnScope.PlayStep(
                             .clickable { choose(idx, ok, item.q.correct, item.q.hintMs) }
                             .padding(18.dp),
                     ) { Text(sentence, style = MaterialTheme.typography.headlineMedium,
-                        fontSize = if (sentence.length > 24) 22.sp else 26.sp) }
+                        fontSize = answerSize) }
                 }
             }
         }
