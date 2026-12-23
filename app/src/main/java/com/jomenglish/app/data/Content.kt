@@ -31,6 +31,7 @@ object Content {
     private class Derived(val pack: ContentPack) {
         val lessons = pack.places.flatMap { it.lessons }
         val wordsById = lessons.flatMap { l -> l.words + l.pairs.flatMap { listOf(it.a, it.b) } }.associateBy { it.id }
+        val soundsByKey = lessons.flatMap { it.phonics.sounds }.associateBy { it.key }
     }
 
     // Compose state, so screens redraw when a downloaded update is switched in.
@@ -61,6 +62,13 @@ object Content {
     fun soundsTaughtThrough(all: List<Lesson>, lesson: Lesson): Set<String> =
         all.takeWhile { it.id != lesson.id }.flatMap { it.phonics.sounds.map { s -> s.letter } }.toSet() +
             lesson.phonics.sounds.map { it.letter }
+
+    /** Keys of the sounds taught up to and including [lesson], for [PhonicsStep.soundWords]. */
+    fun soundKeysTaughtThrough(all: List<Lesson>, lesson: Lesson): Set<String> =
+        (all.takeWhile { it.id != lesson.id } + lesson).flatMap { it.phonics.sounds.map { s -> s.key } }.toSet()
+
+    /** Every sound in the lessons, by [LetterSound.key]. */
+    val soundsByKey: Map<String, LetterSound> get() = d.soundsByKey
 
     /** Malay tips for parents; one per week, rotating. */
     val weeklyTips: List<String> get() = d.pack.weeklyTips.ifEmpty { listOf("Bacakan cerita 5 minit bersama anak setiap hari.") }
@@ -93,6 +101,11 @@ object ContentCheck {
             for (w in l.phonics.blendWords) {
                 val missing = w.map { it.toString() }.filter { it !in taught }
                 if (missing.isNotEmpty()) out += "${l.id}: blend word '$w' uses sounds not taught yet $missing"
+            }
+            val keys = Content.soundKeysTaughtThrough(lessons, l)
+            for (w in l.phonics.soundWords) {
+                val missing = w.split("-").filter { it !in keys }
+                if (missing.isNotEmpty()) out += "${l.id}: sound word '$w' uses sounds not taught yet $missing"
             }
         }
         pack.app?.let { if (!it.apkUrl.startsWith("https://")) out += "app.apkUrl must start with https://" }

@@ -31,11 +31,11 @@ data class Word(
 )
 
 /**
- * One letter sound. [audio] is the name of a raw resource (res/raw/<audio>.ogg).
- * Clips for all 26 letters ship with the app (from Phonicademy, see
- * tools/letter-sounds). A
- * sound added later over the air that has no clip yet (a digraph such as
- * "sh") falls back to text-to-speech, which cannot make a pure letter sound
+ * One sound and how it is written: a letter, or letters that make one sound
+ * together ("sh"). [audio] is the name of a raw resource (res/raw/<audio>.ogg).
+ * Clips for all 26 letters and sh, ch, th, dh and ee ship with the app (from
+ * Phonicademy, see tools/letter-sounds). A
+ * sound added later over the air that has no clip yet (such as "ng") falls back to text-to-speech, which cannot make a pure letter sound
  * (it reads "sss" as "ess ess ess"), so the app says the example word twice
  * and the child hears the sound at its start.
  */
@@ -44,8 +44,15 @@ data class LetterSound(
     val letter: String,
     val exampleWord: String,
     val examplePic: String,
+    /**
+     * Set only when the same letters have a second sound: "dh" is the buzzing
+     * th of "this" (written "th"), next to the soft th of "thin".
+     */
+    val sound: String = "",
 ) {
-    val audio: String get() = "snd_$letter"
+    /** Names this sound in [PhonicsStep.soundWords] and among the clips. */
+    val key: String get() = sound.ifEmpty { letter }
+    val audio: String get() = "snd_$key"
     val fallbackSpeech: String get() = "$exampleWord. $exampleWord."
 }
 
@@ -55,6 +62,14 @@ data class PhonicsStep(
     val sounds: List<LetterSound>,
     /** Decodable words that only use sounds taught so far. */
     val blendWords: List<String>,
+    /**
+     * Decodable words split into sounds by hand, for words where letters share
+     * a sound: "sh-i-p", "dh-i-s" (this). Each part is a [LetterSound.key].
+     * When present, the Blend pages use these instead of [blendWords]. Apps
+     * before 0.6.0 don't know this field, so [blendWords] must still be filled
+     * with words of one letter per sound.
+     */
+    val soundWords: List<String> = emptyList(),
     /** Words to learn by sight, flagged as exceptions to the sound rules. */
     val trickyWords: List<String>,
 )

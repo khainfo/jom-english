@@ -47,7 +47,7 @@ data class Profile(
 
     val soundsMastered: List<String>
         get() = Content.lessons.filter { it.id in completedLessons }
-            .flatMap { l -> l.phonics.sounds.map { it.letter } }
+            .flatMap { l -> l.phonics.sounds.map { it.letter } }.distinct()
 
     fun isUnlocked(lessonId: String): Boolean {
         val idx = Content.lessons.indexOfFirst { it.id == lessonId }

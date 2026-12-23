@@ -8,13 +8,18 @@ Stops and other short sounds come said three times ("t ... t ... t"); the
 app needs one, so each file is cut at its first silence. Every clip is then
 trimmed, levelled to the same loudness and given 20 ms of lead-in.
 
-usage: python3 import_phonicademy.py MP3_DIR OUT_RAW_DIR
-       (MP3_DIR holds a.mp3 ... z.mp3, with qu.mp3 for q)
+usage: python3 import_phonicademy.py MP3_DIR OUT_RAW_DIR [SOUND ...]
+       (MP3_DIR holds the MP3s under their Phonicademy names: a.mp3, qu.mp3,
+       sh.mp3, th-voiced.mp3 ...; with no SOUND, every sound is made)
 """
 import sys, os, subprocess, numpy as np, soundfile as sf, librosa
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 SR = 22050
+
+# Clip name in the app -> name on Phonicademy, where they differ.
+SOURCE = {'q': 'qu', 'dh': 'th-voiced'}
+SOUNDS = sys.argv[3:] or list('abcdefghijklmnopqrstuvwxyz') + ['sh', 'ch', 'th', 'dh', 'ee']
 
 def first_utterance(y):
     hop = 220  # 10 ms
@@ -35,8 +40,8 @@ def first_utterance(y):
     b = min(len(y), (end + 1) * hop + 660)
     return y[a:b]
 
-for L in 'abcdefghijklmnopqrstuvwxyz':
-    name = 'qu' if L == 'q' else L
+for L in SOUNDS:
+    name = SOURCE.get(L, L)
     y, _ = librosa.load(os.path.join(SRC, name + '.mp3'), sr=SR, mono=True)
     y = first_utterance(y)
     f = int(0.01 * SR)

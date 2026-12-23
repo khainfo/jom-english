@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 5,
+  "version": 6,
   "app": {
-    "versionCode": 9,
-    "versionName": "0.5.1",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.5.1.apk",
-    "notesMs": "Butang Back untuk kembali ke halaman sebelumnya, huruf menyala apabila bunyinya disebut, dan suara lebih perlahan (boleh diubah di ruang ibu bapa)."
+    "versionCode": 11,
+    "versionName": "0.7.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.7.0.apk",
+    "notesMs": "Bunyi baharu sh, ch, th dan ee dengan 4 pelajaran baharu. 8 pelajaran baharu tentang nombor, hari, bilik dan pakaian. Juga butang Back, huruf yang menyala apabila disebut, dan suara lebih perlahan."
   },
   "places": [
     {
@@ -3361,6 +3361,665 @@
       ]
     },
     {
+      "id": "harbour",
+      "name": "Harbour",
+      "nameMs": "Pelabuhan",
+      "pic": "⚓",
+      "band": "PUCUK",
+      "lessons": [
+        {
+          "id": "harbour1",
+          "title": "The fish shop",
+          "titleMs": "Kedai ikan",
+          "words": [
+            {
+              "id": "shop",
+              "en": "shop",
+              "ms": "kedai",
+              "pic": "🏪"
+            },
+            {
+              "id": "ship",
+              "en": "ship",
+              "ms": "kapal",
+              "pic": "🚢"
+            },
+            {
+              "id": "shark",
+              "en": "shark",
+              "ms": "jerung",
+              "pic": "🦈"
+            },
+            {
+              "id": "brush",
+              "en": "brush",
+              "ms": "berus",
+              "pic": "🖌️",
+              "cognate": true
+            },
+            {
+              "id": "fish",
+              "en": "fish",
+              "ms": "ikan",
+              "pic": "🐟"
+            }
+          ],
+          "phonics": {
+            "number": 21,
+            "sounds": [
+              {
+                "letter": "sh",
+                "exampleWord": "ship",
+                "examplePic": "🚢"
+              }
+            ],
+            "blendWords": [
+              "sit",
+              "hip",
+              "pot",
+              "fin"
+            ],
+            "soundWords": [
+              "sh-i-p",
+              "sh-o-p",
+              "f-i-sh",
+              "d-i-sh"
+            ],
+            "trickyWords": [
+              "said",
+              "have"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "ship",
+                "en": "ship",
+                "ms": "kapal",
+                "pic": "🚢"
+              },
+              "b": {
+                "id": "ships",
+                "en": "ships",
+                "ms": "kapal-kapal",
+                "pic": "🚢🚢"
+              },
+              "spot": "PLURAL_S"
+            },
+            {
+              "a": {
+                "id": "cash",
+                "en": "cash",
+                "ms": "wang tunai",
+                "pic": "💵"
+              },
+              "b": {
+                "id": "cat",
+                "en": "cat",
+                "ms": "kucing",
+                "pic": "🐱"
+              },
+              "spot": "FINAL_SOUND"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "🚢🚢",
+              "correct": "two ships",
+              "wrong": "two ship",
+              "spot": "PLURAL_S",
+              "hintMs": "Lebih daripada satu? Tambah -s."
+            },
+            {
+              "pic": "🏪",
+              "correct": "This is a shop.",
+              "wrong": "This is shop.",
+              "spot": "ARTICLES",
+              "hintMs": "Sebut \"a\" sebelum satu benda."
+            }
+          ],
+          "story": {
+            "title": "The fish shop",
+            "pages": [
+              {
+                "pic": "🚢",
+                "text": "Adam sees a big ship."
+              },
+              {
+                "pic": "🏪",
+                "text": "Then he goes to the fish shop with Ayah."
+              },
+              {
+                "pic": "🐟",
+                "text": "Ayah gets six fish."
+              },
+              {
+                "pic": "🦈",
+                "text": "\"Is there a shark?\" asks Adam. \"No!\" says Ayah."
+              }
+            ],
+            "questions": [
+              {
+                "question": "What does Adam see?",
+                "questionMs": "Adam nampak apa?",
+                "options": [
+                  "🚗",
+                  "🚢",
+                  "🚌"
+                ],
+                "answerIndex": 1
+              },
+              {
+                "question": "What does Ayah get?",
+                "questionMs": "Ayah beli apa?",
+                "options": [
+                  "🐟",
+                  "🦈",
+                  "🍎"
+                ],
+                "answerIndex": 0
+              }
+            ]
+          },
+          "parentPrompt": "Letak jari di bibir dan sebut \"shhh\" bersama anak. Itulah bunyi \"sh\"! Kemudian cari benda di rumah yang ada bunyi \"sh\": shoe, brush, fish.",
+          "cefr": "A1",
+          "kssrYear": "Year 1",
+          "sticker": "🦈"
+        },
+        {
+          "id": "harbour2",
+          "title": "Chicken and chips",
+          "titleMs": "Ayam dan kentang goreng",
+          "words": [
+            {
+              "id": "chicken",
+              "en": "chicken",
+              "ms": "ayam",
+              "pic": "🍗"
+            },
+            {
+              "id": "chips",
+              "en": "chips",
+              "ms": "kentang goreng",
+              "pic": "🍟"
+            },
+            {
+              "id": "cheese",
+              "en": "cheese",
+              "ms": "keju",
+              "pic": "🧀"
+            },
+            {
+              "id": "chilli",
+              "en": "chilli",
+              "ms": "cili",
+              "pic": "🌶️",
+              "cognate": true
+            },
+            {
+              "id": "cherry",
+              "en": "cherry",
+              "ms": "ceri",
+              "pic": "🍒",
+              "cognate": true
+            }
+          ],
+          "phonics": {
+            "number": 22,
+            "sounds": [
+              {
+                "letter": "ch",
+                "exampleWord": "chicken",
+                "examplePic": "🍗"
+              }
+            ],
+            "blendWords": [
+              "hip",
+              "pin",
+              "top",
+              "rid"
+            ],
+            "soundWords": [
+              "ch-i-p",
+              "ch-i-n",
+              "ch-o-p",
+              "r-i-ch"
+            ],
+            "trickyWords": [
+              "like",
+              "do"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "watch",
+                "en": "watch",
+                "ms": "jam tangan",
+                "pic": "⌚"
+              },
+              "b": {
+                "id": "wash",
+                "en": "wash",
+                "ms": "basuh",
+                "pic": "🧼"
+              },
+              "spot": "FINAL_SOUND"
+            },
+            {
+              "a": {
+                "id": "chair",
+                "en": "chair",
+                "ms": "kerusi",
+                "pic": "🪑"
+              },
+              "b": {
+                "id": "chairs",
+                "en": "chairs",
+                "ms": "kerusi-kerusi",
+                "pic": "🪑🪑"
+              },
+              "spot": "PLURAL_S"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "🍟",
+              "correct": "The chips are hot.",
+              "wrong": "The chips is hot.",
+              "spot": "VERB_BE",
+              "hintMs": "\"Chips\" lebih daripada satu: guna \"are\"."
+            },
+            {
+              "pic": "🪑🪑",
+              "correct": "two chairs",
+              "wrong": "two chair",
+              "spot": "PLURAL_S",
+              "hintMs": "Dua kerusi: tambah -s."
+            }
+          ],
+          "story": {
+            "title": "Lunch by the sea",
+            "pages": [
+              {
+                "pic": "🍗",
+                "text": "Mei Ling has chicken and chips."
+              },
+              {
+                "pic": "🌶️",
+                "text": "Ravi has a red chilli. It is too hot!"
+              },
+              {
+                "pic": "💧",
+                "text": "He drinks lots of water."
+              },
+              {
+                "pic": "🍒",
+                "text": "Then they share the cherries. Yum!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "What is too hot?",
+                "questionMs": "Apa yang terlalu pedas?",
+                "options": [
+                  "🍒",
+                  "🍗",
+                  "🌶️"
+                ],
+                "answerIndex": 2
+              },
+              {
+                "question": "What do they share?",
+                "questionMs": "Mereka kongsi apa?",
+                "options": [
+                  "🍒",
+                  "🧀",
+                  "🍌"
+                ],
+                "answerIndex": 0
+              }
+            ]
+          },
+          "parentPrompt": "Bunyi \"ch\" sama seperti huruf \"c\" dalam \"cili\" dan \"cawan\". Semasa makan, tanya anak: \"Do you like cheese?\" Ajar dia jawab: \"Yes, I do!\" atau \"No, I don't.\"",
+          "cefr": "A1",
+          "kssrYear": "Year 1",
+          "sticker": "🍟"
+        }
+      ]
+    },
+    {
+      "id": "clinic",
+      "name": "Clinic",
+      "nameMs": "Klinik",
+      "pic": "🏥",
+      "band": "PUCUK",
+      "lessons": [
+        {
+          "id": "clinic1",
+          "title": "A bad tooth",
+          "titleMs": "Gigi sakit",
+          "words": [
+            {
+              "id": "tooth",
+              "en": "tooth",
+              "ms": "gigi",
+              "pic": "🦷"
+            },
+            {
+              "id": "mouth",
+              "en": "mouth",
+              "ms": "mulut",
+              "pic": "👄"
+            },
+            {
+              "id": "thumb",
+              "en": "thumb",
+              "ms": "ibu jari",
+              "pic": "👍"
+            },
+            {
+              "id": "bath",
+              "en": "bath",
+              "ms": "mandi",
+              "pic": "🛁"
+            },
+            {
+              "id": "three",
+              "en": "three",
+              "ms": "tiga",
+              "pic": "3️⃣"
+            }
+          ],
+          "phonics": {
+            "number": 23,
+            "sounds": [
+              {
+                "letter": "th",
+                "exampleWord": "thumb",
+                "examplePic": "👍"
+              },
+              {
+                "letter": "th",
+                "exampleWord": "this",
+                "examplePic": "👉",
+                "sound": "dh"
+              }
+            ],
+            "blendWords": [
+              "tin",
+              "hit",
+              "mop",
+              "bat"
+            ],
+            "soundWords": [
+              "th-i-n",
+              "m-o-th",
+              "dh-i-s",
+              "dh-a-t"
+            ],
+            "trickyWords": [
+              "their",
+              "were"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "three",
+                "en": "three",
+                "ms": "tiga",
+                "pic": "3️⃣"
+              },
+              "b": {
+                "id": "tree",
+                "en": "tree",
+                "ms": "pokok",
+                "pic": "🌳"
+              },
+              "spot": "TH_SOUND"
+            },
+            {
+              "a": {
+                "id": "thumb",
+                "en": "thumb",
+                "ms": "ibu jari",
+                "pic": "👍"
+              },
+              "b": {
+                "id": "thumbs",
+                "en": "thumbs",
+                "ms": "kedua-dua ibu jari",
+                "pic": "👍👍"
+              },
+              "spot": "PLURAL_S"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "👄",
+              "correct": "This is my mouth.",
+              "wrong": "This my mouth.",
+              "spot": "VERB_BE",
+              "hintMs": "Jangan lupa \"is\"."
+            },
+            {
+              "pic": "👍👍",
+              "correct": "two thumbs",
+              "wrong": "two thumb",
+              "spot": "PLURAL_S",
+              "hintMs": "Dua ibu jari: tambah -s."
+            }
+          ],
+          "story": {
+            "title": "A bad tooth",
+            "pages": [
+              {
+                "pic": "🦷",
+                "text": "Aina has a bad tooth."
+              },
+              {
+                "pic": "🏥",
+                "text": "She goes to the clinic with Mum."
+              },
+              {
+                "pic": "👄",
+                "text": "\"Open your mouth,\" says the dentist."
+              },
+              {
+                "pic": "👍",
+                "text": "Now the tooth is good. Thumbs up!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "Where does Aina go?",
+                "questionMs": "Aina pergi ke mana?",
+                "options": [
+                  "🏫",
+                  "🏖️",
+                  "🏥"
+                ],
+                "answerIndex": 2
+              },
+              {
+                "question": "What is bad?",
+                "questionMs": "Apa yang sakit?",
+                "options": [
+                  "👂",
+                  "🦷",
+                  "🦶"
+                ],
+                "answerIndex": 1
+              }
+            ]
+          },
+          "parentPrompt": "Bahasa Melayu tiada bunyi \"th\". Letak hujung lidah di antara gigi dan tiup perlahan: \"thumb, three\". Untuk \"this\" dan \"that\", buat perkara yang sama tetapi keluarkan suara. Cuba depan cermin bersama anak!",
+          "cefr": "A1",
+          "kssrYear": "Year 1",
+          "sticker": "🦷"
+        },
+        {
+          "id": "clinic2",
+          "title": "Adam needs to sleep",
+          "titleMs": "Adam perlu tidur",
+          "words": [
+            {
+              "id": "teeth",
+              "en": "teeth",
+              "ms": "gigi (lebih daripada satu)",
+              "pic": "😁"
+            },
+            {
+              "id": "feet",
+              "en": "feet",
+              "ms": "kedua-dua kaki",
+              "pic": "👣"
+            },
+            {
+              "id": "sleep",
+              "en": "sleep",
+              "ms": "tidur",
+              "pic": "😴"
+            },
+            {
+              "id": "sneeze",
+              "en": "sneeze",
+              "ms": "bersin",
+              "pic": "🤧"
+            },
+            {
+              "id": "bee",
+              "en": "bee",
+              "ms": "lebah",
+              "pic": "🐝"
+            }
+          ],
+          "phonics": {
+            "number": 24,
+            "sounds": [
+              {
+                "letter": "ee",
+                "exampleWord": "bee",
+                "examplePic": "🐝"
+              }
+            ],
+            "blendWords": [
+              "bed",
+              "fit",
+              "ten",
+              "hen"
+            ],
+            "soundWords": [
+              "b-ee",
+              "f-ee-t",
+              "sh-ee-p",
+              "t-ee-th"
+            ],
+            "trickyWords": [
+              "little",
+              "so"
+            ]
+          },
+          "pairs": [
+            {
+              "a": {
+                "id": "sheep",
+                "en": "sheep",
+                "ms": "biri-biri",
+                "pic": "🐑"
+              },
+              "b": {
+                "id": "ship",
+                "en": "ship",
+                "ms": "kapal",
+                "pic": "🚢"
+              },
+              "spot": "VOWEL_LENGTH"
+            },
+            {
+              "a": {
+                "id": "bee",
+                "en": "bee",
+                "ms": "lebah",
+                "pic": "🐝"
+              },
+              "b": {
+                "id": "bees",
+                "en": "bees",
+                "ms": "lebah-lebah",
+                "pic": "🐝🐝"
+              },
+              "spot": "PLURAL_S"
+            }
+          ],
+          "patterns": [
+            {
+              "pic": "👣",
+              "correct": "two feet",
+              "wrong": "two foots",
+              "spot": "PLURAL_S",
+              "hintMs": "Satu \"foot\", dua \"feet\". Perkataan ini tidak ikut -s."
+            },
+            {
+              "pic": "🐝",
+              "correct": "The bee is in the tree.",
+              "wrong": "The bee in the tree.",
+              "spot": "VERB_BE",
+              "hintMs": "Jangan lupa \"is\"."
+            }
+          ],
+          "story": {
+            "title": "Achoo!",
+            "pages": [
+              {
+                "pic": "🤧",
+                "text": "Adam sneezes. Achoo! Achoo!"
+              },
+              {
+                "pic": "🏥",
+                "text": "\"You need to sleep,\" says the doctor."
+              },
+              {
+                "pic": "😴",
+                "text": "Adam sleeps and sleeps."
+              },
+              {
+                "pic": "😁",
+                "text": "Now he is well. See his big smile!"
+              }
+            ],
+            "questions": [
+              {
+                "question": "What does Adam need?",
+                "questionMs": "Adam perlu buat apa?",
+                "options": [
+                  "😴",
+                  "🏃",
+                  "🏊"
+                ],
+                "answerIndex": 0
+              },
+              {
+                "question": "How is Adam now?",
+                "questionMs": "Bagaimana Adam sekarang?",
+                "options": [
+                  "🤧",
+                  "😁",
+                  "😢"
+                ],
+                "answerIndex": 1
+              }
+            ]
+          },
+          "parentPrompt": "Senyum lebar dan sebut \"eee\" panjang: \"bee, feet, sleep\". Kemudian sebut \"ship\" dan \"sheep\". Minta anak teka yang mana kapal dan yang mana biri-biri.",
+          "cefr": "A1",
+          "kssrYear": "Year 1",
+          "sticker": "🐝"
+        }
+      ]
+    },
+    {
       "id": "numbers",
       "name": "Numbers",
       "nameMs": "Nombor",
@@ -3404,7 +4063,7 @@
             }
           ],
           "phonics": {
-            "number": 21,
+            "number": 25,
             "sounds": [
               {
                 "letter": "s",
@@ -3563,7 +4222,7 @@
             }
           ],
           "phonics": {
-            "number": 22,
+            "number": 26,
             "sounds": [
               {
                 "letter": "e",
@@ -3731,7 +4390,7 @@
             }
           ],
           "phonics": {
-            "number": 23,
+            "number": 27,
             "sounds": [
               {
                 "letter": "m",
@@ -3894,7 +4553,7 @@
             }
           ],
           "phonics": {
-            "number": 24,
+            "number": 28,
             "sounds": [
               {
                 "letter": "w",
@@ -4061,7 +4720,7 @@
             }
           ],
           "phonics": {
-            "number": 25,
+            "number": 29,
             "sounds": [
               {
                 "letter": "b",
@@ -4222,7 +4881,7 @@
             }
           ],
           "phonics": {
-            "number": 26,
+            "number": 30,
             "sounds": [
               {
                 "letter": "r",
@@ -4392,7 +5051,7 @@
             }
           ],
           "phonics": {
-            "number": 27,
+            "number": 31,
             "sounds": [
               {
                 "letter": "h",
@@ -4555,7 +5214,7 @@
             }
           ],
           "phonics": {
-            "number": 28,
+            "number": 32,
             "sounds": [
               {
                 "letter": "p",

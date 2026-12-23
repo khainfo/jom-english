@@ -1,6 +1,7 @@
 # Letter-sound clips
 
-`app/src/main/res/raw/snd_<letter>.ogg` holds one phonics sound per letter:
+`app/src/main/res/raw/snd_<letter>.ogg` holds one phonics sound per letter,
+plus `sh`, `ch`, `ee`, `th` (soft, "thin") and `dh` (the buzzing th of "this"):
 the sound, not the letter name (/s/ "sss", not "ess"). The app plays the
 clip when a child taps a letter, and on the blending page.
 
@@ -16,7 +17,8 @@ them, or presenting the voice as a real named person.
 `import_phonicademy.py MP3_DIR ../../app/src/main/res/raw` builds the clips
 from their MP3s (one per sound on each phonics page of phonicademy.com):
 it keeps the first of the three repeats in the stop sounds, trims, and levels
-the loudness.
+the loudness. To add a few sounds without touching the rest, name them:
+`import_phonicademy.py MP3_DIR RAW_DIR sh ch`.
 
 ## Earlier clips: generated (0.3.0)
 
