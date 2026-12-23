@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -55,8 +56,10 @@ import com.jomenglish.app.audio.Listener
 import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.BlendWord
+import com.jomenglish.app.data.GameBuilder
 import com.jomenglish.app.data.Lesson
 import com.jomenglish.app.data.LetterSound
+import com.jomenglish.app.data.MiniGame
 import com.jomenglish.app.data.PlayBuilder
 import com.jomenglish.app.data.PlayItem
 import com.jomenglish.app.data.Review
@@ -68,11 +71,12 @@ private enum class Step(val en: String, val ms: String, val icon: String) {
     SOUND("Sound it out", "Bunyikan", "🔤"),
     SAY("Say it", "Sebut", "🎤"),
     PLAY("Play", "Main", "🎮"),
+    GAME("Bonus game", "Permainan bonus", "🎈"),
     READ("Read together", "Baca bersama", "📖"),
 }
 
 /** Shared helper state for the Malay instruction toggle. */
-private class Helper(val always: Boolean, val speaker: Speaker) {
+private class Helper(val always: Boolean, val speaker: Speaker, val cheer: Cheer) {
     var shown by mutableStateOf(false)
 }
 
@@ -84,7 +88,9 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
     var stepIndex by remember { mutableIntStateOf(0) }
     // True when the child came back from the next step, so it opens on its last page.
     var cameBack by remember { mutableStateOf(false) }
-    val helper = remember { Helper(profile.malayHelper, speaker) }
+    val helper = remember {
+        Helper(profile.malayHelper, speaker, Cheer(speaker, app.praise, KancilLook(profile), profile.malayHelper))
+    }
     val playItems = remember(lessonId) {
         val due = Review.due(profile.cards, app.today())
         if (lesson != null) PlayBuilder.forLesson(lesson, due) else PlayBuilder.review(due)
@@ -96,6 +102,7 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
 
     fun next() {
         speaker.stop()
+        helper.cheer.clear()
         cameBack = false
         if (stepIndex < steps.lastIndex) stepIndex++
         else app.finishSession(lessonId, lessonStars(correct, playItems.size), results.toMap())
@@ -103,12 +110,13 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
 
     fun back() {
         speaker.stop()
+        helper.cheer.clear()
         cameBack = true
         stepIndex--
     }
     val onBack: (() -> Unit)? = if (stepIndex > 0) ::back else null
 
-    Page {
+    WithConfetti(helper.cheer) { Page {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("✕", fontSize = 28.sp, modifier = Modifier
                 .clip(CircleShape)
@@ -142,10 +150,11 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
                     if (ok) correct++
                     if (id != null) results[id] = (results[id] ?: true) && ok
                 }, onDone = ::next)
+                Step.GAME -> GameStep(lesson!!, profile.band, helper, onBack, ::next)
                 Step.READ -> ReadStep(lesson!!, helper, onBack, ::next)
             }
         }
-    }
+    } }
 }
 
 @Composable
@@ -186,7 +195,7 @@ private fun StepNav(
 /** A lesson word that lights up while it is heard. */
 @Composable
 private fun SpokenWord(word: String, speaker: Speaker, style: TextStyle, modifier: Modifier = Modifier) =
-    LitText(word, speaker.highlight?.takeIf { it.text == word }?.range, style, modifier)
+    FittedLitText(word, speaker.highlight?.takeIf { it.text == word }?.range, style, modifier)
 
 @Composable
 private fun Counter(index: Int, total: Int) {
@@ -212,7 +221,7 @@ private fun ColumnScope.ListenStep(
     Counter(i, lesson.words.size)
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Emoji(word.pic, 120, Modifier.clickable { helper.speaker.sayWord(word.en) })
+        RowEmoji(word.pic, 120, Modifier.popIn(i).bouncyClick { helper.speaker.sayWord(word.en) })
         SpokenWord(word.en, helper.speaker, MaterialTheme.typography.displayLarge)
         if (helper.always || helper.shown || band == Band.TUNAS) {
             Text(word.ms, style = MaterialTheme.typography.titleLarge, color = JomColors.Blue)
@@ -362,12 +371,14 @@ private fun ColumnScope.SayStep(
 
     fun startListening() {
         helper.speaker.stop()
+        helper.cheer.clear()
+        stars = null
         listening = true
         listener.listen { heard ->
             listening = false
             val s = SayItScore.stars(target, heard)
             stars = s
-            helper.speaker.say(when (s) { 3 -> "Excellent!"; 2 -> "Good!"; else -> "Good try!" })
+            helper.cheer.spoke(s)
         }
     }
 
@@ -376,15 +387,22 @@ private fun ColumnScope.SayStep(
         if (ok) startListening()
     }
 
-    LaunchedEffect(i) { stars = null; sayTarget() }
+    LaunchedEffect(i) { stars = null; helper.cheer.clear(); sayTarget() }
     HelperInstruction(helper, "Listen, then say it!", "Dengar, kemudian sebut kuat-kuat!")
     Counter(i, total)
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Emoji(pic, 100)
+        // Small phones need the room for a long sentence and the stars.
+        val compact = LocalConfiguration.current.screenHeightDp < 680
+        RowEmoji(pic, if (compact) 56 else 80, Modifier.popIn(i).bouncyClick { sayTarget() })
         SpokenWord(target, helper.speaker,
-            if (sentences.isEmpty()) MaterialTheme.typography.displayLarge else MaterialTheme.typography.headlineLarge)
-        Spacer(Modifier.height(16.dp))
+            when {
+                sentences.isEmpty() && compact -> MaterialTheme.typography.displayLarge.copy(fontSize = 50.sp)
+                sentences.isEmpty() -> MaterialTheme.typography.displayLarge
+                compact || target.length > 24 -> MaterialTheme.typography.headlineMedium
+                else -> MaterialTheme.typography.headlineLarge
+            })
+        Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             RoundIconButton("🔊") { sayTarget() }
             if (canRecognise) {
@@ -395,27 +413,18 @@ private fun ColumnScope.SayStep(
             } else {
                 // No recogniser on this phone: the child says it aloud and taps.
                 RoundIconButton("✔", color = JomColors.Green) {
-                    stars = 2; helper.speaker.say("Good!")
+                    stars = 2; helper.cheer.spoke(2)
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        when {
-            listening -> Text("Sebut sekarang… (Say it now)", style = MaterialTheme.typography.titleLarge)
-            stars != null -> {
-                StarRow(stars!!)
-                Text(
-                    when (stars) {
-                        3 -> "Excellent! Jelas sekali!"
-                        2 -> "Good! Hampir tepat!"
-                        else -> "Good try! Dengar sekali lagi dan cuba lagi."
-                    },
-                    style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
-                )
-            }
-            !canRecognise -> Text("Sebut kuat-kuat, kemudian tekan ✔", style = MaterialTheme.typography.bodyLarge)
-        }
+        Spacer(Modifier.height(8.dp))
+        stars?.let { Box(Modifier.popIn(helper.cheer.line ?: Unit)) { StarRow(it, size = 30) } }
     }
+    CheerBar(helper.cheer, waiting = when {
+        listening -> "Sebut sekarang… (Say it now)"
+        !canRecognise -> "Sebut kuat-kuat, kemudian tekan ✔"
+        else -> null
+    })
     fun stopListening() { listener.cancel(); listening = false }
     StepNav(helper, i, total, onBack?.let { { stopListening(); it() } },
         onDone = { stopListening(); onDone() }) { stopListening(); i = it }
@@ -448,13 +457,14 @@ private fun ColumnScope.PlayStep(
         is PlayItem.SoundTwin -> sp.sayWord(item.target.en)
         is PlayItem.Pattern -> Unit
     }
-    LaunchedEffect(i) { prompt() }
+    LaunchedEffect(i) { helper.cheer.clear(); prompt() }
 
-    fun choose(index: Int, ok: Boolean, sayAfter: String) {
+    fun choose(index: Int, ok: Boolean, sayAfter: String, tipMs: String? = null) {
         if (i in answers) return
         answers[i] = index
         onAnswer(item.wordId, ok)
-        sp.say(if (ok) "Yes! $sayAfter" else "Oops! $sayAfter")
+        if (ok) helper.cheer.correct(sayAfter, listening = item !is PlayItem.Pattern)
+        else helper.cheer.missed(sayAfter, tipMs)
     }
 
     when (item) {
@@ -466,7 +476,8 @@ private fun ColumnScope.PlayStep(
         is PlayItem.Pattern -> HelperInstruction(helper, "Which one is right?", "Yang mana betul?")
     }
     Counter(i, items.size)
-    Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+    // Scrolls only if two long sentences and a long tip don't fit on a small phone.
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
         when (item) {
             is PlayItem.ListenPoint -> {
@@ -495,8 +506,10 @@ private fun ColumnScope.PlayStep(
                 }
             }
             is PlayItem.Pattern -> {
-                Emoji(item.q.pic, 80)
-                Spacer(Modifier.height(16.dp))
+                RowEmoji(item.q.pic, 72, Modifier.popIn(i))
+                Spacer(Modifier.height(8.dp))
+                // One size for both answers, so the letters never give the right one away.
+                val answerSize = if (item.options.any { it.length > 24 }) 22.sp else 26.sp
                 item.options.forEachIndexed { idx, sentence ->
                     val ok = sentence == item.q.correct
                     val bg = when {
@@ -507,16 +520,15 @@ private fun ColumnScope.PlayStep(
                     }
                     Box(
                         Modifier
+                            .answerMotion(if (chosen == null) null else if (ok) true else if (chosen == idx) false else null)
                             .fillMaxWidth()
                             .padding(vertical = 6.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(bg)
-                            .clickable { choose(idx, ok, item.q.correct) }
+                            .clickable { choose(idx, ok, item.q.correct, item.q.hintMs) }
                             .padding(18.dp),
-                    ) { Text(sentence, style = MaterialTheme.typography.headlineMedium) }
-                }
-                if (chosen != null && item.options[chosen] != item.q.correct) {
-                    Text("💡 ${item.q.hintMs}", style = MaterialTheme.typography.bodyLarge, color = JomColors.Blue)
+                    ) { Text(sentence, style = MaterialTheme.typography.headlineMedium,
+                        fontSize = answerSize) }
                 }
             }
         }
@@ -525,10 +537,45 @@ private fun ColumnScope.PlayStep(
             RoundIconButton("🔊") { prompt() }
         }
     }
+    CheerBar(helper.cheer)
     StepNav(helper, i, items.size, onBack, onDone, nextEnabled = chosen != null) { i = it }
 }
 
-// ---------- 5. Read together (story, questions, parent prompt) ----------
+// ---------- 5. Bonus game ----------
+
+/** A balloon or memory game with the lesson's words. Next is always on, so no child gets stuck. */
+@Composable
+private fun ColumnScope.GameStep(
+    lesson: Lesson, band: Band, helper: Helper, onBack: (() -> Unit)?, onDone: () -> Unit,
+) {
+    var finished by remember { mutableStateOf(false) }
+    val cheer = helper.cheer
+    val game = remember(lesson.id) { GameBuilder.gameFor(lesson) }
+    if (game == MiniGame.BALLOONS) {
+        HelperInstruction(helper, "Listen and pop the balloon!", "Dengar dan letupkan belon yang betul!")
+    } else {
+        HelperInstruction(helper, "Find the pairs!", "Cari gambar dan perkataan yang sama!")
+    }
+    val finish = { finished = true; cheer.finished() }
+    if (finished) {
+        Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center) {
+            Kancil(cheer.look, 150.dp, mood = Mood.HAPPY, jump = cheer.jump)
+            Text(cheer.line?.en.orEmpty(), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            if (cheer.showMalay) {
+                Text(cheer.line?.ms.orEmpty(), style = MaterialTheme.typography.bodyLarge, color = JomColors.Blue,
+                    textAlign = TextAlign.Center)
+            }
+        }
+    } else if (game == MiniGame.BALLOONS) {
+        BalloonGame(lesson.words, helper.speaker, cheer, finish)
+    } else {
+        MemoryGame(lesson.words, memoryPairs(band), helper.speaker, cheer, finish)
+    }
+    StepNav(helper, 0, 1, onBack, onDone, label = if (finished) "Next ▶" else "Skip ▶") {}
+}
+
+// ---------- 6. Read together (story, questions, parent prompt) ----------
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -547,11 +594,17 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
             HelperInstruction(helper, if (i == 0) story.title else "Read along.",
                 "Dengar dan baca bersama. Sentuh perkataan untuk dengar.")
             Counter(i, total)
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center) {
+            // It scrolls if a page is still too long, so words are never lost.
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 // A smaller picture leaves room for a longer page of text on a small phone.
-                Emoji(page.pic, if (page.text.length > 48) 76 else 110)
-                Spacer(Modifier.height(16.dp))
+                val compact = LocalConfiguration.current.screenHeightDp < 680
+                val size = when {
+                    compact -> if (page.text.length > 28) 56 else 80
+                    else -> if (page.text.length > 48) 76 else 110
+                }
+                RowEmoji(page.pic, size, Modifier.popIn(i))
+                Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
                 // Words light up as they are read (word highlighting).
                 val range = sp.spokenRange
                 FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
@@ -563,7 +616,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
                         val lit = range != null && range.first in tokenRange
                         Text(
                             token,
-                            fontSize = 30.sp,
+                            fontSize = if (compact && page.text.length > 50) 25.sp else 30.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
                                 .padding(4.dp)
@@ -581,7 +634,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
         }
         i < story.pages.size + story.questions.size -> {
             val q = story.questions[i - story.pages.size]
-            LaunchedEffect(i) { sp.say(q.question) }
+            LaunchedEffect(i) { helper.cheer.clear(); sp.say(q.question) }
             HelperInstruction(helper, q.question, q.questionMs)
             Counter(i, total)
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
@@ -593,7 +646,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
                             state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null) {
                             if (chosen == null) {
                                 answers[i] = idx
-                                sp.say(if (ok) "Yes! Well done!" else "Good try! Look at the green one.")
+                                if (ok) helper.cheer.correct() else helper.cheer.missed("Look at the green one.")
                             }
                         }
                     }
@@ -601,6 +654,7 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
                 Spacer(Modifier.height(16.dp))
                 RoundIconButton("🔊") { sp.say(q.question) }
             }
+            CheerBar(helper.cheer)
             StepNav(helper, i, total, onBack, onDone, nextEnabled = chosen != null) { i = it }
         }
         else -> {

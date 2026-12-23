@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,13 +34,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jomenglish.app.R
 
 /** Full-screen page with safe padding for status and nav bars. */
 @Composable
@@ -56,9 +61,23 @@ fun Page(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
     }
 }
 
+/**
+ * Pictures that phones from before about 2021 may not have, such as the kite and the chair
+ * (made by tools/emoji-font). Anything not in it is drawn with the phone's own emoji.
+ */
+private val PictureFont = FontFamily(Font(R.font.newer_emoji))
+
+/**
+ * The font for [pic]. Families stay with the phone, which draws them in colour (every
+ * Android has them); the picture font would split them, as it has only some of their parts.
+ */
+fun pictureFont(pic: String): FontFamily? =
+    if ("\u200d👧" in pic || "\u200d👦" in pic) null else PictureFont
+
 @Composable
 fun Emoji(text: String, size: Int = 64, modifier: Modifier = Modifier) {
-    Text(text, fontSize = size.sp, modifier = modifier, textAlign = TextAlign.Center, lineHeight = (size * 1.15).sp)
+    Text(text, fontSize = size.sp, modifier = modifier, textAlign = TextAlign.Center, lineHeight = (size * 1.15).sp,
+        fontFamily = pictureFont(text))
 }
 
 @Composable
@@ -116,6 +135,18 @@ fun LitText(text: String, lit: IntRange?, style: TextStyle, modifier: Modifier =
     )
 }
 
+/** [LitText] with letters small enough that no word breaks in the middle ("Wednesda-y"). */
+@Composable
+fun FittedLitText(text: String, lit: IntRange?, style: TextStyle, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val widest = text.split(" ").maxOf { measurer.measure(it, style, softWrap = false).size.width }
+        // A little under the full width, so rounding never pushes the last letter out.
+        val scale = minOf(1f, constraints.maxWidth * 0.98f / widest)
+        LitText(text, lit, style.copy(fontSize = style.fontSize * scale))
+    }
+}
+
 /** A white letter tile that turns yellow with a green edge while its sound plays. */
 @Composable
 fun LetterTile(letter: String, lit: Boolean, size: Dp, fontSize: TextUnit, corner: Dp, onClick: () -> Unit) {
@@ -140,6 +171,25 @@ private fun pictureCount(pic: String): Int {
     return n
 }
 
+/** A word's picture, sized to fit a square of [size]. */
+@Composable
+fun FittedPic(pic: String, size: Dp) {
+    // Days have no emoji, so they show the short Malay calendar name ("Isn"), a little smaller to fit.
+    // Two or more emoji ("beds") are smaller too, so neither is cut off.
+    val scale = if (pic.first().isLetter()) 0.38f else if (pictureCount(pic) > 1) 0.36f else 0.5f
+    Emoji(pic, size = (size.value * scale).toInt())
+}
+
+/** A picture of up to [size], made smaller when several ("🦆🦆🦆🦆") would not fit in one row. */
+@Composable
+fun RowEmoji(pic: String, size: Int, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val wide = measurer.measure(pic, TextStyle(fontSize = size.sp, fontFamily = pictureFont(pic)), softWrap = false).size.width
+        Emoji(pic, (size * minOf(1f, constraints.maxWidth * 0.96f / wide)).toInt(), modifier)
+    }
+}
+
 /** A tappable picture tile. [state]: null = neutral, true = right, false = wrong. */
 @Composable
 fun PicTile(
@@ -157,6 +207,7 @@ fun PicTile(
     }
     Column(
         modifier
+            .answerMotion(state)
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White)
             .border(4.dp, border, RoundedCornerShape(20.dp))
@@ -165,17 +216,11 @@ fun PicTile(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            // Days have no emoji, so they show the short Malay calendar name ("Isn"), a little smaller to fit.
-            // Two or more emoji ("beds") are smaller too, so neither is cut off.
-            val scale = if (pic.first().isLetter()) 0.38f else if (pictureCount(pic) > 1) 0.36f else 0.5f
-            Emoji(pic, size = (size.value * scale).toInt())
+            FittedPic(pic, size)
         }
         if (label != null) {
             // Long words ("basketball") get smaller letters, so they stay on one line inside the tile.
-            val longest = label.split(" ").maxOf { it.length }
-            val style = MaterialTheme.typography.titleLarge
-            Text(label, Modifier.width(size), textAlign = TextAlign.Center,
-                style = style.copy(fontSize = minOf(style.fontSize.value, size.value * 1.8f / longest).sp))
+            FittedLitText(label, null, MaterialTheme.typography.titleLarge, Modifier.width(size))
         }
     }
 }

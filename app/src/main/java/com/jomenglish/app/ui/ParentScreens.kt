@@ -38,6 +38,7 @@ import com.jomenglish.app.AppState
 import com.jomenglish.app.BuildConfig
 import com.jomenglish.app.ContentUpdater
 import com.jomenglish.app.Screen
+import com.jomenglish.app.audio.Fx
 import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
@@ -180,6 +181,19 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Bunyi permainan", style = MaterialTheme.typography.bodyLarge)
+                        Text("Bunyi ceria apabila anak menjawab. Suara tidak terjejas.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                    }
+                    Switch(checked = app.soundEffects, onCheckedChange = { on ->
+                        app.chooseSoundEffects(on)
+                        speaker.sfx.enabled = on
+                        speaker.sfx.play(Fx.CORRECT)
+                    })
+                }
+                Spacer(Modifier.height(6.dp))
                 Text("Peringkat", style = MaterialTheme.typography.bodyLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Band.entries.forEach { b ->
@@ -224,6 +238,8 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                 Text("Bunyi huruf (phonics) dalam aplikasi ini daripada Phonicademy.",
                     style = MaterialTheme.typography.bodyMedium)
                 Text("Phonics sounds: Phonicademy (phonicademy.com)", style = MaterialTheme.typography.bodyMedium)
+                Text("Sebahagian gambar: Noto Color Emoji, Copyright 2022 Google Inc. (SIL Open Font License 1.1, scripts.sil.org/OFL)",
+                    style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PHONICADEMY_URL))) }
                 }) { Text("Lawati phonicademy.com", color = JomColors.Blue) }

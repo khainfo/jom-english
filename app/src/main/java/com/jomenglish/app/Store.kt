@@ -2,6 +2,7 @@ package com.jomenglish.app
 
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
+import com.jomenglish.app.data.Buddy
 import com.jomenglish.app.data.Profile
 import com.jomenglish.app.data.ReviewCard
 
@@ -28,6 +29,10 @@ class Store(context: Context) {
         get() = SpeechSpeed.entries.firstOrNull { it.name == prefs.getString("speech_speed", null) } ?: SpeechSpeed.SLOW
         set(v) = prefs.edit().putString("speech_speed", v.name).apply()
 
+    var soundEffects: Boolean
+        get() = prefs.getBoolean("sound_effects", true)
+        set(v) = prefs.edit().putBoolean("sound_effects", v).apply()
+
     fun loadProfiles(): List<Profile> {
         val raw = prefs.getString("profiles", null) ?: return emptyList()
         return runCatching {
@@ -48,6 +53,7 @@ class Store(context: Context) {
         put("avatar", p.avatar)
         put("band", p.band.name)
         put("malayHelper", p.malayHelper)
+        put("hat", p.hat)
         put("completed", JSONObject().apply { p.completedLessons.forEach { (k, v) -> put(k, v) } })
         put("cards", JSONObject().apply {
             p.cards.forEach { (k, c) -> put(k, JSONArray().put(c.box).put(c.dueDay)) }
@@ -67,12 +73,16 @@ class Store(context: Context) {
             avatar = o.getString("avatar"),
             band = runCatching { Band.valueOf(o.getString("band")) }.getOrDefault(Band.TUNAS),
             malayHelper = o.optBoolean("malayHelper", true),
+            hat = o.optString("hat"),
             completedLessons = completed.keys().asSequence().associateWith { completed.getInt(it) },
             cards = cards.keys().asSequence().associateWith {
                 val a = cards.getJSONArray(it); ReviewCard(a.getInt(0), a.getLong(1))
             },
             activeDays = (0 until days.length()).map { days.getLong(it) }.toSet(),
             secondsByDay = secs.keys().asSequence().associate { it.toLong() to secs.getInt(it) },
-        )
+        ).let {
+            // Before 0.9.0 a king always wore the crown and no hat was saved, so it keeps the crown.
+            if (!o.has("hat") && it.buddyStage == 3) it.copy(hat = Buddy.crown.pic) else it
+        }
     }
 }

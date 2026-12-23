@@ -48,6 +48,9 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
 
     var speed = SpeechSpeed.SLOW
 
+    /** Game sounds. They mix with the voice and are not cut by [stop]. */
+    val sfx = Sfx(context)
+
     /** True when a Malay voice is installed for the Malay helper. */
     var malayAvailable by mutableStateOf(false)
         private set
@@ -113,6 +116,24 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
     /** Speak English. [slow] is for single words and letter sounds. */
     fun say(text: String, slow: Boolean = false, then: (() -> Unit)? = null) =
         speak(text, english = true, rate = if (slow) speed.word else speed.sentence, then = then)
+
+    /**
+     * A game sound, then [text]. The voice waits for the start of the sound, so
+     * the first word stays clear.
+     */
+    fun cheer(fx: Fx, text: String, pitch: Float = 1f) {
+        stop()
+        sfx.play(fx, pitch)
+        if (!sfx.enabled) return say(text)
+        val myTurn = turn
+        speaking = true
+        main.postDelayed({
+            if (turn == myTurn) {
+                speaking = false
+                say(text)
+            }
+        }, if (fx == Fx.FANFARE || fx == Fx.GIFT) 900L else 350L)
+    }
 
     /**
      * Speak one word shown on its own. Weak words like "the" and "a" are read
@@ -232,6 +253,7 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
 
     fun shutdown() {
         stop()
+        sfx.release()
         tts.shutdown()
     }
 }

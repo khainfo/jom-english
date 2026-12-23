@@ -6,7 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
+import com.jomenglish.app.data.Buddy
 import com.jomenglish.app.data.Content
+import com.jomenglish.app.data.PraisePicker
 import com.jomenglish.app.data.Profile
 import com.jomenglish.app.data.Review
 import java.util.TimeZone
@@ -17,7 +19,16 @@ sealed interface Screen {
     data object Map : Screen
     /** A daily adventure. lessonId == null means a review-only round. */
     data class Session(val lessonId: String?) : Screen
-    data class Reward(val lessonId: String?, val stars: Int, val newSticker: String?) : Screen
+    data class Reward(
+        val lessonId: String?,
+        val stars: Int,
+        val newSticker: String?,
+        val newHat: String? = null,
+        val buddyGrew: Boolean = false,
+    ) : Screen
+    /** Free bonus games with words from finished lessons. */
+    data object Games : Screen
+    data object DressUp : Screen
     data object Stickers : Screen
     data object TimeUp : Screen
     data class ParentGate(val then: Screen) : Screen
@@ -37,6 +48,12 @@ class AppState(private val store: Store) {
 
     var speechSpeed by mutableStateOf(store.speechSpeed)
         private set
+
+    var soundEffects by mutableStateOf(store.soundEffects)
+        private set
+
+    /** Kept for the whole time the app is open, so praise does not start over each lesson. */
+    val praise = PraisePicker()
 
     /** Set by the activity so time only counts while the app is on screen. */
     var resumed = false
@@ -97,11 +114,16 @@ class AppState(private val store: Store) {
         speechSpeed = speed; store.speechSpeed = speed
     }
 
+    fun chooseSoundEffects(on: Boolean) {
+        soundEffects = on; store.soundEffects = on
+    }
+
     /** Called every few seconds; counts play time for the parent view and time cap. */
     fun tick(seconds: Int) {
         if (!resumed || currentId == null) return
         val s = screen
-        if (s is Screen.Map || s is Screen.Session || s is Screen.Reward || s is Screen.Stickers) {
+        if (s is Screen.Map || s is Screen.Session || s is Screen.Reward || s is Screen.Stickers ||
+            s is Screen.Games || s is Screen.DressUp) {
             val day = today()
             update { it.copy(secondsByDay = it.secondsByDay + (day to it.secondsToday(day) + seconds)) }
             if (s is Screen.Map && overDailyCap()) screen = Screen.TimeUp
@@ -115,6 +137,7 @@ class AppState(private val store: Store) {
     fun finishSession(lessonId: String?, stars: Int, results: Map<String, Boolean>) {
         val day = today()
         val lesson = lessonId?.let { Content.lesson(it) }
+        val before = current
         val hadSticker = lesson != null && current?.completedLessons?.containsKey(lesson.id) == true
         update { p ->
             var cards = p.cards
@@ -124,6 +147,20 @@ class AppState(private val store: Store) {
             else p.completedLessons + (lesson.id to maxOf(stars, p.completedLessons[lesson.id] ?: 0))
             p.copy(cards = cards, completedLessons = completed, activeDays = p.activeDays + day)
         }
-        screen = Screen.Reward(lessonId, stars, if (lesson != null && !hadSticker) lesson.sticker else null)
+        val after = current
+        val grew = before != null && after != null && after.buddyStage > before.buddyStage
+        val newHat = when {
+            before == null || after == null -> null
+            grew && after.buddyStage == 3 -> Buddy.crown
+            else -> Buddy.newHat(before.stars, after.stars)
+        }
+        // A new hat goes straight on; the child can change it on the dress-up page.
+        if (newHat != null) update { it.copy(hat = newHat.pic) }
+        screen = Screen.Reward(
+            lessonId, stars,
+            newSticker = if (lesson != null && !hadSticker) lesson.sticker else null,
+            newHat = newHat?.pic,
+            buddyGrew = grew,
+        )
     }
 }
