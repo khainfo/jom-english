@@ -64,7 +64,14 @@ That is the same file the APK bundles, so there is only one copy to edit: a chan
 - To publish: edit `app/src/main/resources/jom/content.json` on `main` (on github.com, open the file and click the pencil), add 1 to `"version"`, commit. Phones pick it up within about 30 minutes of opening the app (GitHub caches for up to 5 minutes).
 - Keep word and lesson `id`s stable: progress and the review queue are stored by id.
 - `schema` changes only when the app's code must change to read the file. Unknown fields are ignored, so adding optional fields is safe.
-- Optional `"app": {"versionCode": 4, "versionName": "0.3.0", "apkUrl": "https://...", "notesMs": "..."}` shows parents a "Muat turun versi baharu" button in the parent area when their app is older.
+- `"app"` names the newest APK. The home screen compares it with the installed `versionCode` to say "Versi terkini" or "Versi baharu ... tersedia", and the parent area shows a "Muat turun versi baharu" button when the installed app is older.
+
+## Releasing a new APK
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. In `content.json`, set `"app"` to the same numbers, point `apkUrl` at `apk/jom-english-<version>.apk` on `main`, and add 1 to `"version"`. `AppStatusTest` fails if the numbers differ.
+3. Build with the project's own signing key (the APK from GitHub Actions has a different key and will not install over the old app).
+4. Commit the APK in `apk/` (replacing the old one) in the same pull request, so phones are told about it only once it can be downloaded.
 
 ## KSSR alignment
 

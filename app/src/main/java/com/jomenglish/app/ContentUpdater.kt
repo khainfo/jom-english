@@ -6,9 +6,11 @@ import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.jomenglish.app.data.AppStatus
 import com.jomenglish.app.data.Content
 import com.jomenglish.app.data.ContentCheck
 import com.jomenglish.app.data.ContentPack
+import com.jomenglish.app.data.appStatus
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -21,7 +23,7 @@ import java.net.URL
  *   download, or the copy bundled in the APK, whichever has the higher
  *   version. With no internet it simply keeps using that.
  * - It checks [BuildConfig.CONTENT_URL] when the app opens or comes back to
- *   the front, at most every [MIN_GAP_MS]. It sends nothing about the child:
+ *   the front, at most every [MIN_GAP_MS] (sooner if the last check failed). It sends nothing about the child:
  *   it is a plain download of one public file.
  * - A downloaded file that fails [ContentCheck] is ignored.
  * - A new file is switched in only on the profile or map screen, never in
@@ -31,7 +33,10 @@ class ContentUpdater(context: Context) {
     private val main = Handler(Looper.getMainLooper())
     private val cacheFile = File(context.filesDir, "content.json")
     private val prefs = context.getSharedPreferences("content_update", Context.MODE_PRIVATE)
-    @Volatile private var running = false
+
+    /** True while a check is running. Read and set on the main thread only. */
+    var checking by mutableStateOf(false)
+        private set
 
     /** A good download waiting to be switched in. */
     var pending by mutableStateOf<ContentPack?>(null)
@@ -42,6 +47,11 @@ class ContentUpdater(context: Context) {
         private set
     var lastError by mutableStateOf(prefs.getString("last_error", null))
         private set
+
+    /** Is the installed app the newest one? Shown on the home screen. */
+    val appStatus: AppStatus
+        get() = appStatus(BuildConfig.VERSION_CODE, (pending ?: Content.pack).app, checking,
+            checkedOk = lastCheck != 0L && lastError == null)
 
     /** Call once at start-up, before the first screen. */
     fun loadCached() {
@@ -59,14 +69,14 @@ class ContentUpdater(context: Context) {
 
     fun checkIfDue(force: Boolean = false) {
         val url = BuildConfig.CONTENT_URL
-        if (url.isBlank() || running) return
-        if (!force && System.currentTimeMillis() - lastCheck < MIN_GAP_MS) return
-        running = true
+        if (url.isBlank() || checking) return
+        if (!force && lastError == null && System.currentTimeMillis() - lastCheck < MIN_GAP_MS) return
+        checking = true
         Thread {
             val error = runCatching { download(url) }.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
             val now = System.currentTimeMillis()
             prefs.edit().putLong("last_check", now).putString("last_error", error).apply()
-            main.post { lastCheck = now; lastError = error; running = false }
+            main.post { lastCheck = now; lastError = error; checking = false }
         }.start()
     }
 

@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 when (s) {
-                    Screen.Profiles -> ProfilesScreen(app)
+                    Screen.Profiles -> ProfilesScreen(app, updater)
                     Screen.NewProfile -> NewProfileScreen(app)
                     Screen.Map -> MapScreen(app, speaker)
                     is Screen.Session -> SessionScreen(app, s.lessonId, speaker, listener)
