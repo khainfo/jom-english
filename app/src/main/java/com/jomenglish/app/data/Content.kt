@@ -29,7 +29,7 @@ object Content {
     val bundled: ContentPack by lazy { parse(bundledText) }
 
     private class Derived(val pack: ContentPack) {
-        val lessons = pack.places.flatMap { it.lessons }
+        val lessons = pack.allPlaces.flatMap { it.lessons }
         val wordsById = lessons.flatMap { l -> l.words + l.pairs.flatMap { listOf(it.a, it.b) } }.associateBy { it.id }
         val soundsByKey = lessons.flatMap { it.phonics.sounds }.associateBy { it.key }
     }
@@ -45,11 +45,18 @@ object Content {
         derived = Derived(pack)
     }
 
-    val places: List<Place> get() = d.pack.places
+    val places: List<Place> get() = d.pack.allPlaces
 
     val lessons: List<Lesson> get() = d.lessons
 
     fun lesson(id: String): Lesson? = lessons.firstOrNull { it.id == id }
+
+    /** The places on the map, with the child's own level first for Pokok. */
+    fun placesFor(band: Band): List<Place> =
+        if (band == Band.POKOK) places.sortedBy { it.band != Band.POKOK } else places
+
+    /** The first Pokok lesson: open from the start for a child set to Pokok. */
+    val firstPokokLesson: Lesson? get() = d.pack.pokok.firstOrNull()?.lessons?.firstOrNull()
 
     fun placeOf(lessonId: String): Place? = places.firstOrNull { p -> p.lessons.any { it.id == lessonId } }
 
@@ -82,7 +89,9 @@ object ContentCheck {
     fun problems(pack: ContentPack): List<String> {
         val out = mutableListOf<String>()
         if (pack.schema > Content.SCHEMA) out += "schema ${pack.schema} needs a newer app (this app reads ${Content.SCHEMA})"
-        val lessons = pack.places.flatMap { it.lessons }
+        if (pack.places.any { it.band == Band.POKOK }) out += "Pokok places belong in 'pokok', not 'places'"
+        if (pack.pokok.any { it.band != Band.POKOK }) out += "'pokok' may only hold Pokok places"
+        val lessons = pack.allPlaces.flatMap { it.lessons }
         if (lessons.isEmpty()) out += "no lessons"
         val ids = lessons.map { it.id }
         ids.groupBy { it }.filter { it.value.size > 1 }.keys.forEach { out += "lesson id '$it' is used twice" }

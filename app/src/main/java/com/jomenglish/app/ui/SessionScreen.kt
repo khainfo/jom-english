@@ -345,10 +345,15 @@ private fun ColumnScope.SayStep(
     lesson: Lesson, helper: Helper, listener: Listener, fromEnd: Boolean, onBack: (() -> Unit)?, onDone: () -> Unit,
 ) {
     val context = LocalContext.current
-    var i by remember { mutableIntStateOf(if (fromEnd) lesson.words.lastIndex else 0) }
+    // Older children say whole sentences; younger ones say the words.
+    val sentences = lesson.sentences
+    val total = if (sentences.isEmpty()) lesson.words.size else sentences.size
+    var i by remember { mutableIntStateOf(if (fromEnd) total - 1 else 0) }
     var listening by remember { mutableStateOf(false) }
     var stars by remember { mutableStateOf<Int?>(null) }
-    val word = lesson.words[i]
+    val target = if (sentences.isEmpty()) lesson.words[i].en else sentences[i].text
+    val pic = if (sentences.isEmpty()) lesson.words[i].pic else sentences[i].pic
+    fun sayTarget() = if (sentences.isEmpty()) helper.speaker.sayWord(target) else helper.speaker.saySentence(target)
     val canRecognise = remember { listener.available }
     var hasMic by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
@@ -360,7 +365,7 @@ private fun ColumnScope.SayStep(
         listening = true
         listener.listen { heard ->
             listening = false
-            val s = SayItScore.stars(word.en, heard)
+            val s = SayItScore.stars(target, heard)
             stars = s
             helper.speaker.say(when (s) { 3 -> "Excellent!"; 2 -> "Good!"; else -> "Good try!" })
         }
@@ -371,16 +376,17 @@ private fun ColumnScope.SayStep(
         if (ok) startListening()
     }
 
-    LaunchedEffect(i) { stars = null; helper.speaker.sayWord(word.en) }
+    LaunchedEffect(i) { stars = null; sayTarget() }
     HelperInstruction(helper, "Listen, then say it!", "Dengar, kemudian sebut kuat-kuat!")
-    Counter(i, lesson.words.size)
+    Counter(i, total)
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Emoji(word.pic, 100)
-        SpokenWord(word.en, helper.speaker, MaterialTheme.typography.displayLarge)
+        Emoji(pic, 100)
+        SpokenWord(target, helper.speaker,
+            if (sentences.isEmpty()) MaterialTheme.typography.displayLarge else MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            RoundIconButton("🔊") { helper.speaker.sayWord(word.en) }
+            RoundIconButton("🔊") { sayTarget() }
             if (canRecognise) {
                 RoundIconButton(if (listening) "👂" else "🎤", color = if (listening) JomColors.Red else JomColors.Green) {
                     if (listening) return@RoundIconButton
@@ -411,7 +417,7 @@ private fun ColumnScope.SayStep(
         }
     }
     fun stopListening() { listener.cancel(); listening = false }
-    StepNav(helper, i, lesson.words.size, onBack?.let { { stopListening(); it() } },
+    StepNav(helper, i, total, onBack?.let { { stopListening(); it() } },
         onDone = { stopListening(); onDone() }) { stopListening(); i = it }
 }
 
@@ -467,7 +473,7 @@ private fun ColumnScope.PlayStep(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     item.options.forEachIndexed { idx, w ->
                         val ok = w.pic == item.target.pic
-                        PicTile(w.pic, if (band == Band.PUCUK || chosen != null) w.en else null,
+                        PicTile(w.pic, if (band != Band.TUNAS || chosen != null) w.en else null,
                             state = if (chosen == null) null else if (ok) true else if (chosen == idx) false else null,
                             size = 88.dp) { choose(idx, ok, "${item.target.en}.") }
                     }

@@ -121,7 +121,7 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                 Stat("Pelajaran selesai", "${p.completedLessons.size} / ${Content.lessons.size}")
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (next == null) "Semua pelajaran MVP selesai! 🎉"
+                    if (next == null) "Semua pelajaran selesai! 🎉"
                     else "Seterusnya: ${place?.nameMs} – ${next.titleMs} (${next.kssrYear} KSSR, ${next.cefr})",
                     style = MaterialTheme.typography.bodyMedium,
                 )

@@ -52,11 +52,14 @@ data class Profile(
     fun isUnlocked(lessonId: String): Boolean {
         val idx = Content.lessons.indexOfFirst { it.id == lessonId }
         if (idx <= 0) return idx == 0
+        // A child who starts at 9 or 10 need not finish the younger lessons first.
+        if (band == Band.POKOK && lessonId == Content.firstPokokLesson?.id) return true
         return Content.lessons[idx - 1].id in completedLessons
     }
 
     /** The next lesson to play, or null when all are done. */
-    val nextLesson: Lesson? get() = Content.lessons.firstOrNull { it.id !in completedLessons }
+    val nextLesson: Lesson?
+        get() = Content.placesFor(band).flatMap { it.lessons }.firstOrNull { it.id !in completedLessons }
 
     /** The buddy (Sang Kancil) grows with learning, not tapping. */
     val buddyStage: Int get() = when {
@@ -109,6 +112,7 @@ object SayItScore {
     /** 3 = understood clearly, 2 = close, 1 = good try. Never 0. */
     fun stars(target: String, heard: List<String>): Int {
         val t = norm(target)
+        if (t.count { it == ' ' } >= 2) return heard.maxOfOrNull { sentenceStars(t, norm(it)) } ?: 1
         var best = 1
         for (h in heard.map(::norm)) {
             if (h == t || h.split(" ").contains(t) || h.replace(" ", "") == t.replace(" ", "")) return 3
@@ -116,6 +120,18 @@ object SayItScore {
             if (words.any { levenshtein(it, t) <= maxOf(1, (t.length + 2) / 3) }) best = 2
         }
         return best
+    }
+
+    /** A sentence counts by how many of its words were heard, in any order. */
+    private fun sentenceStars(target: String, heard: String): Int {
+        val left = heard.split(" ").toMutableList()
+        val words = target.split(" ")
+        val hits = words.count { left.remove(it) }
+        return when {
+            hits * 10 >= words.size * 8 -> 3
+            hits * 2 >= words.size -> 2
+            else -> 1
+        }
     }
 }
 
