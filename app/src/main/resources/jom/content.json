@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "version": 8,
+  "version": 9,
   "app": {
-    "versionCode": 12,
-    "versionName": "0.8.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.8.0.apk",
+    "versionCode": 13,
+    "versionName": "0.8.1",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.8.1.apk",
     "notesMs": "Peringkat baharu Pokok untuk umur 9 hingga 10 (Tahun 3 dan 4) dengan 20 pelajaran. Bunyi baharu sh, ch, th dan ee dengan 4 pelajaran baharu. 8 pelajaran baharu tentang nombor, hari, bilik dan pakaian. Juga butang Back, huruf yang menyala apabila disebut, dan suara lebih perlahan."
   },
   "places": [
