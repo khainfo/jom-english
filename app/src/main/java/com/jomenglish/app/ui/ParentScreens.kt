@@ -233,9 +233,9 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
             }
             Card {
                 Text("Penghargaan", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
-                // Credit for the letter-sound clips, as Phonicademy asks
+                // Credit for the letter-sound and word clips, as Phonicademy asks
                 // (phonicademy.com/audio-license); used with their approval.
-                Text("Bunyi huruf (phonics) dalam aplikasi ini daripada Phonicademy.",
+                Text("Bunyi huruf (phonics) dan rakaman banyak perkataan dalam aplikasi ini daripada Phonicademy.",
                     style = MaterialTheme.typography.bodyMedium)
                 Text("Phonics sounds: Phonicademy (phonicademy.com)", style = MaterialTheme.typography.bodyMedium)
                 Text("Sebahagian gambar: Noto Color Emoji, Copyright 2022 Google Inc. (SIL Open Font License 1.1, scripts.sil.org/OFL)",

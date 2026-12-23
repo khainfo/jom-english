@@ -20,6 +20,19 @@ it keeps the first of the three repeats in the stop sounds, trims, and levels
 the loudness. To add a few sounds without touching the rest, name them:
 `import_phonicademy.py MP3_DIR RAW_DIR sh ch`.
 
+## Word clips: Phonicademy (since 0.10.0)
+
+`w_<word>.ogg` is a single word in Phonicademy's British voice, under the same
+licence and credit. `import_words.py MP3_DIR ../../app/src/main/res/raw` builds
+them. The MP3s are the "UK" example-word buttons on phonicademy.com; only words
+that a page there plays were used. About 200 of the 550 words the lessons teach
+have no recording there (such as "teacher" and "banana") and stay with the
+phone's voice. The script lists the recordings it rejects as cut short.
+
+Checked by measurement only (length, loudness, cut-off starts and ends). The
+licence doesn't allow testing AI models on the files, so they were not run
+through speech recognition. A person should listen on a phone.
+
 ## Earlier clips: generated (0.3.0)
 
 The rest of this page describes the first set, cut from a text-to-speech
