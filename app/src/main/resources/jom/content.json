@@ -2,10 +2,10 @@
   "schema": 1,
   "version": 4,
   "app": {
-    "versionCode": 8,
-    "versionName": "0.5.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.5.0.apk",
-    "notesMs": "Butang Back untuk kembali ke halaman sebelumnya, dan huruf menyala apabila bunyinya disebut."
+    "versionCode": 9,
+    "versionName": "0.5.1",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.5.1.apk",
+    "notesMs": "Butang Back untuk kembali ke halaman sebelumnya, huruf menyala apabila bunyinya disebut, dan suara lebih perlahan (boleh diubah di ruang ibu bapa)."
   },
   "places": [
     {

@@ -4,6 +4,8 @@ import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +38,8 @@ import com.jomenglish.app.AppState
 import com.jomenglish.app.BuildConfig
 import com.jomenglish.app.ContentUpdater
 import com.jomenglish.app.Screen
+import com.jomenglish.app.audio.Speaker
+import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.Content
 import kotlin.random.Random
@@ -91,8 +95,9 @@ private fun Stat(label: String, value: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ParentScreen(app: AppState, updater: ContentUpdater) {
+fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
     val p = app.current ?: run { app.screen = Screen.Profiles; return }
     val context = LocalContext.current
     val today = app.today()
@@ -137,7 +142,7 @@ fun ParentScreen(app: AppState, updater: ContentUpdater) {
                 Text("Tetapan", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
                 Spacer(Modifier.height(6.dp))
                 Text("Had masa sehari", style = MaterialTheme.typography.bodyLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(10, 15, 20, 30, 0).forEach { m ->
                         FilterChip(selected = app.dailyCapMinutes == m, onClick = { app.setDailyCap(m) },
                             label = { Text(if (m == 0) "Tiada" else "$m min") })
@@ -145,7 +150,7 @@ fun ParentScreen(app: AppState, updater: ContentUpdater) {
                 }
                 Spacer(Modifier.height(6.dp))
                 Text("Sasaran hari seminggu", style = MaterialTheme.typography.bodyLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(3, 4, 5, 7).forEach { d ->
                         FilterChip(selected = app.weeklyTargetDays == d, onClick = { app.setWeeklyTarget(d) },
                             label = { Text("$d hari") })
@@ -161,8 +166,21 @@ fun ParentScreen(app: AppState, updater: ContentUpdater) {
                     Switch(checked = p.malayHelper, onCheckedChange = { on -> app.update { it.copy(malayHelper = on) } })
                 }
                 Spacer(Modifier.height(6.dp))
+                Text("Kelajuan suara", style = MaterialTheme.typography.bodyLarge)
+                Text("Tekan untuk pilih dan dengar contoh.",
+                    style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SpeechSpeed.entries.forEach { s ->
+                        FilterChip(selected = app.speechSpeed == s, onClick = {
+                            app.chooseSpeechSpeed(s)
+                            speaker.speed = s
+                            speaker.say("The cat is small.")
+                        }, label = { Text(s.labelMs) })
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
                 Text("Peringkat", style = MaterialTheme.typography.bodyLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Band.entries.forEach { b ->
                         FilterChip(selected = p.band == b, onClick = { app.update { it.copy(band = b) } },
                             label = { Text("${b.label} (${b.ages})") })

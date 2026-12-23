@@ -12,6 +12,17 @@ import androidx.compose.runtime.setValue
 import com.jomenglish.app.data.LetterSound
 import java.util.Locale
 
+/**
+ * How fast the app speaks, chosen in the parent area. [word] and [sentence]
+ * are text-to-speech rates (1 = the phone's normal voice). [letterMs] is the
+ * least time each letter sound gets on screen; many clips last only 0.25 s.
+ */
+enum class SpeechSpeed(val labelMs: String, val word: Float, val sentence: Float, val letterMs: Long) {
+    VERY_SLOW("Sangat perlahan", 0.35f, 0.45f, 1500),
+    SLOW("Perlahan", 0.5f, 0.6f, 1100),
+    NORMAL("Biasa", 0.7f, 0.85f, 700),
+}
+
 /** The part of an on-screen word that is being heard: characters [range] of [text]. */
 data class Highlight(val text: String, val range: IntRange) {
     constructor(text: String) : this(text, text.indices)
@@ -33,6 +44,8 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
 
     /** Goes up on every [stop], so late callbacks from older audio are ignored. */
     private var turn = 0
+
+    var speed = SpeechSpeed.SLOW
 
     /** True when a Malay voice is installed for the Malay helper. */
     var malayAvailable by mutableStateOf(false)
@@ -98,14 +111,14 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
 
     /** Speak English. [slow] is for single words and letter sounds. */
     fun say(text: String, slow: Boolean = false, then: (() -> Unit)? = null) =
-        speak(text, english = true, rate = if (slow) 0.7f else 0.85f, then = then)
+        speak(text, english = true, rate = if (slow) speed.word else speed.sentence, then = then)
 
     /**
      * Speak one word shown on its own. Weak words like "the" and "a" are read
      * inside a short phrase so the child hears the natural sound.
      */
     fun sayWord(word: String, then: (() -> Unit)? = null) =
-        speak(Pronounce.single(word), english = true, rate = 0.7f, then = then, mark = Highlight(word))
+        speak(Pronounce.single(word), english = true, rate = speed.word, then = then, mark = Highlight(word))
 
     /** Speak the word the child tapped in a sentence, with context for weak words. */
     fun sayWordIn(tokens: List<String>, index: Int) = say(Pronounce.wordInContext(tokens, index), slow = true)
@@ -134,17 +147,18 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
     fun playSound(sound: LetterSound, mark: Highlight = Highlight(sound.letter), then: (() -> Unit)? = null) {
         val id = clipId(sound.audio)
         if (id == 0) {
-            speak(sound.fallbackSpeech, english = true, rate = 0.7f, then = then, mark = mark)
+            speak(sound.fallbackSpeech, english = true, rate = speed.word, then = then, mark = mark)
             return
         }
         stop()
         val myTurn = turn
         val mp = MediaPlayer.create(context, id)
         if (mp == null) {
-            speak(sound.fallbackSpeech, english = true, rate = 0.7f, then = then, mark = mark)
+            speak(sound.fallbackSpeech, english = true, rate = speed.word, then = then, mark = mark)
             return
         }
         player = mp
+        val length = mp.duration
         speaking = true
         highlight = mark
         onDone = then
@@ -152,7 +166,8 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
             it.release()
             if (turn == myTurn) {
                 player = null
-                finish()
+                // Keep the letter lit, with a pause before anything follows.
+                main.postDelayed({ if (turn == myTurn) finish() }, maxOf(300L, speed.letterMs - length))
             }
         }
         mp.start()
@@ -172,9 +187,7 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
             return
         }
         playSound(sounds[index]!!, Highlight(word, index..index)) {
-            val myTurn = turn
-            // A short gap so the child hears separate sounds.
-            main.postDelayed({ if (turn == myTurn) soundOutFrom(word, sounds, index + 1) }, 150)
+            soundOutFrom(word, sounds, index + 1)
         }
     }
 

@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
         updater.loadCached()
         app = AppState(Store(this))
         speaker = Speaker(this)
+        speaker.speed = app.speechSpeed
         listener = Listener(this)
         setContent {
             JomTheme {
@@ -60,7 +61,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Stickers -> StickersScreen(app)
                     Screen.TimeUp -> TimeUpScreen(app, speaker)
                     is Screen.ParentGate -> ParentGateScreen(app, s.then)
-                    Screen.Parent -> ParentScreen(app, updater)
+                    Screen.Parent -> ParentScreen(app, updater, speaker)
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.jomenglish.app
 
+import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.Profile
 import com.jomenglish.app.data.ReviewCard
@@ -22,6 +23,10 @@ class Store(context: Context) {
     var weeklyTargetDays: Int
         get() = prefs.getInt("weekly_target", 4)
         set(v) = prefs.edit().putInt("weekly_target", v).apply()
+
+    var speechSpeed: SpeechSpeed
+        get() = SpeechSpeed.entries.firstOrNull { it.name == prefs.getString("speech_speed", null) } ?: SpeechSpeed.SLOW
+        set(v) = prefs.edit().putString("speech_speed", v.name).apply()
 
     fun loadProfiles(): List<Profile> {
         val raw = prefs.getString("profiles", null) ?: return emptyList()
