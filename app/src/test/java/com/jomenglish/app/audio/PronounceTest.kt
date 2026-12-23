@@ -57,4 +57,22 @@ class PronounceTest {
         assertEquals("The cat is small.", s.text)
         assertFalse(s.toOriginal.withIndex().any { (i, v) -> i != v })
     }
+
+    @Test fun highlightFollowsTheWordBeingHeard() {
+        val iceCream = Highlight("ice cream")
+        assertEquals(Highlight("ice cream", 0..2), Pronounce.highlightAt(iceCream, "ice cream", 0))
+        assertEquals(Highlight("ice cream", 4..8), Pronounce.highlightAt(iceCream, "ice cream", 4))
+        assertEquals(Highlight("cat"), Pronounce.highlightAt(Highlight("cat"), "cat", 0))
+    }
+
+    @Test fun weakWordIsNotLitWhileItsHelperWordIsRead() {
+        assertEquals(Highlight("the"), Pronounce.highlightAt(Highlight("the"), "the bag", 0))
+        assertEquals(null, Pronounce.highlightAt(Highlight("the"), "the bag", 4))
+        assertEquals(Highlight("I"), Pronounce.highlightAt(Highlight("I"), "eye", 0))
+    }
+
+    @Test fun oneLetterStaysLitWhileItsExampleWordIsRead() {
+        val secondD = Highlight("dad", 2..2)
+        assertEquals(secondD, Pronounce.highlightAt(secondD, "duck. duck.", 6))
+    }
 }

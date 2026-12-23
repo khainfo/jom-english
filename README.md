@@ -9,13 +9,13 @@ through a daily 10 to 15 minute "adventure". Built from the project's research d
 - **Town map** with four places (Sekolah, Pasar malam, Kampung, Pantai) and eight lessons that unlock in order.
 - **The daily session**, with the same five steps every time:
   1. **Listen**: new words with a picture, audio and a Malay gloss. Words shared with Malay (bas, beg, kek) are marked as "almost the same as BM".
-  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words. Tricky words (the, is, are, was) are flagged as sight words.
+  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words: the Blend button plays each sound with its letter lit, then the whole word. Tricky words (the, is, are, was) are flagged as sight words.
   3. **Say it**: the phone's own speech recogniser gives a gentle 1 to 3 star score that rewards being understood, never accent. Children never get zero stars.
   4. **Play**: Listen and point, Sound twins (ship/sheep, pen/pan, cap/cab, book/books, three/tree), sentence patterns for plural -s, is/are and a/the, and words due for review.
   5. **Read together**: a short local story (Aina, Adam, Mei Ling, Ravi, Tok Wan) read aloud with word highlighting and two picture questions. It ends with a Malay prompt for the parent.
 - **Spaced review queue**: missed words come back after 1 day. Correct recalls return after 3, 7 and then 14 days. When words are due, an "Ulang kaji" button appears on the map.
 - **Rewards**: stars, a sticker book, and a Sang Kancil buddy that grows with words learned, not with taps. The streak is forgiving: it counts days per week against a target, and it never resets.
-- **Parent area** behind a parent gate (a multiplication sum written in Malay words). It has a progress view (words learned, sounds mastered, minutes this week, next KSSR topic), a weekly tip in Malay with a WhatsApp share button, a daily time cap with a "Jumpa esok!" screen, a Malay-helper toggle, a band setting and profile delete.
+- **Parent area** behind a parent gate (a multiplication sum written in Malay words). It has a progress view (words learned, sounds mastered, minutes this week, next KSSR topic), a weekly tip in Malay with a WhatsApp share button, a daily time cap with a "Jumpa esok!" screen, a voice speed choice (slow by default), a Malay-helper toggle, a band setting and profile delete.
 - **Malay helper**: Malay instructions are always shown for Tunas. For Pucuk, a "BM" button shows them. It reads them aloud too if the phone has a Malay voice.
 - **Privacy**: no ads and no analytics. Progress is stored on the phone, and speech is recognised on the device and never saved. The only network use is downloading the public lesson file (see below); nothing about the child is sent.
 - **Lesson updates over the air** (0.2.0+): see "Updating lessons" below.

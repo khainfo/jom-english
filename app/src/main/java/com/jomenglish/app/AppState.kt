@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.Content
 import com.jomenglish.app.data.Profile
@@ -32,6 +33,9 @@ class AppState(private val store: Store) {
     var dailyCapMinutes by mutableIntStateOf(store.dailyCapMinutes)
         private set
     var weeklyTargetDays by mutableIntStateOf(store.weeklyTargetDays)
+        private set
+
+    var speechSpeed by mutableStateOf(store.speechSpeed)
         private set
 
     /** Set by the activity so time only counts while the app is on screen. */
@@ -87,6 +91,10 @@ class AppState(private val store: Store) {
 
     fun setWeeklyTarget(days: Int) {
         weeklyTargetDays = days; store.weeklyTargetDays = days
+    }
+
+    fun chooseSpeechSpeed(speed: SpeechSpeed) {
+        speechSpeed = speed; store.speechSpeed = speed
     }
 
     /** Called every few seconds; counts play time for the parent view and time cap. */

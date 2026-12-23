@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,8 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -67,7 +74,60 @@ fun BigButton(
         modifier = modifier.fillMaxWidth().height(60.dp),
         shape = RoundedCornerShape(20.dp),
         colors = ButtonDefaults.buttonColors(containerColor = color),
-    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center) }
+}
+
+/**
+ * The bottom row of a lesson page: a small Back button and the big Next button.
+ * [onBack] is null on the very first page, where Back is greyed out.
+ */
+@Composable
+fun NavButtons(next: String, onBack: (() -> Unit)?, nextEnabled: Boolean = true, onNext: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(
+            onClick = { onBack?.invoke() },
+            enabled = onBack != null,
+            modifier = Modifier.height(48.dp),
+            shape = RoundedCornerShape(16.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp),
+        ) { Text("◀ Back", fontSize = 16.sp, maxLines = 1) }
+        BigButton(next, Modifier.weight(1f), enabled = nextEnabled, onClick = onNext)
+    }
+}
+
+/** [text] with the characters in [lit] on a yellow background, as they are heard. */
+@Composable
+fun LitText(text: String, lit: IntRange?, style: TextStyle, modifier: Modifier = Modifier) {
+    Text(
+        buildAnnotatedString {
+            append(text)
+            if (lit != null && lit.last < text.length) {
+                addStyle(SpanStyle(background = JomColors.Yellow), lit.first, lit.last + 1)
+            }
+        },
+        style = style,
+        modifier = modifier,
+        textAlign = TextAlign.Center,
+    )
+}
+
+/** A white letter tile that turns yellow with a green edge while its sound plays. */
+@Composable
+fun LetterTile(letter: String, lit: Boolean, size: Dp, fontSize: TextUnit, corner: Dp, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(corner)
+    Box(
+        Modifier
+            .size(size)
+            .clip(shape)
+            .background(if (lit) JomColors.Yellow else Color.White)
+            .border(4.dp, if (lit) JomColors.Green else Color(0xFFDDDDDD), shape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(letter, fontSize = fontSize, fontWeight = FontWeight.Bold) }
 }
 
 /** A tappable picture tile. [state]: null = neutral, true = right, false = wrong. */
