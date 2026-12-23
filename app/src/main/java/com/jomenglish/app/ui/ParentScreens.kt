@@ -168,6 +168,15 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                     Switch(checked = p.malayHelper, onCheckedChange = { on -> app.update { it.copy(malayHelper = on) } })
                 }
                 Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Buka semua pelajaran", style = MaterialTheme.typography.bodyLarge)
+                        Text("Semua pelajaran boleh dimain tanpa ikut urutan. Untuk ${p.name} sahaja.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                    }
+                    Switch(checked = p.allUnlocked, onCheckedChange = { on -> app.update { it.copy(allUnlocked = on) } })
+                }
+                Spacer(Modifier.height(6.dp))
                 Text("Kelajuan suara", style = MaterialTheme.typography.bodyLarge)
                 Text("Tekan untuk pilih dan dengar contoh.",
                     style = MaterialTheme.typography.bodyMedium, color = Color.Gray)

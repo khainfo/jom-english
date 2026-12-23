@@ -64,6 +64,23 @@ class ProgressTest {
         assertEquals(listOf("s", "a", "t"), done.soundsMastered)
     }
 
+    @Test fun aParentCanUnlockEveryLesson() {
+        for (band in Band.entries) {
+            val open = Profile("1", "Aina", "🐱", band, allUnlocked = true)
+            Content.lessons.forEach { assertTrue(it.id, open.isUnlocked(it.id)) }
+            assertFalse(open.isUnlocked("no-such-lesson"))
+            assertEquals("the suggested lesson stays the same",
+                open.copy(allUnlocked = false).nextLesson?.id, open.nextLesson?.id)
+        }
+    }
+
+    @Test fun lockingAgainKeepsFinishedLessonsOpen() {
+        val far = Content.lessons[30].id
+        val p = Profile("1", "Aina", "🐱", Band.TUNAS, completedLessons = mapOf(far to 3))
+        assertTrue(p.isUnlocked(far))
+        assertFalse(p.isUnlocked(Content.lessons[29].id))
+    }
+
     @Test fun starsFromAccuracy() {
         assertEquals(3, lessonStars(10, 11))
         assertEquals(2, lessonStars(7, 11))

@@ -38,6 +38,8 @@ data class Profile(
     val malayHelper: Boolean = true,
     /** The hat Sang Kancil wears (from [Buddy.hats]), or empty. */
     val hat: String = "",
+    /** Set by a parent: every lesson can be played, in any order. */
+    val allUnlocked: Boolean = false,
 ) {
     val stars: Int get() = completedLessons.values.sum()
 
@@ -54,6 +56,8 @@ data class Profile(
     fun isUnlocked(lessonId: String): Boolean {
         val idx = Content.lessons.indexOfFirst { it.id == lessonId }
         if (idx <= 0) return idx == 0
+        // A finished lesson stays open, also when a parent turns allUnlocked off again.
+        if (allUnlocked || lessonId in completedLessons) return true
         // A child who starts at 9 or 10 need not finish the younger lessons first.
         if (band == Band.POKOK && lessonId == Content.firstPokokLesson?.id) return true
         return Content.lessons[idx - 1].id in completedLessons
