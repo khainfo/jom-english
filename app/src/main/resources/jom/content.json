@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 10,
+  "version": 11,
   "app": {
-    "versionCode": 14,
-    "versionName": "0.9.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.9.0.apk",
-    "notesMs": "Pujian yang berbeza setiap kali anak menjawab betul. Dua permainan baharu: letupkan belon dan kad ingatan. Sang Kancil baharu yang melompat gembira dan boleh memakai topi, konfeti, bunyi ceria, dan hadiah untuk dibuka selepas pelajaran."
+    "versionCode": 15,
+    "versionName": "0.9.1",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.9.1.apk",
+    "notesMs": "Pilihan baharu di Ruang ibu bapa: buka semua pelajaran, supaya anak boleh main mana-mana pelajaran tanpa ikut urutan."
   },
   "places": [
     {
@@ -7919,9 +7919,9 @@
             {
               "pic": "🖌️",
               "correct": "He likes painting.",
-              "wrong": "He likes paint.",
+              "wrong": "He likes to painting.",
               "spot": "VERB_FORM",
-              "hintMs": "Selepas \"like\" untuk hobi, tambah -ing."
+              "hintMs": "Hobi: \"like\" + -ing, tanpa \"to\"."
             },
             {
               "pic": "🥋",

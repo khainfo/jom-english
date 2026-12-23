@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -137,7 +139,10 @@ fun NewProfileScreen(app: AppState) {
             avatars.forEach { a ->
                 Box(
                     Modifier
-                        .size(52.dp)
+                        // All six share the row, so the last one is not cut off on a narrow phone.
+                        .weight(1f, fill = false)
+                        .widthIn(max = 52.dp)
+                        .aspectRatio(1f)
                         .clip(CircleShape)
                         .background(if (a == avatar) JomColors.Yellow else Color.White)
                         .clickable { avatar = a },
@@ -166,8 +171,10 @@ fun MapScreen(app: AppState, speaker: Speaker) {
     var greeting by remember { mutableStateOf<PraiseLine?>(null) }
     var jump by remember { mutableIntStateOf(0) }
     val places = Content.placesFor(p.band)
-    // Open at the place with the next lesson, not always at the top.
-    val list = rememberLazyListState(places.indexOfFirst { pl -> pl.lessons.any { it.id == p.nextLesson?.id } }.coerceAtLeast(0))
+    // Open at the place with the next lesson, not always at the top. With all lessons
+    // open the child may be anywhere, so come back to the lesson just played.
+    val startAt = app.lastLessonId?.takeIf { p.allUnlocked } ?: p.nextLesson?.id
+    val list = rememberLazyListState(places.indexOfFirst { pl -> pl.lessons.any { it.id == startAt } }.coerceAtLeast(0))
     Page {
         // Header: child, stars, buddy, parent corner
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,7 +256,7 @@ fun MapScreen(app: AppState, speaker: Speaker) {
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(if (isNext) JomColors.Yellow else JomColors.Soft)
                                 .border(if (isNext) 3.dp else 0.dp, JomColors.Green, RoundedCornerShape(16.dp))
-                                .clickable(enabled = unlocked) { app.screen = Screen.Session(lesson.id) }
+                                .clickable(enabled = unlocked) { app.openLesson(lesson.id) }
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

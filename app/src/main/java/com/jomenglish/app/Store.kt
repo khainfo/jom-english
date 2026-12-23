@@ -54,6 +54,7 @@ class Store(context: Context) {
         put("band", p.band.name)
         put("malayHelper", p.malayHelper)
         put("hat", p.hat)
+        put("allUnlocked", p.allUnlocked)
         put("completed", JSONObject().apply { p.completedLessons.forEach { (k, v) -> put(k, v) } })
         put("cards", JSONObject().apply {
             p.cards.forEach { (k, c) -> put(k, JSONArray().put(c.box).put(c.dueDay)) }
@@ -74,6 +75,7 @@ class Store(context: Context) {
             band = runCatching { Band.valueOf(o.getString("band")) }.getOrDefault(Band.TUNAS),
             malayHelper = o.optBoolean("malayHelper", true),
             hat = o.optString("hat"),
+            allUnlocked = o.optBoolean("allUnlocked", false),
             completedLessons = completed.keys().asSequence().associateWith { completed.getInt(it) },
             cards = cards.keys().asSequence().associateWith {
                 val a = cards.getJSONArray(it); ReviewCard(a.getInt(0), a.getLong(1))

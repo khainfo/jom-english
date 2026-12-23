@@ -55,6 +55,15 @@ class AppState(private val store: Store) {
     /** Kept for the whole time the app is open, so praise does not start over each lesson. */
     val praise = PraisePicker()
 
+    /** The lesson last opened from the map, so the map can come back to the same place. */
+    var lastLessonId: String? = null
+        private set
+
+    fun openLesson(id: String) {
+        lastLessonId = id
+        screen = Screen.Session(id)
+    }
+
     /** Set by the activity so time only counts while the app is on screen. */
     var resumed = false
 
@@ -71,6 +80,7 @@ class AppState(private val store: Store) {
     }
 
     fun selectProfile(id: String) {
+        if (id != currentId) lastLessonId = null
         currentId = id
         screen = if (overDailyCap()) Screen.TimeUp else Screen.Map
     }
