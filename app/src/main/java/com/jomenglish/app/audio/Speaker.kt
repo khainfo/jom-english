@@ -121,6 +121,10 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
     fun sayWord(word: String, then: (() -> Unit)? = null) =
         speak(Pronounce.single(word), english = true, rate = speed.word, then = then, mark = Highlight(word))
 
+    /** Speak a sentence shown on its own, lighting each word as it is read. */
+    fun saySentence(text: String) =
+        speak(text, english = true, rate = speed.sentence, then = null, mark = Highlight(text))
+
     /** Speak the word the child tapped in a sentence, with context for weak words. */
     fun sayWordIn(tokens: List<String>, index: Int) = say(Pronounce.wordInContext(tokens, index), slow = true)
 

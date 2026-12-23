@@ -2,14 +2,22 @@ package com.jomenglish.app.data
 
 import kotlinx.serialization.Serializable
 
-/** Age bands from the design doc. The MVP ships Tunas and Pucuk only. */
+/**
+ * Age bands from the design doc. Apps before 0.8.0 know only Tunas and Pucuk and
+ * reject a file that uses any other value in [ContentPack.places], so Pokok
+ * lessons go in [ContentPack.pokok].
+ */
 @Serializable
 enum class Band(val label: String, val ages: String, val cefr: String) {
     TUNAS("Tunas", "6–7", "Pre-A1"),
     PUCUK("Pucuk", "7–8", "Pre-A1 to A1"),
+    POKOK("Pokok", "9–10", "A1"),
 }
 
-/** Malay-to-English trouble spots that items can target (see the doc's table). */
+/**
+ * Malay-to-English trouble spots that items can target (see the doc's table).
+ * Those after [TH_SOUND] came with 0.8.0: use them only in [ContentPack.pokok].
+ */
 @Serializable
 enum class TroubleSpot(val labelMs: String) {
     VOWEL_LENGTH("Bunyi vokal (ship/sheep)"),
@@ -18,6 +26,15 @@ enum class TroubleSpot(val labelMs: String) {
     VERB_BE("is / are"),
     ARTICLES("a / the"),
     TH_SOUND("Bunyi th"),
+    FIRST_SOUND("Bunyi awal (pear/bear)"),
+    CLUSTER("Gabungan bunyi (rain/train)"),
+    VERB_FORM("Bentuk kata kerja"),
+    QUESTION("Bentuk soalan"),
+    PREPOSITION("in / on / by"),
+    PRONOUN("Kata ganti (him/her)"),
+    QUANTITY("some / any / many / much"),
+    COMPARING("Perbandingan (-er/-est)"),
+    MODAL("can / should"),
 }
 
 @Serializable
@@ -88,6 +105,10 @@ data class PatternQuestion(
     val hintMs: String,
 )
 
+/** A full sentence to say aloud in the Say it step. */
+@Serializable
+data class SaySentence(val pic: String, val text: String)
+
 @Serializable
 data class StoryPage(val pic: String, val text: String)
 
@@ -121,6 +142,8 @@ data class Lesson(
     val cefr: String,
     val kssrYear: String,
     val sticker: String,
+    /** Said in the Say it step instead of the single words, when present. */
+    val sentences: List<SaySentence> = emptyList(),
 )
 
 @Serializable

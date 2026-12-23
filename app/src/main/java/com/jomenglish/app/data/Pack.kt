@@ -17,10 +17,18 @@ data class ContentPack(
     val version: Int,
     val places: List<Place>,
     val weeklyTips: List<String>,
+    /**
+     * Pokok lessons (ages 9 to 10), after all of [places]. They are kept apart
+     * because apps before 0.8.0 skip this field but would reject the whole file
+     * if [places] held a band they don't know.
+     */
+    val pokok: List<Place> = emptyList(),
     val pronounce: PronounceData = PronounceData(),
     /** Optional: tells parents a newer APK exists. */
     val app: AppRelease? = null,
-)
+) {
+    val allPlaces: List<Place> get() = places + pokok
+}
 
 @Serializable
 data class PronounceData(

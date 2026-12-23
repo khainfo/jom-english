@@ -36,7 +36,7 @@ class BlendWordTest {
     @Test fun soundWordsMayOnlyUseTaughtSounds() {
         val b = Content.bundled
         val l = b.places[0].lessons[0]
-        fun check(word: String) = ContentCheck.problems(b.copy(places = listOf(b.places[0].copy(
+        fun check(word: String) = ContentCheck.problems(b.copy(pokok = emptyList(), places = listOf(b.places[0].copy(
             lessons = listOf(l.copy(phonics = l.phonics.copy(soundWords = listOf(word))))))))
         assertEquals(emptyList<String>(), check("s-a-t"))
         assertTrue(check("sh-a-t").isNotEmpty())

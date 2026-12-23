@@ -32,7 +32,7 @@ class PronounceTest {
             tokens.forEachIndexed { i, t ->
                 val said = Pronounce.wordInContext(tokens, i)
                 if (Pronounce.isWeakWord(t)) assertTrue("${page.text} [$t] -> $said", words(said).size == 2)
-                else assertEquals(t.trim('.', ',', '!', '?', '"'), said)
+                else assertEquals(Pronounce.single(t.trim('.', ',', '!', '?', '"')), said)
             }
         }
         assertEquals("The bag", Pronounce.wordInContext("The bag is red.".split(" "), 0))

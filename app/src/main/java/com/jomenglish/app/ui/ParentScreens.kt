@@ -122,7 +122,7 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                 Spacer(Modifier.height(6.dp))
                 // Year 1 moves to KP2027 in January 2027; Year 2 stays on KSSR until 2028.
                 Text(
-                    if (next == null) "Semua pelajaran MVP selesai! 🎉"
+                    if (next == null) "Semua pelajaran selesai! 🎉"
                     else "Seterusnya: ${place?.nameMs} – ${next.titleMs} (${next.kssrYear} ${if (next.kssrYear == "Year 1") "KP2027" else "KSSR"}, ${next.cefr})",
                     style = MaterialTheme.typography.bodyMedium,
                 )
