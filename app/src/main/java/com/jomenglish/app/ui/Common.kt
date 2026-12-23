@@ -140,6 +140,15 @@ private fun pictureCount(pic: String): Int {
     return n
 }
 
+/** A word's picture, sized to fit a square of [size]. */
+@Composable
+fun FittedPic(pic: String, size: Dp) {
+    // Days have no emoji, so they show the short Malay calendar name ("Isn"), a little smaller to fit.
+    // Two or more emoji ("beds") are smaller too, so neither is cut off.
+    val scale = if (pic.first().isLetter()) 0.38f else if (pictureCount(pic) > 1) 0.36f else 0.5f
+    Emoji(pic, size = (size.value * scale).toInt())
+}
+
 /** A tappable picture tile. [state]: null = neutral, true = right, false = wrong. */
 @Composable
 fun PicTile(
@@ -157,6 +166,7 @@ fun PicTile(
     }
     Column(
         modifier
+            .answerMotion(state)
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White)
             .border(4.dp, border, RoundedCornerShape(20.dp))
@@ -165,10 +175,7 @@ fun PicTile(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            // Days have no emoji, so they show the short Malay calendar name ("Isn"), a little smaller to fit.
-            // Two or more emoji ("beds") are smaller too, so neither is cut off.
-            val scale = if (pic.first().isLetter()) 0.38f else if (pictureCount(pic) > 1) 0.36f else 0.5f
-            Emoji(pic, size = (size.value * scale).toInt())
+            FittedPic(pic, size)
         }
         if (label != null) {
             // Long words ("basketball") get smaller letters, so they stay on one line inside the tile.

@@ -7,6 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import com.jomenglish.app.audio.Listener
 import com.jomenglish.app.audio.Speaker
+import com.jomenglish.app.ui.DressUpScreen
+import com.jomenglish.app.ui.GamesScreen
 import com.jomenglish.app.ui.JomTheme
 import com.jomenglish.app.ui.MapScreen
 import com.jomenglish.app.ui.NewProfileScreen
@@ -32,6 +34,7 @@ class MainActivity : ComponentActivity() {
         app = AppState(Store(this))
         speaker = Speaker(this)
         speaker.speed = app.speechSpeed
+        speaker.sfx.enabled = app.soundEffects
         listener = Listener(this)
         setContent {
             JomTheme {
@@ -58,7 +61,9 @@ class MainActivity : ComponentActivity() {
                     Screen.Map -> MapScreen(app, speaker)
                     is Screen.Session -> SessionScreen(app, s.lessonId, speaker, listener)
                     is Screen.Reward -> RewardScreen(app, s, speaker)
-                    Screen.Stickers -> StickersScreen(app)
+                    Screen.Stickers -> StickersScreen(app, speaker)
+                    Screen.Games -> GamesScreen(app, speaker)
+                    Screen.DressUp -> DressUpScreen(app, speaker)
                     Screen.TimeUp -> TimeUpScreen(app, speaker)
                     is Screen.ParentGate -> ParentGateScreen(app, s.then)
                     Screen.Parent -> ParentScreen(app, updater, speaker)

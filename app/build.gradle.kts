@@ -13,8 +13,8 @@ android {
         applicationId = "com.jomenglish.app"
         minSdk = 24          // Android 7.0+, covers older low-end phones
         targetSdk = 35
-        versionCode = 13
-        versionName = "0.8.1"
+        versionCode = 14
+        versionName = "0.9.0"
         // Where the app looks for lesson updates (see README, "Updating lessons").
         buildConfigField("String", "CONTENT_URL",
             "\"https://raw.githubusercontent.com/khainfo/jom-english/main/app/src/main/resources/jom/content.json\"")

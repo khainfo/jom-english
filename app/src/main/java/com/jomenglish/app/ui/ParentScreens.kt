@@ -38,6 +38,7 @@ import com.jomenglish.app.AppState
 import com.jomenglish.app.BuildConfig
 import com.jomenglish.app.ContentUpdater
 import com.jomenglish.app.Screen
+import com.jomenglish.app.audio.Fx
 import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
@@ -178,6 +179,19 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                             speaker.say("The cat is small.")
                         }, label = { Text(s.labelMs) })
                     }
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Bunyi permainan", style = MaterialTheme.typography.bodyLarge)
+                        Text("Bunyi ceria apabila anak menjawab. Suara tidak terjejas.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                    }
+                    Switch(checked = app.soundEffects, onCheckedChange = { on ->
+                        app.chooseSoundEffects(on)
+                        speaker.sfx.enabled = on
+                        speaker.sfx.play(Fx.CORRECT)
+                    })
                 }
                 Spacer(Modifier.height(6.dp))
                 Text("Peringkat", style = MaterialTheme.typography.bodyLarge)
