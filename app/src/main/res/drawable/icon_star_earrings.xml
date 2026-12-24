@@ -1,0 +1,12 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="52dp" android:height="52dp" android:viewportWidth="52" android:viewportHeight="52">
+    <group android:translateX="-94" android:translateY="-114">
+    <path android:pathData="M104.6,127 a3.4,3.4 0 1,1 6.8,0 a3.4,3.4 0 1,1 -6.8,0 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="80" android:startY="170" android:endX="160" android:endY="200"><item android:offset="0" android:color="#FFE08A"/><item android:offset="0.5" android:color="#F3B53A"/><item android:offset="1" android:color="#FFE08A"/></gradient></aapt:attr></path>
+    <path android:pathData="M108,130 L108,138" android:strokeColor="#F3B53A" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M108.0,136.0 L110.9,142.0 L117.5,142.9 L112.8,147.5 L113.9,154.1 L108.0,151.0 L102.1,154.1 L103.2,147.5 L98.5,142.9 L105.1,142.0 Z" android:fillColor="#FFD23F" android:strokeColor="#E8971C" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M128.6,127 a3.4,3.4 0 1,1 6.8,0 a3.4,3.4 0 1,1 -6.8,0 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="80" android:startY="170" android:endX="160" android:endY="200"><item android:offset="0" android:color="#FFE08A"/><item android:offset="0.5" android:color="#F3B53A"/><item android:offset="1" android:color="#FFE08A"/></gradient></aapt:attr></path>
+    <path android:pathData="M132,130 L132,138" android:strokeColor="#F3B53A" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M132.0,136.0 L134.9,142.0 L141.5,142.9 L136.8,147.5 L137.9,154.1 L132.0,151.0 L126.1,154.1 L127.2,147.5 L122.5,142.9 L129.1,142.0 Z" android:fillColor="#FFD23F" android:strokeColor="#E8971C" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+</vector>

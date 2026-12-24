@@ -93,7 +93,7 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
     // False while the overlay hides the page, so its first word waits until it can be seen.
     var pageOpen by remember { mutableStateOf(intro == null) }
     val helper = remember {
-        Helper(profile.malayHelper, speaker, Cheer(speaker, app.praise, KancilLook(profile), profile.malayHelper))
+        Helper(profile.malayHelper, speaker, Cheer(speaker, app.praise, DollLook(profile), profile.malayHelper))
     }
     val playItems = remember(lessonId) {
         val due = Review.due(profile.cards, app.today())
@@ -618,7 +618,7 @@ private fun ColumnScope.GameStep(
     if (finished) {
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
-            Kancil(cheer.look, 150.dp, mood = Mood.HAPPY, jump = cheer.jump)
+            Doll(cheer.look, 160.dp, mood = Mood.HAPPY, jump = cheer.jump)
             Text(cheer.line?.en.orEmpty(), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             if (cheer.showMalay) {
                 Text(cheer.line?.ms.orEmpty(), style = MaterialTheme.typography.bodyLarge, color = JomColors.Blue,

@@ -1,0 +1,13 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="256dp" android:height="272dp" android:viewportWidth="256" android:viewportHeight="272">
+    <group android:translateX="8" android:translateY="34">
+    <path android:pathData="M98,123 C72.5,106 79.3,87.3 89.5,89 C94.6,89 98,93.25 98,98.35 C98,93.25 101.4,89 106.5,89 C116.7,87.3 123.5,106 98,123 Z" android:fillColor="#FF9CC2" android:fillAlpha="0.32"/>
+    <path android:pathData="M142,123 C116.5,106 123.3,87.3 133.5,89 C138.6,89 142,93.25 142,98.35 C142,93.25 145.4,89 150.5,89 C160.7,87.3 167.5,106 142,123 Z" android:fillColor="#FF9CC2" android:fillAlpha="0.32"/>
+    <path android:pathData="M98,123 C72.5,106 79.3,87.3 89.5,89 C94.6,89 98,93.25 98,98.35 C98,93.25 101.4,89 106.5,89 C116.7,87.3 123.5,106 98,123 Z" android:strokeColor="#FF3F80" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M142,123 C116.5,106 123.3,87.3 133.5,89 C138.6,89 142,93.25 142,98.35 C142,93.25 145.4,89 150.5,89 C160.7,87.3 167.5,106 142,123 Z" android:strokeColor="#FF3F80" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M115,100 C118,97 122,97 125,100" android:strokeColor="#FF3F80" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M78,98 L72,96" android:strokeColor="#FF3F80" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M162,98 L168,96" android:strokeColor="#FF3F80" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+</vector>

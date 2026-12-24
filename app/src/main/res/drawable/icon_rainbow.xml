@@ -1,0 +1,22 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="260dp" android:height="260dp" android:viewportWidth="260" android:viewportHeight="260">
+    <group android:translateX="10" android:translateY="72">
+    <path android:pathData="M-2,108 a122,122 0 0,1 244,0" android:strokeColor="#FF6B78" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M7,108 a113,113 0 0,1 226,0" android:strokeColor="#FFA94D" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M16,108 a104,104 0 0,1 208,0" android:strokeColor="#FFD84D" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M25,108 a95,95 0 0,1 190,0" android:strokeColor="#6FD08C" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M34,108 a86,86 0 0,1 172,0" android:strokeColor="#5FA8F5" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M43,108 a77,77 0 0,1 154,0" android:strokeColor="#B58CFF" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M-5,112 a13,13 0 1,1 26,0 a13,13 0 1,1 -26,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M10,116 a14,14 0 1,1 28,0 a14,14 0 1,1 -28,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M28,112 a12,12 0 1,1 24,0 a12,12 0 1,1 -24,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M5,104 a13,13 0 1,1 26,0 a13,13 0 1,1 -26,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M19,105 a13,13 0 1,1 26,0 a13,13 0 1,1 -26,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M219,112 a13,13 0 1,1 26,0 a13,13 0 1,1 -26,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M202,116 a14,14 0 1,1 28,0 a14,14 0 1,1 -28,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M188,112 a12,12 0 1,1 24,0 a12,12 0 1,1 -24,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M209,104 a13,13 0 1,1 26,0 a13,13 0 1,1 -26,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M195,105 a13,13 0 1,1 26,0 a13,13 0 1,1 -26,0 Z" android:fillColor="#FFFFFF"/>
+    </group>
+</vector>

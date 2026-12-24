@@ -1,0 +1,10 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="140dp" android:height="140dp" android:viewportWidth="140" android:viewportHeight="140">
+    <group android:translateX="-50" android:translateY="62">
+    <path android:pathData="M82,30 C82,8 78,-10 76,-26 C100,-32 140,-32 164,-26 C162,-10 158,8 158,30 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="76" android:startY="0" android:endX="164" android:endY="0"><item android:offset="0" android:color="#4B3A78"/><item android:offset="0.4" android:color="#6F58A8"/><item android:offset="1" android:color="#352758"/></gradient></aapt:attr></path>
+    <path android:pathData="M81,14 C100,20 140,20 159,14 L158,30 C140,36 100,36 82,30 Z" android:fillColor="#FF6FB0"/>
+    <path android:pathData="M58,28 C66,40 174,40 182,28 C190,36 172,46 120,46 C68,46 50,36 58,28 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="58" android:startY="0" android:endX="182" android:endY="0"><item android:offset="0" android:color="#4B3A78"/><item android:offset="0.4" android:color="#7D66B8"/><item android:offset="1" android:color="#352758"/></gradient></aapt:attr></path>
+    <path android:pathData="M142.0,14.0 L144.6,19.4 L150.6,20.2 L146.3,24.4 L147.3,30.3 L142.0,27.5 L136.7,30.3 L137.7,24.4 L133.4,20.2 L139.4,19.4 Z" android:fillColor="#FFD766"/>
+    </group>
+</vector>

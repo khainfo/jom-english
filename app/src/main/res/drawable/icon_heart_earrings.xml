@@ -1,0 +1,12 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="44dp" android:height="44dp" android:viewportWidth="44" android:viewportHeight="44">
+    <group android:translateX="-98" android:translateY="-114">
+    <path android:pathData="M104.4,128 a3.6,3.6 0 1,1 7.2,0 a3.6,3.6 0 1,1 -7.2,0 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="80" android:startY="170" android:endX="160" android:endY="200"><item android:offset="0" android:color="#FFE08A"/><item android:offset="0.5" android:color="#F3B53A"/><item android:offset="1" android:color="#FFE08A"/></gradient></aapt:attr></path>
+    <path android:pathData="M108,149.5 C95.25,141 98.65,131.65 103.75,132.5 C106.3,132.5 108,134.625 108,137.175 C108,134.625 109.7,132.5 112.25,132.5 C117.35,131.65 120.75,141 108,149.5 Z" android:fillColor="#FF3F80"/>
+    <path android:pathData="M106,141.5 C101.5,138.5 102.7,135.2 104.5,135.5 C105.4,135.5 106,136.25 106,137.15 C106,136.25 106.6,135.5 107.5,135.5 C109.3,135.2 110.5,138.5 106,141.5 Z" android:fillColor="#FFB3CC"/>
+    <path android:pathData="M128.4,128 a3.6,3.6 0 1,1 7.2,0 a3.6,3.6 0 1,1 -7.2,0 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="80" android:startY="170" android:endX="160" android:endY="200"><item android:offset="0" android:color="#FFE08A"/><item android:offset="0.5" android:color="#F3B53A"/><item android:offset="1" android:color="#FFE08A"/></gradient></aapt:attr></path>
+    <path android:pathData="M132,149.5 C119.25,141 122.65,131.65 127.75,132.5 C130.3,132.5 132,134.625 132,137.175 C132,134.625 133.7,132.5 136.25,132.5 C141.35,131.65 144.75,141 132,149.5 Z" android:fillColor="#FF3F80"/>
+    <path android:pathData="M130,141.5 C125.5,138.5 126.7,135.2 128.5,135.5 C129.4,135.5 130,136.25 130,137.15 C130,136.25 130.6,135.5 131.5,135.5 C133.3,135.2 134.5,138.5 130,141.5 Z" android:fillColor="#FFB3CC"/>
+    </group>
+</vector>

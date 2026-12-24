@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 21,
+  "version": 22,
   "app": {
-    "versionCode": 22,
-    "versionName": "0.15.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.15.0.apk",
-    "notesMs": "Baharu: sebutan dalam Bunyikan kini dinilai dengan 5 bintang, dan watak anak patung memberi semangat semasa pelajaran."
+    "versionCode": 23,
+    "versionName": "0.16.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.16.0.apk",
+    "notesMs": "Baharu: anak patung menggantikan Sang Kancil di semua skrin. Kumpul bintang untuk 24 hiasan, dan pakai banyak hiasan sekali gus."
   },
   "places": [
     {

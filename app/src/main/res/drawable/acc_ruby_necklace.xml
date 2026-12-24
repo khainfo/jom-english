@@ -1,0 +1,27 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="256dp" android:height="272dp" android:viewportWidth="256" android:viewportHeight="272">
+    <group android:translateX="8" android:translateY="34">
+    <path android:pathData="M100,165 C104,190 136,190 140,165" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="80" android:startY="170" android:endX="160" android:endY="200"><item android:offset="0" android:color="#FFE08A"/><item android:offset="0.5" android:color="#F3B53A"/><item android:offset="1" android:color="#FFE08A"/></gradient></aapt:attr></path>
+    <path android:pathData="M99,168 C102,200 138,200 141,168" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="80" android:startY="170" android:endX="160" android:endY="200"><item android:offset="0" android:color="#FFE08A"/><item android:offset="0.5" android:color="#F3B53A"/><item android:offset="1" android:color="#FFE08A"/></gradient></aapt:attr></path>
+    <path android:pathData="M98.6,178 a4.4,4.4 0 1,1 8.8,0 a4.4,4.4 0 1,1 -8.8,0 Z" android:fillColor="#F3B53A"/>
+    <path android:pathData="M100.1,178 a2.9,2.9 0 1,1 5.8,0 a2.9,2.9 0 1,1 -5.8,0 Z" android:fillColor="#E8344E"/>
+    <path android:pathData="M101,177 a1,1 0 1,1 2,0 a1,1 0 1,1 -2,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M107.1,188.5 a4.4,4.4 0 1,1 8.8,0 a4.4,4.4 0 1,1 -8.8,0 Z" android:fillColor="#F3B53A"/>
+    <path android:pathData="M108.6,188.5 a2.9,2.9 0 1,1 5.8,0 a2.9,2.9 0 1,1 -5.8,0 Z" android:fillColor="#E8344E"/>
+    <path android:pathData="M109.5,187.5 a1,1 0 1,1 2,0 a1,1 0 1,1 -2,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M115.6,192 a4.4,4.4 0 1,1 8.8,0 a4.4,4.4 0 1,1 -8.8,0 Z" android:fillColor="#F3B53A"/>
+    <path android:pathData="M117.1,192 a2.9,2.9 0 1,1 5.8,0 a2.9,2.9 0 1,1 -5.8,0 Z" android:fillColor="#E8344E"/>
+    <path android:pathData="M118,191 a1,1 0 1,1 2,0 a1,1 0 1,1 -2,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M124.1,188.5 a4.4,4.4 0 1,1 8.8,0 a4.4,4.4 0 1,1 -8.8,0 Z" android:fillColor="#F3B53A"/>
+    <path android:pathData="M125.6,188.5 a2.9,2.9 0 1,1 5.8,0 a2.9,2.9 0 1,1 -5.8,0 Z" android:fillColor="#E8344E"/>
+    <path android:pathData="M126.5,187.5 a1,1 0 1,1 2,0 a1,1 0 1,1 -2,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M132.6,178 a4.4,4.4 0 1,1 8.8,0 a4.4,4.4 0 1,1 -8.8,0 Z" android:fillColor="#F3B53A"/>
+    <path android:pathData="M134.1,178 a2.9,2.9 0 1,1 5.8,0 a2.9,2.9 0 1,1 -5.8,0 Z" android:fillColor="#E8344E"/>
+    <path android:pathData="M135,177 a1,1 0 1,1 2,0 a1,1 0 1,1 -2,0 Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M109.5,206 a10.5,12 0 1,1 21,0 a10.5,12 0 1,1 -21,0 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="80" android:startY="170" android:endX="160" android:endY="200"><item android:offset="0" android:color="#FFE08A"/><item android:offset="0.5" android:color="#F3B53A"/><item android:offset="1" android:color="#FFE08A"/></gradient></aapt:attr></path>
+    <path android:pathData="M112,203.6 L115.6,198 L124.4,198 L128,203.6 L120,214 Z" android:fillColor="#E8344E"/>
+    <path android:pathData="M112,203.6 L115.6,198 L117.2,203.6 Z M117.2,203.6 L120,198 L122.8,203.6 Z" android:fillColor="#FFB3BF"/>
+    <path android:pathData="M122.8,203.6 L128,203.6 L120,214 Z" android:fillColor="#A3122F"/>
+    </group>
+</vector>

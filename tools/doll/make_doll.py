@@ -3,8 +3,12 @@
 
     python3 tools/doll/make_doll.py [--svg FOLDER]
 
-Writes app/src/main/res/drawable/doll_<pose>.xml, one Android vector picture
-per pose. With --svg it also writes the same pictures as SVG, to look at in a
+Writes app/src/main/res/drawable/doll_<stage>_<pose>.xml, one Android vector
+picture for each outfit and pose, and doll_flower.xml, the flower in her hair
+(apart, so that a bow or butterfly the child has earned can take its place).
+Each accessory gets two pictures: acc_<name>.xml, which fits over the doll, and
+icon_<name>.xml for its button in Hias. Which spot it goes on and when it
+unlocks is in data/Accessories.kt. With --svg it also writes the same pictures as SVG, to look at in a
 browser. The doll is our own design: do not add names, logos or features of a
 real toy brand.
 """
@@ -12,7 +16,7 @@ import argparse
 from pathlib import Path
 
 # The part of the drawing that is kept: left, top, width, height.
-X0, Y0, W, H = 22, 8, 204, 230
+FRAME = (22, 8, 204, 230)
 RES = Path(__file__).resolve().parents[2] / "app/src/main/res/drawable"
 
 
@@ -42,10 +46,15 @@ HAIR_TOP = Lin(60, 20, 180, 90, (0, "#6B3A26"), (.5, "#8F5232"), (1, "#5A3222"))
 SKIN = Rad(120, 100, 66, (0, "#FBD3AE"), (.7, "#F3BD92"), (1, "#E5A578"))
 SKIN_SHADE = "#D8946A"
 SKIN_FLAT = "#F3BD92"
-DRESS = Lin(70, 175, 170, 250, (0, "#FF6FB5"), (.55, "#EE3F97"), (1, "#C92A80"))
-SLEEVE = Lin(0, 170, 0, 250, (0, "#FF85C0"), (1, "#E03A90"))
 GOLD = Lin(80, 170, 160, 200, (0, "#FFE08A"), (.5, "#F3B53A"), (1, "#FFE08A"))
-LINE = "#4A2416"
+
+
+class Outfit:
+    """Her clothes at one stage. [motif] draws one woven figure at (x, y), or is None for plain cloth."""
+    def __init__(self, light, mid, deep, fold, trim, motif=None, extra=None):
+        self.dress = Lin(70, 175, 170, 250, (0, light), (.55, mid), (1, deep))
+        self.sleeve = Lin(0, 170, 0, 250, (0, light), (1, mid))
+        self.fold, self.trim, self.motif, self.extra = fold, trim, motif, extra
 
 
 def flower(cx, cy, r, petal, a=1.0):
@@ -68,27 +77,28 @@ def hair_back():
     ]
 
 
-def body(arms):
-    """Neck and a baju kurung top with gold trim. [arms] is drawn behind the hair locks."""
+def body(o, arms):
+    """Neck and a baju kurung top. [arms] is drawn behind the hair locks."""
     out = [
         P("M106,138 L106,170 C106,184 134,184 134,170 L134,138 Z", SKIN_FLAT),
         P("M106,146 C112,158 128,158 134,146 L134,154 C128,166 112,166 106,154 Z", SKIN_SHADE, a=.55),
         P("""M104,166 C96,173 82,173 73,179 C64,186 72,214 78,250 L162,250 C168,214 176,186 167,179
-             C158,173 144,173 136,166 C132,180 108,180 104,166 Z""", DRESS),
-        P("M104,166 C108,180 132,180 136,166", stroke=GOLD, w=5),
-        P("M120,177 L120,204", stroke=GOLD, w=4),
-        E(120, 186, 1.6, fill="#C92A80"), E(120, 195, 1.6, fill="#C92A80"),
+             C158,173 144,173 136,166 C132,180 108,180 104,166 Z""", o.dress),
+        P("M104,166 C108,180 132,180 136,166", stroke=o.trim, w=5),
+        P("M120,177 L120,204", stroke=o.trim, w=4),
+        E(120, 186, 1.6, fill=o.fold), E(120, 195, 1.6, fill=o.fold),
     ]
-    for x, y in ((96, 200), (144, 200), (104, 226), (136, 226), (84, 240), (156, 240), (120, 246)):
-        out += flower(x, y, 3.6, "#FFD766", .95)
-    return out + arms
+    if o.motif:
+        for x, y in ((96, 200), (144, 200), (104, 226), (136, 226), (84, 240), (156, 240), (120, 246)):
+            out += o.motif(x, y)
+    return out + (o.extra() if o.extra else []) + arms
 
 
-def sleeve_down(s):
+def sleeve_down(o, s):
     """An arm at her side. [s] is -1 for the left of the picture, 1 for the right."""
     x = lambda v: 120 + s * v
-    return [P(f"M{x(34)},174 C{x(54)},176 {x(61)},196 {x(64)},250 L{x(42)},250 C{x(42)},226 {x(41)},212 {x(38)},200 C{x(36)},190 {x(34)},182 {x(34)},174 Z", SLEEVE),
-            P(f"M{x(42)},250 C{x(42)},226 {x(41)},212 {x(38)},201", stroke="#B8246F", w=1.6, a=.6)]
+    return [P(f"M{x(34)},174 C{x(54)},176 {x(61)},196 {x(64)},250 L{x(42)},250 C{x(42)},226 {x(41)},212 {x(38)},200 C{x(36)},190 {x(34)},182 {x(34)},174 Z", o.sleeve),
+            P(f"M{x(42)},250 C{x(42)},226 {x(41)},212 {x(38)},201", stroke=o.fold, w=1.6, a=.6)]
 
 
 def hand(cx, cy, turn, s):
@@ -106,24 +116,24 @@ def hand(cx, cy, turn, s):
     return out
 
 
-def arm_wave():
+def arm_wave(o):
     return hand(209, 160, 12, 1) + [
-        P("M150,173 C172,174 182,192 190,204 C196,194 198,178 200,160 L219,164 C218,190 212,220 198,230 C184,236 170,222 158,206 C152,196 149,184 150,173 Z", SLEEVE),
-        P("M199,163 L219,167", stroke=GOLD, w=5),
-        P("M190,204 C189,210 187,213 183,215", stroke="#B8246F", w=1.8, a=.6),
+        P("M150,173 C172,174 182,192 190,204 C196,194 198,178 200,160 L219,164 C218,190 212,220 198,230 C184,236 170,222 158,206 C152,196 149,184 150,173 Z", o.sleeve),
+        P("M199,163 L219,167", stroke=o.trim, w=5),
+        P("M190,204 C189,210 187,213 183,215", stroke=o.fold, w=1.8, a=.6),
     ]
 
 
-def arm_heart():
+def arm_heart(o):
     """A hand on her heart, for a kind word."""
     return [
-        P("M150,173 C174,174 190,206 185,226 C180,240 158,237 142,226 L148,210 C156,214 161,214 162,209 C158,200 149,190 150,173 Z", SLEEVE),
-        P("M162,209 C160,204 156,198 153,190", stroke="#B8246F", w=1.8, a=.6),
+        P("M150,173 C174,174 190,206 185,226 C180,240 158,237 142,226 L148,210 C156,214 161,214 162,209 C158,200 149,190 150,173 Z", o.sleeve),
+        P("M162,209 C160,204 156,198 153,190", stroke=o.fold, w=1.8, a=.6),
         P("M148,212 C140,204 130,202 124,205 C118,208 118,216 126,219 C132,222 138,224 143,226 Z", SKIN_FLAT),
         P("M126,206 L113,205", stroke=SKIN_FLAT, w=5), P("M125,211 L110,211.5", stroke=SKIN_FLAT, w=5),
         P("M126,216 L112,218", stroke=SKIN_FLAT, w=5), P("M134,205 L128,197", stroke=SKIN_FLAT, w=5),
         P("M124,208.4 L115,208.2", stroke=SKIN_SHADE, w=.9, a=.8), P("M124,213.8 L114,214.8", stroke=SKIN_SHADE, w=.9, a=.8),
-        P("M147,210 L141,227", stroke=GOLD, w=5),
+        P("M147,210 L141,227", stroke=o.trim, w=5),
     ]
 
 
@@ -198,7 +208,7 @@ def hair_front():
         E(74, 128, 3.4, fill=GOLD), E(166, 128, 3.4, fill=GOLD),
         E(74, 135.5, 2.6, fill="#FF5FA8"), E(166, 135.5, 2.6, fill="#FF5FA8"),
     ]
-    return out + hibiscus(78, 54)
+    return out
 
 
 def hibiscus(cx, cy):
@@ -216,21 +226,298 @@ def hibiscus(cx, cy):
     return out + [E(cx + x, cy + y, 1.7, fill="#FFE9A0") for x, y in ((10, -15), (6.4, -12), (11.6, -10.6))]
 
 
-def sparkle(x, y, r):
+def sparkle(x, y, r, color="#FFC83D"):
     q = r * .18
-    return P(f"M{x},{y - r} Q{x + q},{y - q} {x + r},{y} Q{x + q},{y + q} {x},{y + r} Q{x - q},{y + q} {x - r},{y} Q{x - q},{y - q} {x},{y - r} Z", "#FFC83D")
+    return P(f"M{x},{y - r} Q{x + q},{y - q} {x + r},{y} Q{x + q},{y + q} {x},{y + r} Q{x - q},{y + q} {x - r},{y} Q{x - q},{y - q} {x},{y - r} Z", color)
 
 
-def pose(arms, *face_args):
-    return hair_back() + body(arms) + face(*face_args) + hair_front()
+def pose(o, arms, *face_args):
+    return hair_back() + body(o, arms) + face(*face_args) + hair_front()
 
 
-POSES = {
-    "idle": pose(sleeve_down(-1) + sleeve_down(1), "open", "smile"),
-    "blink": pose(sleeve_down(-1) + sleeve_down(1), "shut", "smile"),
-    "happy": pose(sleeve_down(-1), "open", "laugh", 1) + arm_wave() + [sparkle(214, 96, 10), sparkle(36, 104, 7), sparkle(196, 70, 6)],
-    "kind": pose(sleeve_down(-1), "open", "smile", 3) + arm_heart(),
+def songket(x, y):
+    return flower(x, y, 3.6, "#FFD766", .95)
+
+
+def star(x, y):
+    return [sparkle(x, y, 7, "#FFE9A0")]
+
+
+def sash():
+    """A gold sash and brooch, for the princess."""
+    return [P("M80,181 C100,196 130,224 146,250 L164,250 C146,218 112,188 92,175 Z", GOLD),
+            P("M84,182 C104,197 134,226 149,250", stroke="#C98A1E", w=1.2, a=.8),
+            E(96, 187, 6, fill="#FFF6D8"), E(96, 187, 4, fill="#E8344E"), E(94.6, 185.6, 1.2, fill="#FFFFFF", a=.9)]
+
+
+# One for each stage in Profile.buddyStage (data/Progress.kt).
+OUTFITS = [
+    Outfit("#8FDCCB", "#4FBFA8", "#35A08B", "#2C8573", "#FFFFFF"),
+    Outfit("#FF7DBC", "#EE3F97", "#C92A80", "#B8246F", GOLD, songket),
+    Outfit("#A98BF0", "#7A55D6", "#5B38B5", "#4A2C9A", GOLD, star),
+    Outfit("#5FA8F5", "#2A6FD6", "#1B4FA8", "#173F88", GOLD, songket, sash),
+]
+
+
+def poses(o):
+    down = sleeve_down(o, -1)
+    return {
+        "idle": pose(o, down + sleeve_down(o, 1), "open", "smile"),
+        "blink": pose(o, down + sleeve_down(o, 1), "shut", "smile"),
+        "happy": pose(o, down, "open", "laugh", 1) + arm_wave(o) + [sparkle(214, 96, 10), sparkle(36, 104, 7), sparkle(196, 70, 6)],
+        "kind": pose(o, down, "open", "smile", 3) + arm_heart(o),
+    }
+
+
+PICTURES = {f"{stage}_{name}": shapes for stage, o in enumerate(OUTFITS) for name, shapes in poses(o).items()}
+PICTURES["flower"] = hibiscus(78, 54)
+
+
+# ---- Accessories -----------------------------------------------------------
+# Drawn on the same grid as the doll, but with room around her for hats and wings.
+
+PEARL = "#FFF7EC"
+DIAMOND = "#BFEFFF"
+
+
+def ring(cx, cy, r, color, w):
+    return P(E(cx, cy, r)["d"], stroke=color, w=w)
+
+
+def heart(cx, cy, r, fill, a=1.0):
+    return P(f"M{cx:g},{cy + r:g} C{cx - 1.5 * r:g},{cy:g} {cx - 1.1 * r:g},{cy - 1.1 * r:g} {cx - .5 * r:g},{cy - r:g} "
+             f"C{cx - .2 * r:g},{cy - r:g} {cx:g},{cy - .75 * r:g} {cx:g},{cy - .45 * r:g} "
+             f"C{cx:g},{cy - .75 * r:g} {cx + .2 * r:g},{cy - r:g} {cx + .5 * r:g},{cy - r:g} "
+             f"C{cx + 1.1 * r:g},{cy - 1.1 * r:g} {cx + 1.5 * r:g},{cy:g} {cx:g},{cy + r:g} Z", fill, a=a)
+
+
+def star5(cx, cy, r, fill, stroke=None):
+    from math import cos, pi, sin
+    pts = [(cx + (r if k % 2 == 0 else r * .5) * sin(pi * k / 5), cy - (r if k % 2 == 0 else r * .5) * cos(pi * k / 5)) for k in range(10)]
+    return P("M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + " Z", fill, stroke=stroke, w=2 if stroke else 0)
+
+
+def gem(cx, cy, r, light, mid, dark):
+    """A cut stone: a diamond shape with facets."""
+    return [P(f"M{cx - r:g},{cy - r * .3:g} L{cx - r * .55:g},{cy - r:g} L{cx + r * .55:g},{cy - r:g} L{cx + r:g},{cy - r * .3:g} L{cx:g},{cy + r:g} Z", mid),
+            P(f"M{cx - r:g},{cy - r * .3:g} L{cx - r * .55:g},{cy - r:g} L{cx - r * .35:g},{cy - r * .3:g} Z M{cx - r * .35:g},{cy - r * .3:g} L{cx:g},{cy - r:g} L{cx + r * .35:g},{cy - r * .3:g} Z", light),
+            P(f"M{cx + r * .35:g},{cy - r * .3:g} L{cx + r:g},{cy - r * .3:g} L{cx:g},{cy + r:g} Z", dark)]
+
+
+def curve(x0, y0, x1, y1, x2, y2, n):
+    """[n] points along a hanging curve."""
+    return [((1 - t) ** 2 * x0 + 2 * t * (1 - t) * x1 + t * t * x2, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * y1 + t * t * y2)
+            for t in (k / (n - 1) for k in range(n))]
+
+
+def bow():
+    red, dark = Rad(76, 52, 32, (0, "#FF9CC9"), (1, "#F0408F")), "#C92A74"
+    return [P("M72,58 C62,68 58,78 60,86 L68,80 L74,86 C76,76 78,68 78,60 Z", red), P("M80,58 C88,66 94,74 94,84 L86,79 L81,86 C78,76 76,68 76,60 Z", red),
+            P("M76,52 C66,34 44,32 44,46 C42,62 52,72 76,56 Z", red), P("M78,52 C88,34 110,32 110,46 C112,62 102,72 78,56 Z", red),
+            P("M72,53 C64,48 56,47 51,49", stroke=dark, w=2, a=.7), P("M82,53 C90,48 98,47 103,49", stroke=dark, w=2, a=.7),
+            P("M70,46 C73,43 81,43 84,46 C87,50 87,58 84,62 C81,65 73,65 70,62 C67,58 67,50 70,46 Z", "#FFC2DE"),
+            P("M73,48 C71,52 71,56 73,60", stroke="#F0408F", w=1.6, a=.6)]
+
+
+def big_flower(cx, cy, r, petal, tip, n=5, eye="#FFD766"):
+    from math import cos, pi, sin
+    out = []
+    for ring_, k0, c in ((1, 0, tip), (.68, .5, petal)):
+        for k in range(n):
+            t = 2 * pi * (k + k0) / n - pi / 2
+            out.append(E(round(cx + r * .62 * ring_ * cos(t), 1), round(cy + r * .62 * ring_ * sin(t), 1), round(r * .46 * ring_, 1), fill=c))
+    return out + [E(cx, cy, r * .24, fill=eye), E(cx - r * .06, cy - r * .07, r * .08, fill="#FFFFFF", a=.8)]
+
+
+def orchid():
+    return [P("M60,66 C48,66 44,78 46,84 C56,84 64,78 64,70 Z", "#3DAA66"), P("M94,64 C104,66 108,74 106,80 C98,80 90,76 90,70 Z", "#3DAA66")] + \
+        big_flower(62, 70, 14, "#FFE3F1", "#FF9CC9") + big_flower(94, 40, 13, "#F1E4FF", "#C59BF5") + big_flower(74, 50, 20, "#FFF3FA", "#FF6FB0")
+
+
+def butterfly(cx=76, cy=50, k=1.0):
+    X, Y = lambda v: f"{cx + v * k:g}", lambda v: f"{cy + v * k:g}"
+    out = []
+    for s in (-1, 1):
+        x = lambda v: X(s * v)
+        out += [P(f"M{X(0)},{Y(0)} C{x(6)},{Y(-26)} {x(34)},{Y(-30)} {x(32)},{Y(-10)} C{x(31)},{Y(2)} {x(14)},{Y(6)} {X(0)},{Y(2)} Z", Lin(cx, cy - 28 * k, cx, cy + 6 * k, (0, "#6FD3FF"), (1, "#3B7BE8")), stroke="#24408F", w=1.8 * k),
+                P(f"M{X(0)},{Y(3)} C{x(12)},{Y(6)} {x(28)},{Y(10)} {x(24)},{Y(22)} C{x(18)},{Y(32)} {x(4)},{Y(20)} {X(0)},{Y(6)} Z", Lin(cx, cy, cx, cy + 28 * k, (0, "#B58CFF"), (1, "#FF8AC4")), stroke="#24408F", w=1.8 * k),
+                E(cx + s * 22 * k, cy - 14 * k, 4 * k, fill="#FFF6D8", a=.95), E(cx + s * 15 * k, cy + 15 * k, 3 * k, fill="#FFF6D8", a=.95),
+                P(f"M{X(0)},{Y(-8)} C{x(2)},{Y(-18)} {x(7)},{Y(-22)} {x(9)},{Y(-23)}", stroke="#24408F", w=1.6 * k)]
+    return out + [E(cx, cy + 2 * k, 2.6 * k, 11 * k, "#24408F")]
+
+
+def star_clip():
+    return [star5(76, 52, 27, Lin(60, 26, 92, 78, (0, "#FFF0A8"), (.5, "#FFC93D"), (1, "#F29A1F")), "#E08A14"), E(76, 53, 6, fill="#FFFFFF", a=.75),
+            star5(104, 32, 11, "#FFE27A", "#E08A14"), star5(52, 80, 10, "#FFE27A", "#E08A14")]
+
+
+def sun_hat():
+    straw = Lin(0, -20, 0, 50, (0, "#FFE9AE"), (1, "#EFC163"))
+    return [P("M40,42 C60,18 180,18 200,42 C212,56 178,50 120,46 C62,50 28,56 40,42 Z", straw), P("M72,34 C72,-20 168,-20 168,34 C150,42 90,42 72,34 Z", straw),
+            P("M71,22 C90,32 150,32 169,22 L168,36 C150,44 90,44 72,36 Z", "#FF6FB0"),
+            P("M86,8 C92,-4 104,-9 114,-10", stroke="#FFF7DC", w=3, a=.8), P("M46,43 C76,34 164,34 194,43", stroke="#D9A542", w=1.4, a=.7)] + \
+        big_flower(150, 27, 13, "#FFFFFF", "#FFE3F1") + big_flower(132, 32, 8, "#FFF3C4", "#FFD766", eye="#F29A1F")
+
+
+def top_hat():
+    return [P("M82,30 C82,8 78,-10 76,-26 C100,-32 140,-32 164,-26 C162,-10 158,8 158,30 Z", Lin(76, 0, 164, 0, (0, "#4B3A78"), (.4, "#6F58A8"), (1, "#352758"))),
+            P("M81,14 C100,20 140,20 159,14 L158,30 C140,36 100,36 82,30 Z", "#FF6FB0"),
+            P("M58,28 C66,40 174,40 182,28 C190,36 172,46 120,46 C68,46 50,36 58,28 Z", Lin(58, 0, 182, 0, (0, "#4B3A78"), (.4, "#7D66B8"), (1, "#352758"))),
+            star5(142, 23, 9, "#FFD766")]
+
+
+def grad_cap():
+    return [P("M78,14 L78,38 C96,48 144,48 162,38 L162,14 Z", "#27346B"), P("M120,-22 L198,6 L120,34 L42,6 Z", Lin(42, -20, 198, 30, (0, "#4A5EB5"), (1, "#2C3B80"))),
+            P("M120,-22 L198,6 L120,34 L42,6 Z", stroke="#6F84DB", w=1.6), P("M120,5 C150,8 172,14 180,20 L180,44", stroke="#FFC93D", w=3),
+            P("M175,42 L185,42 L188,62 L172,62 Z", "#FFC93D"), E(120, 5, 4, 2.6, "#FFC93D")]
+
+
+def flower_crown():
+    out = [P("M54,52 C70,18 170,18 186,52", stroke="#3DAA66", w=6)]
+    for x, y in ((60, 56), (180, 56), (84, 20), (156, 20), (108, 12), (134, 12)):
+        out.append(E(x, y, 6, 4, "#57C480"))
+    for x, y, r, a, b in ((60, 44, 11, "#FFF3FA", "#FF8FC2"), (180, 44, 11, "#FFF3FA", "#FF8FC2"), (78, 30, 12, "#FFFFFF", "#FFE08A"), (162, 30, 12, "#FFFFFF", "#FFE08A"),
+                          (98, 22, 13, "#F1E4FF", "#B58CFF"), (142, 22, 13, "#F1E4FF", "#B58CFF"), (120, 19, 16, "#FFF3FA", "#FF5FA8")):
+        out += big_flower(x, y, r, a, b, eye="#F2A51F" if b == "#FFE08A" else "#FFD766")
+    return out
+
+
+def tiara():
+    silver = Lin(0, -20, 0, 36, (0, "#FFFFFF"), (1, "#B9C8E6"))
+    out = [P("M62,36 C80,20 160,20 178,36 C170,18 158,16 152,2 C146,14 140,12 134,4 C130,-6 124,-14 120,-24 C116,-14 110,-6 106,4 C100,12 94,14 88,2 C82,16 70,18 62,36 Z", silver, stroke="#8FA3CC", w=1.6)]
+    out += gem(120, 6, 9, "#FFE3F1", "#FF6FB0", "#D93A85") + gem(92, 17, 5.5, "#E9FBFF", DIAMOND, "#7CC8E8") + gem(148, 17, 5.5, "#E9FBFF", DIAMOND, "#7CC8E8")
+    return out + [E(120, -24, 4, fill=PEARL), E(88, 1, 3.2, fill=PEARL), E(152, 1, 3.2, fill=PEARL), sparkle(136, -14, 7, "#FFFFFF"), sparkle(74, 14, 5, "#FFFFFF")]
+
+
+def crown():
+    gold = Lin(0, -26, 0, 38, (0, "#FFE98F"), (.6, "#FFC22E"), (1, "#EE9A17"))
+    out = [P("M70,36 L60,-8 L88,12 L102,-22 L120,8 L138,-22 L152,12 L180,-8 L170,36 C150,44 90,44 70,36 Z", gold, stroke="#D9820F", w=2),
+           P("M69,26 C90,34 150,34 171,26", stroke="#FFF3C4", w=2.4)]
+    for x, y in ((60, -8), (102, -22), (138, -22), (180, -8)):
+        out += [E(x, y, 5, fill="#FF6FB0"), E(x - 1.5, y - 1.5, 1.6, fill="#FFFFFF", a=.8)]
+    return out + gem(120, 24, 9, "#FFB3BF", "#E8344E", "#A3122F") + gem(94, 21, 6, "#C9F2D8", "#3DAA66", "#1F7A45") + gem(146, 21, 6, "#C9E0FF", "#3B7BE8", "#24408F")
+
+
+def both(draw, left=74, right=166):
+    """The same earring on each ear."""
+    return draw(left, 1) + draw(right, -1)
+
+
+def heart_earrings(*at):
+    return both(lambda x, s: [E(x, 128, 3.6, fill=GOLD), heart(x, 141, 8.5, "#FF3F80"), heart(x - 2, 138.5, 3, "#FFB3CC")], *at)
+
+
+def star_earrings(*at):
+    return both(lambda x, s: [E(x, 127, 3.4, fill=GOLD), P(f"M{x},130 L{x},138", stroke="#F3B53A", w=1.6), star5(x, 146, 10, "#FFD23F", "#E8971C")], *at)
+
+
+def diamond_earrings(*at):
+    return both(lambda x, s: [E(x, 127, 4, fill="#FFFFFF"), P(f"M{x},130 L{x},136", stroke="#B9C8E6", w=1.8)] + gem(x, 143, 7.5, "#FFFFFF", DIAMOND, "#6DBEE3")
+                + [P(f"M{x},150 L{x},156", stroke="#B9C8E6", w=1.8)] + gem(x, 161, 5, "#FFFFFF", DIAMOND, "#6DBEE3") + [sparkle(x + 7 * s, 136, 5, "#FFFFFF")], *at)
+
+
+def pearls():
+    out = []
+    for x, y in curve(101, 164, 120, 212, 139, 164, 13):
+        out += [E(round(x, 1), round(y, 1), 4.3, fill=Rad(round(x - 1, 1), round(y - 1, 1), 5, (0, "#FFFFFF"), (.6, PEARL), (1, "#E3CDB4")))]
+    return out
+
+
+def heart_necklace():
+    return [P("M102,165 C108,190 114,196 120,197 C126,196 132,190 138,165", stroke="#F3B53A", w=2.6), heart(120, 206, 11, Rad(117, 202, 14, (0, "#FF9FB8"), (1, "#E8204E"))),
+            E(116, 201, 2.4, fill="#FFFFFF", a=.8), ring(120, 196, 2.6, "#F3B53A", 1.6)]
+
+
+def ruby_necklace():
+    out = [P("M100,165 C104,190 136,190 140,165", stroke=GOLD, w=5), P("M99,168 C102,200 138,200 141,168", stroke=GOLD, w=3)]
+    for x, y in curve(103, 178, 120, 206, 137, 178, 5):
+        out += [E(round(x, 1), round(y, 1), 4.4, fill="#F3B53A"), E(round(x, 1), round(y, 1), 2.9, fill="#E8344E"), E(round(x - 1, 1), round(y - 1, 1), 1, fill="#FFFFFF")]
+    return out + [E(120, 206, 10.5, 12, GOLD)] + gem(120, 206, 8, "#FFB3BF", "#E8344E", "#A3122F")
+
+
+def heart_glasses():
+    rim = "#FF3F80"
+    return [heart(98, 106, 17, "#FF9CC2", .32), heart(142, 106, 17, "#FF9CC2", .32), P(heart(98, 106, 17, rim)["d"], stroke=rim, w=4), P(heart(142, 106, 17, rim)["d"], stroke=rim, w=4),
+            P("M115,100 C118,97 122,97 125,100", stroke=rim, w=4), P("M78,98 L72,96", stroke=rim, w=4), P("M162,98 L168,96", stroke=rim, w=4)]
+
+
+def star_glasses():
+    out = []
+    for x in (97, 143):
+        d = star5(x, 106, 23, "#FFC93D")["d"]
+        out += [P(d, "#FFE27A", a=.3), P(d, stroke="#F2A51F", w=4.2)]
+    return out + [P("M117,99 L123,99", stroke="#F2A51F", w=4)]
+
+
+def lace_collar():
+    out = []
+    for x, y in curve(90, 178, 120, 222, 150, 178, 9):
+        out += [E(round(x, 1), round(y, 1), 8.8, fill="#F7A8CB"), E(round(x, 1), round(y, 1), 7.8, fill="#FFFFFF"), E(round(x, 1), round(y + 1, 1), 2, fill="#FFB3D3")]
+    return out + [P("M102,165 C92,170 86,174 84,178 C92,204 148,204 156,178 C154,174 148,170 138,165 C134,184 106,184 102,165 Z", "#FFFFFF"),
+                  P("M92,180 C102,198 138,198 148,180", stroke="#FFB3D3", w=1.8), E(120, 196, 4, fill="#FF6FB0")]
+
+
+def gold_collar():
+    """A tiered gold collar, like the dokoh worn with royal Malay dress."""
+    out = [P("M101,164 C88,170 80,174 76,180 C88,222 152,222 164,180 C160,174 152,170 139,164 C134,184 106,184 101,164 Z", GOLD, stroke="#D08A1A", w=1.6),
+           P("M88,181 C100,208 140,208 152,181", stroke="#D08A1A", w=1.6), P("M95,176 C104,195 136,195 145,176", stroke="#D08A1A", w=1.4)]
+    for x, y in curve(82, 184, 120, 234, 158, 184, 9):
+        out += [E(round(x, 1), round(y, 1), 3.4, fill="#FFE98F"), E(round(x, 1), round(y, 1), 1.8, fill="#E8344E")]
+    return out + flower(120, 199, 5, "#FFF3C4")
+
+
+def wings(top, low, line, dots):
+    out = []
+    for s in (-1, 1):
+        x = lambda v: f"{120 + s * v:g}"
+        out += [P(f"M{x(30)},170 C{x(50)},60 {x(112)},36 {x(124)},66 C{x(132)},104 {x(104)},160 {x(30)},180 Z", top, stroke=line, w=2.4),
+                P(f"M{x(30)},178 C{x(70)},166 {x(122)},176 {x(118)},208 C{x(110)},238 {x(60)},232 {x(30)},190 Z", low, stroke=line, w=2.4),
+                P(f"M{x(40)},166 C{x(66)},120 {x(96)},84 {x(114)},70", stroke=line, w=1.6, a=.7), P(f"M{x(40)},184 C{x(70)},190 {x(96)},200 {x(110)},208", stroke=line, w=1.6, a=.7)]
+        for dx, dy, r in ((110, 84, 5), (104, 106, 4), (102, 192, 4.5), (94, 214, 3.6)):
+            out.append(E(120 + s * dx, dy, r, fill=dots, a=.9))
+    return out
+
+
+def fairy_wings():
+    return wings(Lin(0, 40, 0, 180, (0, "#E6F7FF"), (1, "#BFE3FF")), Lin(0, 170, 0, 236, (0, "#F3E4FF"), (1, "#FFD3EA")), "#9CC4F0", "#FFFFFF") + \
+        [sparkle(20, 40, 8, "#FFD766"), sparkle(220, 40, 8, "#FFD766")]
+
+
+def butterfly_wings():
+    return wings(Lin(0, 40, 0, 180, (0, "#FF8AC4"), (.6, "#B565F0"), (1, "#5E7BF2")), Lin(0, 170, 0, 236, (0, "#FFC93D"), (1, "#FF7A59")), "#5B2A8C", "#FFF3C4")
+
+
+def magic_stars():
+    out = []
+    for x, y, r in ((22, 60, 13), (218, 60, 13), (40, 20, 8), (200, 20, 8), (12, 110, 8), (228, 110, 8), (24, 160, 11), (216, 160, 11), (74, 0, 9), (166, 0, 9), (120, -16, 12)):
+        out.append(sparkle(x, y, r, "#FFC83D"))
+    return out + [E(x, y, 3, fill=c) for x, y, c in ((32, 86, "#FF8AC4"), (208, 86, "#6FD3FF"), (56, 8, "#6FD3FF"), (184, 8, "#FF8AC4"), (16, 138, "#B58CFF"), (224, 138, "#B58CFF"), (98, -10, "#FF8AC4"), (142, -10, "#6FD3FF"))]
+
+
+def rainbow():
+    out = []
+    for r, c in ((122, "#FF6B78"), (113, "#FFA94D"), (104, "#FFD84D"), (95, "#6FD08C"), (86, "#5FA8F5"), (77, "#B58CFF")):
+        out.append(P(f"M{120 - r},{108} a{r},{r} 0 0,1 {2 * r},0", stroke=c, w=9.4))
+    for s in (-1, 1):
+        for dx, dy, r in ((112, 112, 13), (96, 116, 14), (80, 112, 12), (102, 104, 13), (88, 105, 13)):
+            out.append(E(120 + s * dx, dy, r, fill="#FFFFFF"))
+    return out
+
+
+# name: (drawing, left, top and size of the square shown on its button)
+ACCESSORIES = {
+    "bow": (bow, 40, 23, 74), "orchid": (orchid, 40, 20, 72), "butterfly": (butterfly, 40, 13, 74), "star_clip": (star_clip, 40, 18, 78),
+    "sun_hat": (sun_hat, 32, -72, 176), "top_hat": (top_hat, 50, -62, 140), "grad_cap": (grad_cap, 36, -62, 168), "flower_crown": (flower_crown, 44, -36, 152),
+    "tiara": (tiara, 58, -56, 124), "crown": (crown, 52, -60, 136),
+    "heart_earrings": (heart_earrings, 98, 114, 44), "star_earrings": (star_earrings, 94, 114, 52), "diamond_earrings": (diamond_earrings, 95, 119, 50),
+    "pearls": (pearls, 94, 154, 52), "heart_necklace": (heart_necklace, 92, 163, 56), "ruby_necklace": (ruby_necklace, 91, 162, 58),
+    "heart_glasses": (heart_glasses, 68, 54, 104), "star_glasses": (star_glasses, 70, 56, 100),
+    "lace_collar": (lace_collar, 76, 146, 88), "gold_collar": (gold_collar, 72, 146, 96),
+    "fairy_wings": (fairy_wings, -8, 8, 256), "butterfly_wings": (butterfly_wings, -8, 8, 256),
+    "magic_stars": (magic_stars, 0, -40, 240), "rainbow": (rainbow, -10, -72, 260),
 }
+# What is kept of each accessory picture: the doll's frame with room around it.
+WIDE = (-8, -34, 256, 272)
 
 
 def split(c):
@@ -249,11 +536,12 @@ def paint_xml(kind, paint):
     return "", f'<aapt:attr name="android:{kind}Color"><gradient {a}>{stops}</gradient></aapt:attr>'
 
 
-def to_vector(shapes):
+def to_vector(shapes, frame):
+    x0, y0, w, h = frame
     out = ['<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->',
            '<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"',
-           f'    android:width="{W}dp" android:height="{H}dp" android:viewportWidth="{W}" android:viewportHeight="{H}">',
-           f'    <group android:translateX="{-X0}" android:translateY="{-Y0}">']
+           f'    android:width="{w}dp" android:height="{h}dp" android:viewportWidth="{w}" android:viewportHeight="{h}">',
+           f'    <group android:translateX="{-x0}" android:translateY="{-y0}">']
     for s in shapes:
         attrs, inner = [f'android:pathData="{s["d"]}"'], ""
         for kind in ("fill", "stroke"):
@@ -269,7 +557,7 @@ def to_vector(shapes):
     return "\n".join(out + ["    </group>", "</vector>", ""])
 
 
-def to_svg(shapes):
+def to_svg(shapes, frame):
     defs, body_ = [], []
     def paint(p):
         if p is None:
@@ -286,15 +574,27 @@ def to_svg(shapes):
     for s in shapes:
         body_.append(f'<path d="{s["d"]}" fill="{paint(s["fill"])}" stroke="{paint(s["stroke"])}" stroke-width="{s["w"]:g}" '
                      f'stroke-linecap="round" stroke-linejoin="round" opacity="{s["a"]:g}"/>')
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{X0} {Y0} {W} {H}"><defs>{"".join(defs)}</defs>{"".join(body_)}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str, frame))}"><defs>{"".join(defs)}</defs>{"".join(body_)}</svg>'
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--svg", type=Path, help="also write SVG copies here")
     args = ap.parse_args()
-    for name, shapes in POSES.items():
-        (RES / f"doll_{name}.xml").write_text(to_vector(shapes))
+    pictures = {f"doll_{name}": (shapes, FRAME) for name, shapes in PICTURES.items()}
+    for name, (draw, x, y, size) in ACCESSORIES.items():
+        shapes = draw()
+        pictures[f"acc_{name}"] = (shapes, WIDE)          # on the doll
+        # On its button. Earrings hang close together there, so they can be drawn larger.
+        # The stars around her are too small to see on a button, so it shows a few big ones.
+        icon = shapes
+        if name.endswith("earrings"):
+            icon = draw(108, 132)
+        elif name == "magic_stars":
+            icon = [sparkle(105, 130, 70), sparkle(185, 55, 40, "#FF8AC4"), sparkle(190, 150, 30, "#6FD3FF"), sparkle(45, 50, 26, "#B58CFF")]
+        pictures[f"icon_{name}"] = (icon, (x, y, size, size))
+    for name, (shapes, frame) in pictures.items():
+        (RES / f"{name}.xml").write_text(to_vector(shapes, frame))
         if args.svg:
             args.svg.mkdir(parents=True, exist_ok=True)
-            (args.svg / f"{name}.svg").write_text(to_svg(shapes))
+            (args.svg / f"{name}.svg").write_text(to_svg(shapes, frame))

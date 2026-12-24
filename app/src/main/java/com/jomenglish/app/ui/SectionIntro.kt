@@ -74,7 +74,7 @@ private const val MAX_VOICE_MS = 3500L
 
 /**
  * A full-screen "next section" moment. The new section's colour grows over the
- * page, Sang Kancil hops along the trail of [steps] to number [to], and the
+ * page, the doll hops along the trail of [steps] to number [to], and the
  * section's name is said. It goes on by itself, or at a tap.
  *
  * [onCovered] is called once the old page is hidden, [onOpen] when the new page
@@ -84,7 +84,7 @@ private const val MAX_VOICE_MS = 3500L
 internal fun SectionIntro(
     steps: List<Step>,
     to: Int,
-    look: KancilLook,
+    look: DollLook,
     speaker: Speaker,
     onCovered: () -> Unit,
     onOpen: () -> Unit,
@@ -148,9 +148,9 @@ internal fun SectionIntro(
             Text(step.ms, style = MaterialTheme.typography.headlineMedium, color = Color.White, textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
 
-            // The trail: Sang Kancil hops from the last section to this one.
+            // The trail: the doll hops from the last section to this one.
             Box(Modifier.fillMaxWidth().height(slot * 1.6f)) {
-                Kancil(look, slot, mood = if (arrived) Mood.HAPPY else Mood.IDLE, jump = if (arrived) 1 else 0,
+                Doll(look, slot / DOLL_SHAPE, mood = if (arrived) Mood.HAPPY else Mood.IDLE, jump = if (arrived) 1 else 0,
                     modifier = Modifier.align(Alignment.BottomStart).graphicsLayer {
                         val hops = abs(sin(walk.value * 2 * PI)).toFloat()
                         translationX = slot.toPx() * (to - 1 + walk.value)

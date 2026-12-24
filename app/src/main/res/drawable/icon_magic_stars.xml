@@ -1,0 +1,10 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="240dp" android:height="240dp" android:viewportWidth="240" android:viewportHeight="240">
+    <group android:translateX="0" android:translateY="40">
+    <path android:pathData="M105,60 Q117.6,117.4 175,130 Q117.6,142.6 105,200 Q92.4,142.6 35,130 Q92.4,117.4 105,60 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M185,15 Q192.2,47.8 225,55 Q192.2,62.2 185,95 Q177.8,62.2 145,55 Q177.8,47.8 185,15 Z" android:fillColor="#FF8AC4"/>
+    <path android:pathData="M190,120 Q195.4,144.6 220,150 Q195.4,155.4 190,180 Q184.6,155.4 160,150 Q184.6,144.6 190,120 Z" android:fillColor="#6FD3FF"/>
+    <path android:pathData="M45,24 Q49.68,45.32 71,50 Q49.68,54.68 45,76 Q40.32,54.68 19,50 Q40.32,45.32 45,24 Z" android:fillColor="#B58CFF"/>
+    </group>
+</vector>
