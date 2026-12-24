@@ -33,6 +33,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean("sound_effects", true)
         set(v) = prefs.edit().putBoolean("sound_effects", v).apply()
 
+    /** Salted hash of the parent's PIN (see ParentPin), or null before one is chosen. */
+    var parentPin: String?
+        get() = prefs.getString("parent_pin", null)
+        set(v) = prefs.edit().putString("parent_pin", v).apply()
+
     fun loadProfiles(): List<Profile> {
         val raw = prefs.getString("profiles", null) ?: return emptyList()
         return runCatching {

@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 12,
+  "version": 13,
   "app": {
-    "versionCode": 16,
-    "versionName": "0.10.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.10.0.apk",
-    "notesMs": "Banyak perkataan kini disebut dengan rakaman suara British daripada Phonicademy, bukan suara telefon. Ibu bapa juga boleh membuka semua pelajaran di bahagian ibu bapa."
+    "versionCode": 17,
+    "versionName": "0.10.1",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.10.1.apk",
+    "notesMs": "Ruang ibu bapa kini dibuka dengan PIN 4 angka pilihan anda, bukan soalan darab. Tekan 🔒 untuk cipta PIN anda."
   },
   "places": [
     {

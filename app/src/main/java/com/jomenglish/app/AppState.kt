@@ -1,5 +1,6 @@
 package com.jomenglish.app
 
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -8,6 +9,8 @@ import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.Buddy
 import com.jomenglish.app.data.Content
+import com.jomenglish.app.data.ParentPin
+import com.jomenglish.app.data.PinTries
 import com.jomenglish.app.data.PraisePicker
 import com.jomenglish.app.data.Profile
 import com.jomenglish.app.data.Review
@@ -31,7 +34,7 @@ sealed interface Screen {
     data object DressUp : Screen
     data object Stickers : Screen
     data object TimeUp : Screen
-    data class ParentGate(val then: Screen) : Screen
+    data class ParentGate(val then: Screen, val changePin: Boolean = false) : Screen
     data object Parent : Screen
 }
 
@@ -126,6 +129,23 @@ class AppState(private val store: Store) {
 
     fun chooseSoundEffects(on: Boolean) {
         soundEffects = on; store.soundEffects = on
+    }
+
+    /** Kept here, not on the gate page, so leaving and coming back does not skip the wait. */
+    val pinTries = PinTries()
+
+    val hasParentPin: Boolean get() = store.parentPin != null
+
+    fun setParentPin(pin: String) {
+        require(ParentPin.isValid(pin))
+        store.parentPin = ParentPin.encode(pin)
+        pinTries.reset()
+    }
+
+    fun checkParentPin(pin: String): Boolean {
+        val ok = store.parentPin?.let { ParentPin.matches(pin, it) } == true
+        if (ok) pinTries.reset() else pinTries.missed(SystemClock.elapsedRealtime())
+        return ok
     }
 
     /** Called every few seconds; counts play time for the parent view and time cap. */
