@@ -17,6 +17,14 @@ class PronounceTest {
         }
     }
 
+    @Test fun clipNamesAreForSingleWordsOnly() {
+        assertEquals("w_red", Pronounce.clipName("red."))
+        assertEquals("w_earth", Pronounce.clipName("Earth"))
+        for (w in listOf("the", "A", "ice cream", "T-shirt", "Adam's", "", "?")) {
+            assertEquals("'$w'", null, Pronounce.clipName(w))
+        }
+    }
+
     @Test fun trickyWordsThatAreWeakGetAPhrase() {
         val tricky = Content.lessons.flatMap { it.phonics.trickyWords }
         for (w in tricky) {

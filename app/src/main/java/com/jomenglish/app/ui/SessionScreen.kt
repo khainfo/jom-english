@@ -452,9 +452,12 @@ private fun ColumnScope.PlayStep(
     val item = items[i]
     val sp = helper.speaker
 
+    // Sound twins are compared by ear, so both must come from the same voice.
+    val recorded = item !is PlayItem.SoundTwin || item.options.all { sp.hasWordClip(it.en) }
+
     fun prompt() = when (item) {
         is PlayItem.ListenPoint -> sp.sayWord(item.target.en)
-        is PlayItem.SoundTwin -> sp.sayWord(item.target.en)
+        is PlayItem.SoundTwin -> sp.sayWord(item.target.en, recorded)
         is PlayItem.Pattern -> Unit
     }
     LaunchedEffect(i) { helper.cheer.clear(); prompt() }
@@ -463,8 +466,8 @@ private fun ColumnScope.PlayStep(
         if (i in answers) return
         answers[i] = index
         onAnswer(item.wordId, ok)
-        if (ok) helper.cheer.correct(sayAfter, listening = item !is PlayItem.Pattern)
-        else helper.cheer.missed(sayAfter, tipMs)
+        if (ok) helper.cheer.correct(sayAfter, listening = item !is PlayItem.Pattern, recorded = recorded)
+        else helper.cheer.missed(sayAfter, tipMs, recorded)
     }
 
     when (item) {

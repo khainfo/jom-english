@@ -16,7 +16,7 @@ import com.jomenglish.app.data.Content
  *    real spelling. [Speaker] applies this to all English it reads.
  *
  * Recorded clips (res/raw) are the real fix; this makes TTS good enough
- * until they exist. Every entry here must be checked by ear on a phone.
+ * for words without one. Every entry here must be checked by ear on a phone.
  */
 object Pronounce {
 
@@ -58,6 +58,17 @@ object Pronounce {
 
     /** True if the word must not be spoken on its own. */
     fun isWeakWord(word: String) = bare(word) in weakWordPhrases
+
+    /**
+     * The recorded clip for [word] (res/raw), if one could exist: "Red," is
+     * "w_red". Null for phrases, names like "T-shirt", and weak words, which are
+     * always read in a phrase. Most clips are British English, and not every
+     * word has one.
+     */
+    fun clipName(word: String): String? {
+        val b = bare(word)
+        return if (b.isNotEmpty() && b.all { it in 'a'..'z' } && b !in weakWordPhrases) "w_$b" else null
+    }
 
     /** What to say when one word is shown by itself (tricky words, blend words). */
     fun single(word: String): String {

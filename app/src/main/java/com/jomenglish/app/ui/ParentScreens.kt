@@ -168,6 +168,15 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                     Switch(checked = p.malayHelper, onCheckedChange = { on -> app.update { it.copy(malayHelper = on) } })
                 }
                 Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Buka semua pelajaran", style = MaterialTheme.typography.bodyLarge)
+                        Text("Semua pelajaran boleh dimain tanpa ikut urutan. Untuk ${p.name} sahaja.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                    }
+                    Switch(checked = p.allUnlocked, onCheckedChange = { on -> app.update { it.copy(allUnlocked = on) } })
+                }
+                Spacer(Modifier.height(6.dp))
                 Text("Kelajuan suara", style = MaterialTheme.typography.bodyLarge)
                 Text("Tekan untuk pilih dan dengar contoh.",
                     style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
@@ -233,9 +242,9 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
             }
             Card {
                 Text("Penghargaan", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
-                // Credit for the letter-sound clips, as Phonicademy asks
+                // Credit for the letter-sound and word clips, as Phonicademy asks
                 // (phonicademy.com/audio-license); used with their approval.
-                Text("Bunyi huruf (phonics) dalam aplikasi ini daripada Phonicademy.",
+                Text("Bunyi huruf (phonics) dan rakaman banyak perkataan dalam aplikasi ini daripada Phonicademy.",
                     style = MaterialTheme.typography.bodyMedium)
                 Text("Phonics sounds: Phonicademy (phonicademy.com)", style = MaterialTheme.typography.bodyMedium)
                 Text("Sebahagian gambar: Noto Color Emoji, Copyright 2022 Google Inc. (SIL Open Font License 1.1, scripts.sil.org/OFL)",

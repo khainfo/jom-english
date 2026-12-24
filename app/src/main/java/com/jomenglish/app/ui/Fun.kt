@@ -72,21 +72,25 @@ class Cheer(
     var streak by mutableIntStateOf(0)
         private set
 
-    /** A right answer. [answer] is said after the praise. */
-    fun correct(answer: String = "", listening: Boolean = false, fx: Fx = Fx.CORRECT) {
+    /**
+     * A right answer. [answer] is said after the praise, in its recorded clip
+     * if it has one and [recorded] is true.
+     */
+    fun correct(answer: String = "", listening: Boolean = false, fx: Fx = Fx.CORRECT, recorded: Boolean = true) {
         streak++
         show(Praise.streak(streak) ?: picker.next(Praise.correct, listening), Mood.HAPPY)
         burst++
         // Each right answer in a row sounds a little higher.
-        speaker.cheer(fx, "${line!!.en} $answer".trim(), if (fx == Fx.CORRECT) 1f + 0.06f * minOf(streak - 1, 5) else 1f)
+        speaker.cheer(fx, line!!.en, if (fx == Fx.CORRECT) 1f + 0.06f * minOf(streak - 1, 5) else 1f,
+            word = answer, recorded = recorded)
     }
 
     /** A miss. [answer] is the right answer; [tipMs] a short reason to show in Malay. */
-    fun missed(answer: String, tipMs: String? = null) {
+    fun missed(answer: String, tipMs: String? = null, recorded: Boolean = true) {
         streak = 0
         val said = picker.next(Praise.nearly)
         show(if (tipMs == null) said else said.copy(ms = "💡 $tipMs"), Mood.KIND)
-        speaker.cheer(Fx.WRONG, "${said.en} $answer".trim())
+        speaker.cheer(Fx.WRONG, said.en, word = answer, recorded = recorded)
     }
 
     /** Say it: 3 stars is understood, 2 is close, 1 is a good try. */
