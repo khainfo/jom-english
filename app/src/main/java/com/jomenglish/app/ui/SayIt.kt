@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -116,7 +117,8 @@ fun SayItButton(
         },
         color = if (state.mic == MicState.LISTENING) JomColors.Red else JomColors.Green,
         enabled = state.mic != MicState.RATING,
-        modifier = Modifier.padding(horizontal = 32.dp),
+        modifier = Modifier.padding(horizontal = 32.dp)
+            .then(if (LocalConfiguration.current.screenHeightDp < 600) Modifier.height(50.dp) else Modifier),
     ) {
         when {
             state.mic == MicState.LISTENING -> cancel()
