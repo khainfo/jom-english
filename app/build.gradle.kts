@@ -13,8 +13,8 @@ android {
         applicationId = "com.jomenglish.app"
         minSdk = 24          // Android 7.0+, covers older low-end phones
         targetSdk = 35
-        versionCode = 20
-        versionName = "0.13.0"
+        versionCode = 21
+        versionName = "0.14.0"
         // Phones only. The speech library is about 6 MB for each kind of processor.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         // Where the app looks for lesson updates (see README, "Updating lessons").

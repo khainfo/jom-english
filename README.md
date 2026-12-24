@@ -16,7 +16,7 @@ through a daily 10 to 15 minute "adventure". Built from the project's research d
   6. **Read together**: a short local story (Nina, Adam, Mei Ling, Ravi, Tok Wan) read aloud with word highlighting and two picture questions. It ends with a Malay prompt for the parent.
 - **Spaced review queue**: missed words come back after 1 day. Correct recalls return after 3, 7 and then 14 days. When words are due, an "Ulang kaji" button appears on the map.
 - **Sections**: each part of a lesson has its own colour (background, title and progress). Moving on shows a full-screen overlay in the next colour, where Sang Kancil hops to the next icon and the voice says the name. It goes on by itself after about 3 seconds, or at a tap. Going Back only changes the colour. Names and colours are in `ui/SectionIntro.kt`.
-- **Praise**: every right answer gets a different line ("Fantastic!", "You got it!") in the voice and in Sang Kancil's speech bubble, with a cheerful sound and confetti. No line comes back until the whole list has been used. A miss gets a kind line and the right answer. The lines are in `data/Praise.kt`.
+- **Praise**: every right answer gets a different line ("Fantastic!", "You got it!") in the voice and in the doll's speech bubble, with a cheerful sound and confetti. No line comes back until the whole list has been used. A miss gets a kind line and the right answer. The lines are in `data/Praise.kt`.
 - **Rewards**: stars, a sticker book (each new sticker comes in a gift box to open), hats for Sang Kancil that unlock with stars (the crown comes when he becomes king, at 30 words), and a Sang Kancil buddy that grows with words learned, not with taps. The games can also be played from the map with words from finished lessons. The streak is forgiving: it counts days per week against a target, and it never resets.
 - **Parent area** behind a 4-digit PIN that the parent chooses the first time. "Lupa PIN?" lets them choose a new one after passing the phone's own screen lock (fingerprint, pattern or PIN), and five wrong tries mean a 30-second wait. It has a progress view (words learned, sounds mastered, minutes this week, next KSSR topic), the child's Sound it out recordings to play or delete, a weekly tip in Malay with a WhatsApp share button, a daily time cap with a "Jumpa esok!" screen, a voice speed choice (slow by default), a switch for the game sounds, a Malay-helper toggle, a switch per child that opens every lesson in any order, a band setting and profile delete.
 - **Malay helper**: Malay instructions are always shown for Tunas. For Pucuk and Pokok, a "BM" button shows them. It reads them aloud too if the phone has a Malay voice.
@@ -54,6 +54,7 @@ If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK 
 | `audio/Sfx.kt` | Short game sounds (`res/raw/fx_*.ogg`, made by `tools/fun-sounds`) |
 | `data/Praise.kt`, `data/Games.kt` | Praise lines, and the rounds and cards of the bonus games |
 | `ui/Fun.kt`, `ui/Kancil.kt` | Confetti, bounces, and Sang Kancil (drawn in code) |
+| `ui/Doll.kt` | The doll who gives feedback in lessons and games. Her pictures come from `tools/doll/make_doll.py`; she is our own design, so keep real toy brands out of it |
 | `ui/` | Compose screens |
 
 A word with no emoji can use a short text as its picture: the days show the Malay calendar names (`Isn`, `Sel`, ...).

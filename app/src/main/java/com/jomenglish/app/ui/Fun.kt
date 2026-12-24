@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.jomenglish.app.audio.Fx
 import com.jomenglish.app.audio.Speaker
@@ -49,7 +50,8 @@ import kotlin.random.Random
 
 /**
  * Everything that happens when a child answers: a sound, a spoken line of
- * praise (a different one each time), confetti, and Sang Kancil's reaction.
+ * praise (a different one each time), confetti, and the helper's reaction (the
+ * doll in lessons, Sang Kancil at the end of a lesson or game).
  */
 class Cheer(
     private val speaker: Speaker,
@@ -57,12 +59,12 @@ class Cheer(
     val look: KancilLook,
     val showMalay: Boolean,
 ) {
-    /** What Sang Kancil says now, or null when it is only watching. */
+    /** What the helper says now, or null when it is only watching. */
     var line by mutableStateOf<PraiseLine?>(null)
         private set
     var mood by mutableStateOf(Mood.IDLE)
         private set
-    /** Goes up to make Sang Kancil jump. */
+    /** Goes up to make the helper jump. */
     var jump by mutableIntStateOf(0)
         private set
     /** Goes up to throw confetti. */
@@ -138,12 +140,13 @@ class Cheer(
     }
 }
 
-/** Sang Kancil at the bottom of a page, with a speech bubble once the child has answered. */
+/** The doll at the bottom of a page, with a speech bubble once the child has answered. */
 @Composable
 fun CheerBar(cheer: Cheer, modifier: Modifier = Modifier, waiting: String? = null) {
     val line = cheer.line
     Row(modifier.fillMaxWidth().heightIn(min = 76.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Kancil(cheer.look, 64.dp, mood = cheer.mood, jump = cheer.jump)
+        // Small phones have no height to spare on these pages.
+        Doll(if (LocalConfiguration.current.screenHeightDp < 680) 76.dp else 96.dp, mood = cheer.mood, jump = cheer.jump)
         Spacer(Modifier.width(10.dp))
         if (line != null || waiting != null) {
             val shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 4.dp)
@@ -164,7 +167,7 @@ fun CheerBar(cheer: Cheer, modifier: Modifier = Modifier, waiting: String? = nul
                 } else {
                     Text(line.en, style = MaterialTheme.typography.titleLarge)
                     if (cheer.showMalay || line.ms.startsWith("💡")) {
-                        Text(line.ms, style = MaterialTheme.typography.bodyMedium, color = JomColors.Blue)
+                        Text(line.ms, style = MaterialTheme.typography.bodyMedium, color = JomColors.DeepBlue)
                     }
                 }
             }
