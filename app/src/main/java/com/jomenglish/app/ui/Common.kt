@@ -160,10 +160,11 @@ fun LetterTile(
         Modifier
             .size(size)
             .clip(shape)
+            .background(Color.White)   // under the see-through colours, on any page colour
             .background(when {
                 lit -> JomColors.Yellow
                 said == true -> JomColors.Green.copy(alpha = 0.2f)
-                said == false -> JomColors.Orange.copy(alpha = 0.25f)
+                said == false -> JomColors.Orange.copy(alpha = 0.45f)
                 else -> Color.White
             })
             .border(4.dp, when {
