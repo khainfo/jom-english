@@ -64,7 +64,7 @@ class PokokTest {
     }
 
     @Test fun aPokokChildStartsAtTheFirstPokokLesson() {
-        val child = Profile("1", "Aina", "🐱", Band.POKOK)
+        val child = Profile("1", "Nina", "🐱", Band.POKOK)
         assertEquals(pokok[0].id, child.nextLesson?.id)
         assertTrue(child.isUnlocked(pokok[0].id))
         assertFalse(child.isUnlocked(pokok[1].id))

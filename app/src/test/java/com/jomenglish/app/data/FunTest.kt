@@ -58,12 +58,12 @@ class FunTest {
 
     @Test fun freeGamesUseOnlyFinishedLessons() {
         val lesson = Content.lessons.first()
-        val p = Profile("1", "Aina", "🐱", Band.TUNAS, completedLessons = mapOf(lesson.id to 1))
+        val p = Profile("1", "Nina", "🐱", Band.TUNAS, completedLessons = mapOf(lesson.id to 1))
         assertEquals(lesson.words.toSet(), GameBuilder.learnedWords(p, Random(4)).toSet())
     }
 
     @Test fun crownComesOnlyWithTheKing() {
-        fun child(words: Int) = Profile("1", "Aina", "🐱", Band.TUNAS,
+        fun child(words: Int) = Profile("1", "Nina", "🐱", Band.TUNAS,
             completedLessons = Content.lessons.associate { it.id to 3 },
             cards = (1..words).associate { "w$it" to ReviewCard(1, 0) })
         assertTrue(!child(Buddy.KING_WORDS - 1).canWear(Buddy.crown))

@@ -55,7 +55,7 @@ class ProgressTest {
     }
 
     @Test fun lessonsUnlockInOrder() {
-        val p = Profile("1", "Aina", "🐱", Band.TUNAS)
+        val p = Profile("1", "Nina", "🐱", Band.TUNAS)
         assertTrue(p.isUnlocked("school1"))
         assertFalse(p.isUnlocked("school2"))
         val done = p.copy(completedLessons = mapOf("school1" to 3))
@@ -66,7 +66,7 @@ class ProgressTest {
 
     @Test fun aParentCanUnlockEveryLesson() {
         for (band in Band.entries) {
-            val open = Profile("1", "Aina", "🐱", band, allUnlocked = true)
+            val open = Profile("1", "Nina", "🐱", band, allUnlocked = true)
             Content.lessons.forEach { assertTrue(it.id, open.isUnlocked(it.id)) }
             assertFalse(open.isUnlocked("no-such-lesson"))
             assertEquals("the suggested lesson stays the same",
@@ -76,7 +76,7 @@ class ProgressTest {
 
     @Test fun lockingAgainKeepsFinishedLessonsOpen() {
         val far = Content.lessons[30].id
-        val p = Profile("1", "Aina", "🐱", Band.TUNAS, completedLessons = mapOf(far to 3))
+        val p = Profile("1", "Nina", "🐱", Band.TUNAS, completedLessons = mapOf(far to 3))
         assertTrue(p.isUnlocked(far))
         assertFalse(p.isUnlocked(Content.lessons[29].id))
     }
