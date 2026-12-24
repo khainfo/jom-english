@@ -100,7 +100,7 @@ class Cheer(
      */
     fun spoke(stars: Int, answer: String = "", tipMs: String? = null) {
         if (stars == 3) return correct()
-        val said = picker.next(if (stars == 2) Praise.speaking else Praise.tryAgain)
+        val said = picker.next(if (stars < 2) Praise.tryAgain else if (tipMs != null) Praise.almost else Praise.speaking)
         show(if (tipMs == null) said else said.copy(ms = "💡 $tipMs"), if (stars == 2) Mood.HAPPY else Mood.KIND)
         when {
             stars == 2 -> speaker.cheer(Fx.CORRECT, said.en, word = answer)

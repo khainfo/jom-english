@@ -43,6 +43,13 @@ object Praise {
         PraiseLine("Not quite!", "Belum tepat!"),
     )
 
+    /** Sound it out, two stars with a tip on the sound to try again, so "Good job!" would not fit. */
+    val almost = listOf(
+        PraiseLine("Nearly!", "Hampir!"),
+        PraiseLine("So close!", "Dekat sangat!"),
+        PraiseLine("Almost there!", "Sikit lagi!"),
+    )
+
     /** Say it, two stars: close, or said aloud on a phone that cannot check it. */
     val speaking = listOf(
         PraiseLine("Good speaking!", "Bagus sebutan kamu!"),
