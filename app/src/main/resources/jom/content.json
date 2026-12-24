@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 16,
+  "version": 18,
   "app": {
-    "versionCode": 17,
-    "versionName": "0.10.1",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.10.1.apk",
-    "notesMs": "Ruang ibu bapa kini dibuka dengan PIN 4 angka pilihan anda, bukan soalan darab. Tekan 🔒 untuk cipta PIN anda."
+    "versionCode": 19,
+    "versionName": "0.12.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.12.0.apk",
+    "notesMs": "Setiap bahagian pelajaran kini ada warna sendiri, dan Sang Kancil melompat ke bahagian seterusnya supaya anak tahu aktiviti sudah bertukar."
   },
   "places": [
     {

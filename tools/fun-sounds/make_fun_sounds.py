@@ -46,6 +46,8 @@ SOUNDS = {
         (0, 0.8, bell(C5, 0.5)), (0.12, 0.8, bell(E5, 0.5)), (0.24, 0.8, bell(G5, 0.5)),
         (0.38, 1, bell(C6, 1.0, 4)), (0.38, 0.6, bell(E6, 1.0, 4)), (0.38, 0.5, bell(G5, 1.0, 4))),
     "fx_gift": mix(*[(i * 0.06, 0.8, bell(f, 0.5)) for i, f in enumerate([G5, A5, C6, E6, G6])]),
+    # A whoosh and two notes, for the next section of a lesson.
+    "fx_next": mix((0, 0.5, slide(260, 1040, 0.3, 5)), (0.24, 0.8, bell(G5, 0.4)), (0.36, 1, bell(C6, 0.6, 5))),
 }
 
 for name, wave in SOUNDS.items():
