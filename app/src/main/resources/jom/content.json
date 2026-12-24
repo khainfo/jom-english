@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 17,
+  "version": 19,
   "app": {
-    "versionCode": 18,
-    "versionName": "0.11.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.11.0.apk",
-    "notesMs": "Baharu: dalam Bunyikan, anak boleh sebut perkataan dan dapat bintang untuk sebutannya. Dengar rakaman suara anak dalam ruang ibu bapa."
+    "versionCode": 20,
+    "versionName": "0.13.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.13.0.apk",
+    "notesMs": "Baharu: skrin utama menunjukkan versi app dan versi APK, dengan pautan muat turun apabila ada APK baharu. Anak juga boleh sebut perkataan dalam Bunyikan untuk dapat bintang, dan setiap bahagian pelajaran ada warna sendiri."
   },
   "places": [
     {

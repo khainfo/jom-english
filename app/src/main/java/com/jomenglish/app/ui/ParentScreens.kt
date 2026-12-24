@@ -272,8 +272,8 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
             }
             Card {
                 Text("Kemas kini", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
-                Stat("Versi pelajaran", "${Content.pack.version}")
-                Stat("Versi aplikasi", BuildConfig.VERSION_NAME)
+                Stat("Versi app (pelajaran)", "${Content.pack.version}")
+                Stat("Versi APK", BuildConfig.VERSION_NAME)
                 val checked = updater.lastCheck
                 Text(
                     when {
@@ -287,14 +287,12 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                     Text("Pelajaran baharu sedia. Kembali ke peta untuk mula guna.", style = MaterialTheme.typography.bodyMedium)
                 }
                 TextButton(onClick = { updater.checkIfDue(force = true) }) { Text("Semak pelajaran baharu") }
-                val release = Content.pack.app
+                val release = (updater.pending ?: Content.pack).app
                 if (release != null && release.versionCode > BuildConfig.VERSION_CODE) {
                     Spacer(Modifier.height(6.dp))
-                    Text("Aplikasi versi ${release.versionName} tersedia", style = MaterialTheme.typography.bodyLarge)
+                    Text("APK versi ${release.versionName} tersedia", style = MaterialTheme.typography.bodyLarge)
                     if (release.notesMs.isNotBlank()) Text(release.notesMs, style = MaterialTheme.typography.bodyMedium)
-                    BigButton("Muat turun versi baharu") {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.apkUrl))) }
-                    }
+                    BigButton("Muat turun versi baharu") { openApkDownload(context, release) }
                     Text("Selepas muat turun, buka fail itu dan tekan Pasang. Kemajuan anak kekal.",
                         style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
                 }

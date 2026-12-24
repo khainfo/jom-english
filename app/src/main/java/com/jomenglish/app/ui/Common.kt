@@ -48,8 +48,8 @@ import com.jomenglish.app.R
 
 /** Full-screen page with safe padding for status and nav bars. */
 @Composable
-fun Page(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+fun Page(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.background, content: @Composable ColumnScope.() -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = color) {
         Column(
             modifier
                 .fillMaxSize()

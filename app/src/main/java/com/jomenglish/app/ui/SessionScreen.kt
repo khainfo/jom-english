@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +30,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -68,14 +72,8 @@ import com.jomenglish.app.data.Review
 import com.jomenglish.app.data.SayItScore
 import com.jomenglish.app.data.lessonStars
 
-private enum class Step(val en: String, val ms: String, val icon: String) {
-    LISTEN("Listen", "Dengar", "👂"),
-    SOUND("Sound it out", "Bunyikan", "🔤"),
-    SAY("Say it", "Sebut", "🎤"),
-    PLAY("Play", "Main", "🎮"),
-    GAME("Bonus game", "Permainan bonus", "🎈"),
-    READ("Read together", "Baca bersama", "📖"),
-}
+/** The colour of the section on screen, for its progress bar. */
+private val LocalStepColor = compositionLocalOf { JomColors.Green }
 
 /** Shared helper state for the Malay instruction toggle. */
 private class Helper(val always: Boolean, val speaker: Speaker, val cheer: Cheer) {
@@ -90,6 +88,10 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
     var stepIndex by remember { mutableIntStateOf(0) }
     // True when the child came back from the next step, so it opens on its last page.
     var cameBack by remember { mutableStateOf(false) }
+    // The section being introduced by the overlay, or null. A review has only one, so no overlay.
+    var intro by remember { mutableStateOf(if (steps.size > 1) 0 else null) }
+    // False while the overlay hides the page, so its first word waits until it can be seen.
+    var pageOpen by remember { mutableStateOf(intro == null) }
     val helper = remember {
         Helper(profile.malayHelper, speaker, Cheer(speaker, app.praise, KancilLook(profile), profile.malayHelper))
     }
@@ -106,7 +108,7 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
         speaker.stop()
         helper.cheer.clear()
         cameBack = false
-        if (stepIndex < steps.lastIndex) stepIndex++
+        if (stepIndex < steps.lastIndex) intro = stepIndex + 1
         else app.finishSession(lessonId, lessonStars(correct, playItems.size), results.toMap())
     }
 
@@ -118,7 +120,10 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
     }
     val onBack: (() -> Unit)? = if (stepIndex > 0) ::back else null
 
-    WithConfetti(helper.cheer) { Page {
+    val step = steps[stepIndex]
+    val pageColor by animateColorAsState(step.page, tween(400), label = "page")
+
+    WithConfetti(helper.cheer) { Page(color = pageColor) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("✕", fontSize = 28.sp, modifier = Modifier
                 .clip(CircleShape)
@@ -134,16 +139,20 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
                             .fillMaxWidth(0.8f)
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp))
-                            .background(if (i <= stepIndex) JomColors.Green else Color(0xFFDDDDDD)),
+                            .background(if (i <= stepIndex) s.color else Color.White),
                     )
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
-        val step = steps[stepIndex]
-        Text("${step.en} · ${step.ms}", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+        Text("${step.en} · ${step.ms}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
+            color = Color.White, modifier = Modifier
+                .popIn(step)
+                .clip(RoundedCornerShape(12.dp))
+                .background(step.color)
+                .padding(horizontal = 12.dp, vertical = 2.dp))
         Spacer(Modifier.height(4.dp))
-        Column(Modifier.weight(1f)) {
+        if (pageOpen) CompositionLocalProvider(LocalStepColor provides step.color) { Column(Modifier.weight(1f)) {
             when (step) {
                 Step.LISTEN -> ListenStep(lesson!!, profile.band, helper, cameBack, onBack, ::next)
                 Step.SOUND -> SoundStep(lesson!!, app, coach, helper, cameBack, onBack, ::next)
@@ -155,8 +164,14 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
                 Step.GAME -> GameStep(lesson!!, profile.band, helper, onBack, ::next)
                 Step.READ -> ReadStep(lesson!!, helper, onBack, ::next)
             }
-        }
+        } }
     } }
+    intro?.let { to ->
+        SectionIntro(steps, to, helper.cheer.look, speaker,
+            onCovered = { pageOpen = false; stepIndex = to },
+            onOpen = { pageOpen = true },
+            onGone = { intro = null })
+    }
 }
 
 @Composable
@@ -204,8 +219,9 @@ private fun Counter(index: Int, total: Int) {
     LinearProgressIndicator(
         progress = { (index + 1f) / total },
         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
-        color = JomColors.Yellow,
-        trackColor = JomColors.Soft,
+        color = LocalStepColor.current,
+        trackColor = Color.White,
+        drawStopIndicator = {},
     )
     Spacer(Modifier.height(12.dp))
 }
@@ -223,7 +239,8 @@ private fun ColumnScope.ListenStep(
     Counter(i, lesson.words.size)
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        RowEmoji(word.pic, 120, Modifier.popIn(i).bouncyClick { helper.speaker.sayWord(word.en) })
+        // Small phones need the room for the sound button.
+        RowEmoji(word.pic, if (LocalConfiguration.current.screenHeightDp < 680) 92 else 120, Modifier.popIn(i).bouncyClick { helper.speaker.sayWord(word.en) })
         SpokenWord(word.en, helper.speaker, MaterialTheme.typography.displayLarge)
         if (helper.always || helper.shown || band == Band.TUNAS) {
             Text(word.ms, style = MaterialTheme.typography.titleLarge, color = JomColors.Blue)

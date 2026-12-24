@@ -13,6 +13,7 @@ enum class Fx(val res: Int) {
     FLIP(R.raw.fx_flip),
     FANFARE(R.raw.fx_fanfare),
     GIFT(R.raw.fx_gift),
+    NEXT(R.raw.fx_next),
 }
 
 /** Plays [Fx] sounds, quieter than the voice. Parents can turn them off ([enabled]). */
