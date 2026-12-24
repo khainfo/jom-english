@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 15,
+  "version": 17,
   "app": {
-    "versionCode": 17,
-    "versionName": "0.10.1",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.10.1.apk",
-    "notesMs": "Ruang ibu bapa kini dibuka dengan PIN 4 angka pilihan anda, bukan soalan darab. Tekan 🔒 untuk cipta PIN anda."
+    "versionCode": 18,
+    "versionName": "0.11.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.11.0.apk",
+    "notesMs": "Baharu: dalam Bunyikan, anak boleh sebut perkataan dan dapat bintang untuk sebutannya. Dengar rakaman suara anak dalam ruang ibu bapa."
   },
   "places": [
     {

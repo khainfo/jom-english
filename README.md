@@ -9,7 +9,7 @@ through a daily 10 to 15 minute "adventure". Built from the project's research d
 - **Town map** with four places (Sekolah, Pasar malam, Kampung, Pantai) and eight lessons that unlock in order.
 - **The daily session**, with the same six steps every time:
   1. **Listen**: new words with a picture, audio and a Malay gloss. Words shared with Malay (bas, beg, kek) are marked as "almost the same as BM".
-  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words: the Blend button plays each sound with its letter lit, then the whole word. Letters that make one sound together (sh, ch, th, ee) share one tile and light up together. Tricky words (the, is, are, was) are flagged as sight words.
+  2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words: the Blend button plays each sound with its letter lit, then the whole word. Letters that make one sound together (sh, ch, th, ee) share one tile and light up together. Tricky words (the, is, are, was) are flagged as sight words. A 🎤 button on the letter and Blend pages records the child saying the word and gives 1 to 3 stars; on Blend, each tile turns green, or orange if that sound was off (see "Rating pronunciation").
   3. **Say it**: the phone's own speech recogniser gives a gentle 1 to 3 star score that rewards being understood, never accent. Children never get zero stars. In Pokok lessons the child says whole sentences, scored by how many of the words were heard.
   4. **Play**: Listen and point, Sound twins (ship/sheep, pen/pan, cap/cab, book/books, three/tree), sentence patterns for plural -s, is/are and a/the, and words due for review.
   5. **Bonus game**: balloon pop or memory cards with the lesson's words, taking turns by lesson. Nobody can lose, it can be skipped, and it does not change the stars or the review queue.
@@ -17,9 +17,9 @@ through a daily 10 to 15 minute "adventure". Built from the project's research d
 - **Spaced review queue**: missed words come back after 1 day. Correct recalls return after 3, 7 and then 14 days. When words are due, an "Ulang kaji" button appears on the map.
 - **Praise**: every right answer gets a different line ("Fantastic!", "You got it!") in the voice and in Sang Kancil's speech bubble, with a cheerful sound and confetti. No line comes back until the whole list has been used. A miss gets a kind line and the right answer. The lines are in `data/Praise.kt`.
 - **Rewards**: stars, a sticker book (each new sticker comes in a gift box to open), hats for Sang Kancil that unlock with stars (the crown comes when he becomes king, at 30 words), and a Sang Kancil buddy that grows with words learned, not with taps. The games can also be played from the map with words from finished lessons. The streak is forgiving: it counts days per week against a target, and it never resets.
-- **Parent area** behind a 4-digit PIN that the parent chooses the first time. "Lupa PIN?" lets them choose a new one after passing the phone's own screen lock (fingerprint, pattern or PIN), and five wrong tries mean a 30-second wait. It has a progress view (words learned, sounds mastered, minutes this week, next KSSR topic), a weekly tip in Malay with a WhatsApp share button, a daily time cap with a "Jumpa esok!" screen, a voice speed choice (slow by default), a switch for the game sounds, a Malay-helper toggle, a switch per child that opens every lesson in any order, a band setting and profile delete.
+- **Parent area** behind a 4-digit PIN that the parent chooses the first time. "Lupa PIN?" lets them choose a new one after passing the phone's own screen lock (fingerprint, pattern or PIN), and five wrong tries mean a 30-second wait. It has a progress view (words learned, sounds mastered, minutes this week, next KSSR topic), the child's Sound it out recordings to play or delete, a weekly tip in Malay with a WhatsApp share button, a daily time cap with a "Jumpa esok!" screen, a voice speed choice (slow by default), a switch for the game sounds, a Malay-helper toggle, a switch per child that opens every lesson in any order, a band setting and profile delete.
 - **Malay helper**: Malay instructions are always shown for Tunas. For Pucuk and Pokok, a "BM" button shows them. It reads them aloud too if the phone has a Malay voice.
-- **Privacy**: no ads and no analytics. Progress is stored on the phone, and speech is recognised on the device and never saved. The only network use is downloading the public lesson file (see below); nothing about the child is sent.
+- **Privacy**: no ads and no analytics. Progress is stored on the phone, and speech is recognised and rated on the device. Sound it out recordings are kept on the phone for the parent (newest 100 per child, 30 days, outside Android's backup), and a parent can turn that off or delete them. "Say it" keeps no recording. The only network use is downloading the public lesson file (see below); nothing about the child is sent.
 - **Lesson updates over the air** (0.2.0+): see "Updating lessons" below.
 
 ## Build
@@ -48,6 +48,8 @@ If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK 
 | `AppState.kt`, `Store.kt` | Navigation, time tracking, saving to the phone |
 | `audio/Speaker.kt` | Recorded clips if bundled, otherwise text-to-speech |
 | `audio/Listener.kt` | On-device speech recognition |
+| `audio/SayCoach.kt`, `audio/SoundJudge.kt`, `data/Rating.kt`, `data/Phones.kt` | Records and rates Sound it out: the microphone, the speech model, the stars, and the sounds of each word |
+| `data/Recordings.kt` | The recordings kept for the parent |
 | `audio/Sfx.kt` | Short game sounds (`res/raw/fx_*.ogg`, made by `tools/fun-sounds`) |
 | `data/Praise.kt`, `data/Games.kt` | Praise lines, and the rounds and cards of the bonus games |
 | `ui/Fun.kt`, `ui/Kancil.kt` | Confetti, bounces, and Sang Kancil (drawn in code) |
@@ -89,6 +91,15 @@ That is the same file the APK bundles, so there is only one copy to edit: a chan
 2. In `content.json`, set `"app"` to the same numbers, point `apkUrl` at `apk/jom-english-<version>.apk` on `main`, and add 1 to `"version"`. `AppStatusTest` fails if the numbers differ.
 3. Build with the project's own signing key (the APK from GitHub Actions has a different key and will not install over the old app).
 4. Commit the APK in `apk/` (replacing the old one) in the same pull request, so phones are told about it only once it can be downloaded.
+
+## Rating pronunciation
+
+Sound it out uses a small speech model inside the app (`assets/speech`), so it needs no internet and no Google speech service. It compares the recording with the right word and with the same word with one sound swapped or left out. If "tree" fits better than "three", the "th" was off.
+
+- It rates sounds inside a word, not a lone "sss". Tests showed the model can't judge lone sounds, so a letter page asks for the example word ("sun") and judges that letter's sound in it.
+- The stars are an estimate. See `tools/pronunciation/README.md` for the test results, and for what has not been tested (children's voices above all). `SoundResult.OK_MARGIN` sets how strict it is.
+- A new blend word needs nothing extra if its sounds are in `Phones.kt`. A new example word for a letter needs its sounds added there; until then its page shows no 🎤.
+- The app has the speech library for ARM phones only, so it can't be installed on an x86 emulator that does not run ARM apps.
 
 ## KSSR alignment
 
@@ -177,5 +188,5 @@ Checked on 23 December 2026 against the ministry's *Dokumen Kurikulum Bahasa Ing
 - **Audio**: sounds for all 26 letters and sh, ch, th (two sounds) and ee are bundled clips in `app/src/main/res/raw/` (`snd_a.ogg` to `snd_z.ogg`, `snd_sh.ogg` and so on) from [Phonicademy](https://phonicademy.com), free for use in apps with credit ([licence](https://phonicademy.com/audio-license)); the credit is on the Parent screen. The licence does not allow sharing the sound files on their own, so don't copy them out of this app. `tools/letter-sounds/import_phonicademy.py` makes the clips from their MP3s. 452 single words are bundled too (`w_<word>.ogg`), from Phonicademy's British recordings, made by `tools/letter-sounds/import_words.py`; the app plays one wherever that word is spoken on its own (lesson words, games, Blend, tricky words, tapped story words). Everything else uses the phone's text-to-speech: sentences, praise, instructions, "the" and "a", and words Phonicademy has no good recording of. A lesson word added over the air uses its clip if there is one. The two words of a sound twin always come from the same voice. A sound added later over the air with no clip (for example "ng") falls back to saying the example word twice.
 - **Pictures**: they're emoji, so the app needs no image downloads. Some newer emoji (🫘, 🛖, 🪣) may show as boxes on old phones without Google Play services. Swap in WebP illustrations later.
 - **Content**: 52 lessons in 26 places and about 250 core words (content version 9), against the MVP target of about 20 units and 400 words. See "KSSR alignment" below.
-- **Say it**: on-device recognition quality varies by phone. Where no recogniser exists, the child says the word aloud and taps ✔. Playing back the child's own recording is not built yet.
+- **Say it**: on-device recognition quality varies by phone. Where no recogniser exists, the child says the word aloud and taps ✔. It keeps no recording; only Sound it out does.
 - **Not built yet** (from the doc): download-by-band audio packs, cloud backup or sync beyond Android's own backup and the Sentence builder.

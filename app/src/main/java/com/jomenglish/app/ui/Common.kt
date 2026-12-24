@@ -147,16 +147,30 @@ fun FittedLitText(text: String, lit: IntRange?, style: TextStyle, modifier: Modi
     }
 }
 
-/** A white letter tile that turns yellow with a green edge while its sound plays. */
+/**
+ * A white letter tile that turns yellow with a green edge while its sound plays.
+ * After the child has said it, [said] is true (green) or false (orange, try again).
+ */
 @Composable
-fun LetterTile(letter: String, lit: Boolean, size: Dp, fontSize: TextUnit, corner: Dp, onClick: () -> Unit) {
+fun LetterTile(
+    letter: String, lit: Boolean, size: Dp, fontSize: TextUnit, corner: Dp, said: Boolean? = null, onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(corner)
     Box(
         Modifier
             .size(size)
             .clip(shape)
-            .background(if (lit) JomColors.Yellow else Color.White)
-            .border(4.dp, if (lit) JomColors.Green else Color(0xFFDDDDDD), shape)
+            .background(when {
+                lit -> JomColors.Yellow
+                said == true -> JomColors.Green.copy(alpha = 0.2f)
+                said == false -> JomColors.Orange.copy(alpha = 0.25f)
+                else -> Color.White
+            })
+            .border(4.dp, when {
+                lit || said == true -> JomColors.Green
+                said == false -> JomColors.Orange
+                else -> Color(0xFFDDDDDD)
+            }, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(letter, fontSize = fontSize, fontWeight = FontWeight.Bold) }

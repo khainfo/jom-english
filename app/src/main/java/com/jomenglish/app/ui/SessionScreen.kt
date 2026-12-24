@@ -53,6 +53,7 @@ import com.jomenglish.app.AppState
 import com.jomenglish.app.Screen
 import com.jomenglish.app.audio.Highlight
 import com.jomenglish.app.audio.Listener
+import com.jomenglish.app.audio.SayCoach
 import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.BlendWord
@@ -60,6 +61,7 @@ import com.jomenglish.app.data.GameBuilder
 import com.jomenglish.app.data.Lesson
 import com.jomenglish.app.data.LetterSound
 import com.jomenglish.app.data.MiniGame
+import com.jomenglish.app.data.Phones
 import com.jomenglish.app.data.PlayBuilder
 import com.jomenglish.app.data.PlayItem
 import com.jomenglish.app.data.Review
@@ -81,7 +83,7 @@ private class Helper(val always: Boolean, val speaker: Speaker, val cheer: Cheer
 }
 
 @Composable
-fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: Listener) {
+fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: Listener, coach: SayCoach) {
     val profile = app.current ?: return
     val lesson = remember(lessonId) { lessonId?.let { com.jomenglish.app.data.Content.lesson(it) } }
     val steps = if (lesson == null) listOf(Step.PLAY) else Step.entries
@@ -144,7 +146,7 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
         Column(Modifier.weight(1f)) {
             when (step) {
                 Step.LISTEN -> ListenStep(lesson!!, profile.band, helper, cameBack, onBack, ::next)
-                Step.SOUND -> SoundStep(lesson!!, helper, cameBack, onBack, ::next)
+                Step.SOUND -> SoundStep(lesson!!, app, coach, helper, cameBack, onBack, ::next)
                 Step.SAY -> SayStep(lesson!!, helper, listener, cameBack, onBack, ::next)
                 Step.PLAY -> PlayStep(playItems, profile.band, helper, playAnswers, cameBack, onBack, onAnswer = { id, ok ->
                     if (ok) correct++
@@ -245,7 +247,7 @@ private sealed class SoundPage {
 
 @Composable
 private fun ColumnScope.SoundStep(
-    lesson: Lesson, helper: Helper, fromEnd: Boolean, onBack: (() -> Unit)?, onDone: () -> Unit,
+    lesson: Lesson, app: AppState, coach: SayCoach, helper: Helper, fromEnd: Boolean, onBack: (() -> Unit)?, onDone: () -> Unit,
 ) {
     val pages = remember(lesson.id) {
         lesson.phonics.sounds.map { SoundPage.Letter(it) } +
@@ -254,11 +256,15 @@ private fun ColumnScope.SoundStep(
     }
     var i by remember { mutableIntStateOf(if (fromEnd) pages.lastIndex else 0) }
     val sp = helper.speaker
+    val say = remember(i) { SayItState() }
+    val compact = LocalConfiguration.current.screenHeightDp < 680
+    LaunchedEffect(i) { helper.cheer.clear() }
 
     when (val page = pages[i]) {
         is SoundPage.Letter -> {
             val letter = page.sound.letter
             val example = page.sound.exampleWord
+            val target = remember(page) { Phones.forLetter(page.sound) }
             val soundLit = sp.highlight?.text == letter
             LaunchedEffect(i) { sp.playSound(page.sound) }
             if (letter.length == 1) {
@@ -271,8 +277,10 @@ private fun ColumnScope.SoundStep(
             Counter(i, pages.size)
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                LetterTile(letter, soundLit, 180.dp, if (letter.length == 1) 120.sp else 96.sp, 36.dp) { sp.playSound(page.sound) }
-                Spacer(Modifier.height(16.dp))
+                LetterTile(letter, soundLit, if (compact) 124.dp else 180.dp,
+                    (if (letter.length == 1) 120 else 96).let { if (compact) it * 2 / 3 else it }.sp, 36.dp,
+                    said = say.rating?.missed?.isEmpty()) { sp.playSound(page.sound) }
+                Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.clickable { sp.sayWord(example) }) {
                     Emoji(page.sound.examplePic, 48)
@@ -292,13 +300,20 @@ private fun ColumnScope.SoundStep(
                         }
                     }, style = MaterialTheme.typography.headlineLarge)
                 }
+                if (target != null) {
+                    Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
+                    SayItButton(app, coach, sp, helper.cheer, target, say, compact)
+                }
             }
         }
         is SoundPage.Blend -> {
             val word = page.word
+            val target = remember(page) { Phones.forBlend(word) }
+            // Tiles with a sound that was off. A tile can have two sounds ("x").
+            val offTiles = say.rating?.let { r -> Phones.tilesOf(word).let { t -> r.missed.map { t[it.index] } } }
             LaunchedEffect(i) { sp.say("Let's blend!") }
-            HelperInstruction(helper, "Tap each sound, then blend!",
-                "Sentuh setiap bunyi, kemudian gabungkan!")
+            HelperInstruction(helper, "Tap each sound, blend, then say it!",
+                "Sentuh setiap bunyi, gabungkan, kemudian sebut!")
             Counter(i, pages.size)
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
@@ -310,9 +325,10 @@ private fun ColumnScope.SoundStep(
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         // Matched by position, so only one "d" of "dad" lights at a time.
                         val lit = sp.highlight?.takeIf { it.text == word.text }?.range
-                        word.parts.forEach { part ->
+                        word.parts.forEachIndexed { n, part ->
                             val size = tile.value * if (part.letters.length == 1) 0.66f else 0.52f
-                            LetterTile(part.letters, lit != null && part.range.first in lit, tile, size.sp, 20.dp) {
+                            LetterTile(part.letters, lit != null && part.range.first in lit, tile, size.sp, 20.dp,
+                                said = offTiles?.let { n !in it }) {
                                 part.sound?.let { sp.playSound(it, Highlight(word.text, part.range)) }
                             }
                         }
@@ -321,6 +337,10 @@ private fun ColumnScope.SoundStep(
                 Spacer(Modifier.height(24.dp))
                 BigButton("🔗 Blend: ${word.text}", color = JomColors.Blue, modifier = Modifier.padding(horizontal = 32.dp)) {
                     sp.soundOut(word)
+                }
+                if (target != null) {
+                    Spacer(Modifier.height(12.dp))
+                    SayItButton(app, coach, sp, helper.cheer, target, say, compact)
                 }
             }
         }
@@ -344,6 +364,7 @@ private fun ColumnScope.SoundStep(
             }
         }
     }
+    if (pages[i] !is SoundPage.Tricky) CheerBar(helper.cheer, waiting = say.waiting)
     StepNav(helper, i, pages.size, onBack, onDone) { i = it }
 }
 

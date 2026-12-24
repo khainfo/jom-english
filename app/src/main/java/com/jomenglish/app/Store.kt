@@ -33,6 +33,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean("sound_effects", true)
         set(v) = prefs.edit().putBoolean("sound_effects", v).apply()
 
+    /** Keep the child's Sound it out recordings on this phone, for the parent to play. */
+    var keepRecordings: Boolean
+        get() = prefs.getBoolean("keep_recordings", true)
+        set(v) = prefs.edit().putBoolean("keep_recordings", v).apply()
+
     /** Salted hash of the parent's PIN (see ParentPin), or null before one is chosen. */
     var parentPin: String?
         get() = prefs.getString("parent_pin", null)

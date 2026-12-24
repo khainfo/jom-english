@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.jomenglish.app.data.BlendWord
 import com.jomenglish.app.data.LetterSound
+import java.io.File
 import java.util.Locale
 
 /**
@@ -233,6 +234,33 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
         mp.start()
         // Some phones can't slow a clip down; it then plays at its own speed.
         if (rate != 1f) runCatching { mp.playbackParams = mp.playbackParams.setSpeed(rate) }
+        return true
+    }
+
+    /** Play one of the child's own recordings. False if the file is gone or can't be played. */
+    fun playFile(file: File, then: () -> Unit): Boolean {
+        stop()
+        val myTurn = turn
+        val mp = MediaPlayer()
+        val started = runCatching {
+            mp.setDataSource(file.path)
+            mp.prepare()
+            mp.setOnCompletionListener {
+                it.release()
+                if (turn == myTurn) {
+                    player = null
+                    finish()
+                }
+            }
+            mp.start()
+        }.isSuccess
+        if (!started) {
+            mp.release()
+            return false
+        }
+        player = mp
+        speaking = true
+        onDone = then
         return true
     }
 
