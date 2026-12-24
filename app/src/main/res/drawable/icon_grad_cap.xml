@@ -1,0 +1,12 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="168dp" android:height="168dp" android:viewportWidth="168" android:viewportHeight="168">
+    <group android:translateX="-36" android:translateY="62">
+    <path android:pathData="M78,14 L78,38 C96,48 144,48 162,38 L162,14 Z" android:fillColor="#27346B"/>
+    <path android:pathData="M120,-22 L198,6 L120,34 L42,6 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="42" android:startY="-20" android:endX="198" android:endY="30"><item android:offset="0" android:color="#4A5EB5"/><item android:offset="1" android:color="#2C3B80"/></gradient></aapt:attr></path>
+    <path android:pathData="M120,-22 L198,6 L120,34 L42,6 Z" android:strokeColor="#6F84DB" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M120,5 C150,8 172,14 180,20 L180,44" android:strokeColor="#FFC93D" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M175,42 L185,42 L188,62 L172,62 Z" android:fillColor="#FFC93D"/>
+    <path android:pathData="M116,5 a4,2.6 0 1,1 8,0 a4,2.6 0 1,1 -8,0 Z" android:fillColor="#FFC93D"/>
+    </group>
+</vector>

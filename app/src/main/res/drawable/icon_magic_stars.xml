@@ -1,0 +1,25 @@
+<!-- Made by tools/doll/make_doll.py. Change that file, not this one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="240dp" android:height="240dp" android:viewportWidth="240" android:viewportHeight="240">
+    <group android:translateX="0" android:translateY="40">
+    <path android:pathData="M22,47 Q24.34,57.66 35,60 Q24.34,62.34 22,73 Q19.66,62.34 9,60 Q19.66,57.66 22,47 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M218,47 Q220.34,57.66 231,60 Q220.34,62.34 218,73 Q215.66,62.34 205,60 Q215.66,57.66 218,47 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M40,12 Q41.44,18.56 48,20 Q41.44,21.44 40,28 Q38.56,21.44 32,20 Q38.56,18.56 40,12 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M200,12 Q201.44,18.56 208,20 Q201.44,21.44 200,28 Q198.56,21.44 192,20 Q198.56,18.56 200,12 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M12,102 Q13.44,108.56 20,110 Q13.44,111.44 12,118 Q10.56,111.44 4,110 Q10.56,108.56 12,102 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M228,102 Q229.44,108.56 236,110 Q229.44,111.44 228,118 Q226.56,111.44 220,110 Q226.56,108.56 228,102 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M24,149 Q25.98,158.02 35,160 Q25.98,161.98 24,171 Q22.02,161.98 13,160 Q22.02,158.02 24,149 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M216,149 Q217.98,158.02 227,160 Q217.98,161.98 216,171 Q214.02,161.98 205,160 Q214.02,158.02 216,149 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M74,-9 Q75.62,-1.6199999999999999 83,0 Q75.62,1.6199999999999999 74,9 Q72.38,1.6199999999999999 65,0 Q72.38,-1.6199999999999999 74,-9 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M166,-9 Q167.62,-1.6199999999999999 175,0 Q167.62,1.6199999999999999 166,9 Q164.38,1.6199999999999999 157,0 Q164.38,-1.6199999999999999 166,-9 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M120,-28 Q122.16,-18.16 132,-16 Q122.16,-13.84 120,-4 Q117.84,-13.84 108,-16 Q117.84,-18.16 120,-28 Z" android:fillColor="#FFC83D"/>
+    <path android:pathData="M29,86 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z" android:fillColor="#FF8AC4"/>
+    <path android:pathData="M205,86 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z" android:fillColor="#6FD3FF"/>
+    <path android:pathData="M53,8 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z" android:fillColor="#6FD3FF"/>
+    <path android:pathData="M181,8 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z" android:fillColor="#FF8AC4"/>
+    <path android:pathData="M13,138 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z" android:fillColor="#B58CFF"/>
+    <path android:pathData="M221,138 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z" android:fillColor="#B58CFF"/>
+    <path android:pathData="M95,-10 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z" android:fillColor="#FF8AC4"/>
+    <path android:pathData="M139,-10 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z" android:fillColor="#6FD3FF"/>
+    </group>
+</vector>
