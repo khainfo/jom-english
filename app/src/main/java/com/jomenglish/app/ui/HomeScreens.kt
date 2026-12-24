@@ -73,7 +73,7 @@ fun ProfilesScreen(app: AppState, updater: ContentUpdater) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(24.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Kancil(KancilLook(1, ""), 96.dp, mood = Mood.HAPPY)
+                Doll(DollLook(1, ""), 120.dp, mood = Mood.HAPPY)
             }
             Text("Jom English!", style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -97,7 +97,7 @@ fun ProfilesScreen(app: AppState, updater: ContentUpdater) {
                         Text(p.name, style = MaterialTheme.typography.headlineMedium)
                         Text("${p.band.label} · ⭐ ${p.stars}", style = MaterialTheme.typography.bodyMedium)
                     }
-                    Kancil(KancilLook(p), 48.dp)
+                    Doll(DollLook(p), 56.dp)
                 }
             }
         }
@@ -227,7 +227,7 @@ fun MapScreen(app: AppState, speaker: Speaker) {
                 .padding(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Kancil(KancilLook(p), 60.dp, mood = if (greeting == null) Mood.IDLE else Mood.HAPPY, jump = jump)
+                Doll(DollLook(p), 76.dp, mood = if (greeting == null) Mood.IDLE else Mood.HAPPY, jump = jump)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     val hello = greeting
@@ -340,11 +340,11 @@ fun StickersScreen(app: AppState, speaker: Speaker) {
 @Composable
 fun TimeUpScreen(app: AppState, speaker: Speaker) {
     LaunchedEffect(Unit) { speaker.say("Well done today! See you tomorrow!") }
-    val look = app.current?.let { KancilLook(it) } ?: KancilLook(1, "")
+    val look = app.current?.let { DollLook(it) } ?: DollLook(1, "")
     Page {
         Spacer(Modifier.weight(1f))
         Emoji("🌙", 48, Modifier.fillMaxWidth())
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Kancil(look, 120.dp, mood = Mood.HAPPY) }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Doll(look, 150.dp, mood = Mood.HAPPY) }
         Text("Jumpa esok!", style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Text("See you tomorrow! Masa bermain hari ini sudah habis. Bagus, kamu sudah belajar!",
@@ -357,7 +357,7 @@ fun TimeUpScreen(app: AppState, speaker: Speaker) {
 @Composable
 fun RewardScreen(app: AppState, reward: Screen.Reward, speaker: Speaker) {
     val p = app.current ?: return
-    val cheer = remember { Cheer(speaker, app.praise, KancilLook(p), p.malayHelper) }
+    val cheer = remember { Cheer(speaker, app.praise, DollLook(p), p.malayHelper) }
     // The new sticker waits inside a gift box until the child taps it.
     var opened by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { cheer.finished(p.name) }
@@ -389,13 +389,13 @@ fun RewardScreen(app: AppState, reward: Screen.Reward, speaker: Speaker) {
                 }
                 Spacer(Modifier.height(16.dp))
                 Box(center, contentAlignment = Alignment.Center) {
-                    Kancil(KancilLook(p), 110.dp, mood = Mood.HAPPY, jump = cheer.jump)
+                    Doll(DollLook(p), 112.dp, mood = Mood.HAPPY, jump = cheer.jump)
                 }
                 Text("${Buddy.namesMs[p.buddyStage]} · ${p.wordsLearned} perkataan",
                     style = MaterialTheme.typography.bodyLarge, modifier = center, textAlign = TextAlign.Center)
                 val news = listOfNotNull(
-                    if (reward.buddyGrew) "🎉 Sang Kancil sudah membesar!" else null,
-                    reward.newHat?.let { "$it Topi baharu untuk Sang Kancil!" },
+                    if (reward.buddyGrew) "🎉 Anak patung dapat baju baharu!" else null,
+                    reward.newHat?.let { "$it Hiasan baharu untuk anak patung!" },
                 )
                 news.forEach {
                     Text(it, style = MaterialTheme.typography.titleLarge, color = JomColors.Green,

@@ -281,7 +281,7 @@ private fun FlipCard(up: Boolean, done: Boolean, width: Dp, height: Dp, onTap: (
 @Composable
 fun GamesScreen(app: AppState, speaker: Speaker) {
     val p = app.current ?: return
-    val cheer = remember { Cheer(speaker, app.praise, KancilLook(p), p.malayHelper) }
+    val cheer = remember { Cheer(speaker, app.praise, DollLook(p), p.malayHelper) }
     var game by remember { mutableStateOf<MiniGame?>(null) }
     var words by remember { mutableStateOf(emptyList<Word>()) }
     var finished by remember { mutableStateOf(false) }
@@ -327,7 +327,7 @@ fun GamesScreen(app: AppState, speaker: Speaker) {
                 finished -> {
                     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center) {
-                        Kancil(cheer.look, 150.dp, mood = Mood.HAPPY, jump = cheer.jump)
+                        Doll(cheer.look, 160.dp, mood = Mood.HAPPY, jump = cheer.jump)
                         Text(cheer.line?.en.orEmpty(), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                         Text(cheer.line?.ms.orEmpty(), style = MaterialTheme.typography.bodyLarge,
                             color = JomColors.Blue, textAlign = TextAlign.Center)
@@ -360,17 +360,17 @@ private fun GameTile(pic: String, en: String, ms: String, onClick: () -> Unit) {
     }
 }
 
-// ---------- Hats for Sang Kancil ----------
+// ---------- Hats for the doll ----------
 
 @Composable
 fun DressUpScreen(app: AppState, speaker: Speaker) {
     val p: Profile = app.current ?: return
     var jump by remember { mutableIntStateOf(0) }
     Page {
-        Text("Hias Sang Kancil", style = MaterialTheme.typography.headlineMedium)
-        Text("Dress up! Kumpul ⭐ untuk topi baharu. Kamu ada ⭐ ${p.stars}. Belajar ${Buddy.KING_WORDS} perkataan untuk mahkota 👑.", style = MaterialTheme.typography.bodyLarge)
+        Text("Hias anak patung", style = MaterialTheme.typography.headlineMedium)
+        Text("Dress up! Kumpul ⭐ untuk topi baharu. Kamu ada ⭐ ${p.stars}. Belajar ${Buddy.CROWN_WORDS} perkataan untuk mahkota 👑.", style = MaterialTheme.typography.bodyLarge)
         Box(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
-            Kancil(KancilLook(p), 120.dp, mood = if (jump > 0) Mood.HAPPY else Mood.IDLE, jump = jump)
+            Doll(DollLook(p), 150.dp, mood = if (jump > 0) Mood.HAPPY else Mood.IDLE, jump = jump)
         }
         LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -396,7 +396,7 @@ fun DressUpScreen(app: AppState, speaker: Speaker) {
                         open -> Emoji(hat.pic, 42)
                         else -> {
                             Emoji(hat.pic, 30, Modifier.graphicsLayer { alpha = 0.35f })
-                            Text(if (hat == Buddy.crown) "🔒 Raja" else "🔒 ⭐ ${hat.stars}", style = MaterialTheme.typography.bodyMedium)
+                            Text(if (hat == Buddy.crown) "🔒 Puteri" else "🔒 ⭐ ${hat.stars}", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }

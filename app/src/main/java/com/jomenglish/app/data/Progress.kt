@@ -36,7 +36,7 @@ data class Profile(
     val activeDays: Set<Long> = emptySet(),                 // epoch days with a finished session
     val secondsByDay: Map<Long, Int> = emptyMap(),
     val malayHelper: Boolean = true,
-    /** The hat Sang Kancil wears (from [Buddy.hats]), or empty. */
+    /** The hat the doll wears (from [Buddy.hats]), or empty. */
     val hat: String = "",
     /** Set by a parent: every lesson can be played, in any order. */
     val allUnlocked: Boolean = false,
@@ -69,9 +69,9 @@ data class Profile(
 
     fun canWear(hat: Buddy.Hat): Boolean = if (hat == Buddy.crown) buddyStage == 3 else stars >= hat.stars
 
-    /** The buddy (Sang Kancil) grows with learning, not tapping. */
+    /** The doll gets a new outfit with learning, not tapping. */
     val buddyStage: Int get() = when {
-        wordsLearned >= Buddy.KING_WORDS -> 3
+        wordsLearned >= Buddy.CROWN_WORDS -> 3
         wordsLearned >= 15 -> 2
         wordsLearned >= 5 -> 1
         else -> 0
@@ -87,7 +87,7 @@ data class Profile(
 }
 
 object Buddy {
-    val namesMs = listOf("Telur Sang Kancil", "Sang Kancil kecil", "Sang Kancil pintar", "Raja Sang Kancil")
+    val namesMs = listOf("Anak patung baharu", "Anak patung ceria", "Anak patung pintar", "Puteri anak patung")
 
     /** A hat and the total stars that unlock it. */
     data class Hat(val pic: String, val stars: Int)
@@ -98,9 +98,9 @@ object Buddy {
         Hat("🎓", 45), Hat("🦋", 65), Hat("🌟", 90),
     )
 
-    /** Not bought with stars: it comes when Sang Kancil becomes king. */
+    /** Not bought with stars: it comes when the doll becomes a princess. */
     val crown = Hat("👑", 0)
-    const val KING_WORDS = 30
+    const val CROWN_WORDS = 30
 
     /** The best hat gained by going from [before] to [after] stars, or null. */
     fun newHat(before: Int, after: Int): Hat? = hats.lastOrNull { it.stars in (before + 1)..after }

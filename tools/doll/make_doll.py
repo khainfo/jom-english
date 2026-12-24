@@ -3,8 +3,9 @@
 
     python3 tools/doll/make_doll.py [--svg FOLDER]
 
-Writes app/src/main/res/drawable/doll_<pose>.xml, one Android vector picture
-per pose. With --svg it also writes the same pictures as SVG, to look at in a
+Writes app/src/main/res/drawable/doll_<stage>_<pose>.xml, one Android vector
+picture for each outfit and pose, and doll_flower.xml, the flower in her hair
+(apart, so that a bow or butterfly the child has earned can take its place). With --svg it also writes the same pictures as SVG, to look at in a
 browser. The doll is our own design: do not add names, logos or features of a
 real toy brand.
 """
@@ -42,10 +43,15 @@ HAIR_TOP = Lin(60, 20, 180, 90, (0, "#6B3A26"), (.5, "#8F5232"), (1, "#5A3222"))
 SKIN = Rad(120, 100, 66, (0, "#FBD3AE"), (.7, "#F3BD92"), (1, "#E5A578"))
 SKIN_SHADE = "#D8946A"
 SKIN_FLAT = "#F3BD92"
-DRESS = Lin(70, 175, 170, 250, (0, "#FF6FB5"), (.55, "#EE3F97"), (1, "#C92A80"))
-SLEEVE = Lin(0, 170, 0, 250, (0, "#FF85C0"), (1, "#E03A90"))
 GOLD = Lin(80, 170, 160, 200, (0, "#FFE08A"), (.5, "#F3B53A"), (1, "#FFE08A"))
-LINE = "#4A2416"
+
+
+class Outfit:
+    """Her clothes at one stage. [motif] draws one woven figure at (x, y), or is None for plain cloth."""
+    def __init__(self, light, mid, deep, fold, trim, motif=None, extra=None):
+        self.dress = Lin(70, 175, 170, 250, (0, light), (.55, mid), (1, deep))
+        self.sleeve = Lin(0, 170, 0, 250, (0, light), (1, mid))
+        self.fold, self.trim, self.motif, self.extra = fold, trim, motif, extra
 
 
 def flower(cx, cy, r, petal, a=1.0):
@@ -68,27 +74,28 @@ def hair_back():
     ]
 
 
-def body(arms):
-    """Neck and a baju kurung top with gold trim. [arms] is drawn behind the hair locks."""
+def body(o, arms):
+    """Neck and a baju kurung top. [arms] is drawn behind the hair locks."""
     out = [
         P("M106,138 L106,170 C106,184 134,184 134,170 L134,138 Z", SKIN_FLAT),
         P("M106,146 C112,158 128,158 134,146 L134,154 C128,166 112,166 106,154 Z", SKIN_SHADE, a=.55),
         P("""M104,166 C96,173 82,173 73,179 C64,186 72,214 78,250 L162,250 C168,214 176,186 167,179
-             C158,173 144,173 136,166 C132,180 108,180 104,166 Z""", DRESS),
-        P("M104,166 C108,180 132,180 136,166", stroke=GOLD, w=5),
-        P("M120,177 L120,204", stroke=GOLD, w=4),
-        E(120, 186, 1.6, fill="#C92A80"), E(120, 195, 1.6, fill="#C92A80"),
+             C158,173 144,173 136,166 C132,180 108,180 104,166 Z""", o.dress),
+        P("M104,166 C108,180 132,180 136,166", stroke=o.trim, w=5),
+        P("M120,177 L120,204", stroke=o.trim, w=4),
+        E(120, 186, 1.6, fill=o.fold), E(120, 195, 1.6, fill=o.fold),
     ]
-    for x, y in ((96, 200), (144, 200), (104, 226), (136, 226), (84, 240), (156, 240), (120, 246)):
-        out += flower(x, y, 3.6, "#FFD766", .95)
-    return out + arms
+    if o.motif:
+        for x, y in ((96, 200), (144, 200), (104, 226), (136, 226), (84, 240), (156, 240), (120, 246)):
+            out += o.motif(x, y)
+    return out + (o.extra() if o.extra else []) + arms
 
 
-def sleeve_down(s):
+def sleeve_down(o, s):
     """An arm at her side. [s] is -1 for the left of the picture, 1 for the right."""
     x = lambda v: 120 + s * v
-    return [P(f"M{x(34)},174 C{x(54)},176 {x(61)},196 {x(64)},250 L{x(42)},250 C{x(42)},226 {x(41)},212 {x(38)},200 C{x(36)},190 {x(34)},182 {x(34)},174 Z", SLEEVE),
-            P(f"M{x(42)},250 C{x(42)},226 {x(41)},212 {x(38)},201", stroke="#B8246F", w=1.6, a=.6)]
+    return [P(f"M{x(34)},174 C{x(54)},176 {x(61)},196 {x(64)},250 L{x(42)},250 C{x(42)},226 {x(41)},212 {x(38)},200 C{x(36)},190 {x(34)},182 {x(34)},174 Z", o.sleeve),
+            P(f"M{x(42)},250 C{x(42)},226 {x(41)},212 {x(38)},201", stroke=o.fold, w=1.6, a=.6)]
 
 
 def hand(cx, cy, turn, s):
@@ -106,24 +113,24 @@ def hand(cx, cy, turn, s):
     return out
 
 
-def arm_wave():
+def arm_wave(o):
     return hand(209, 160, 12, 1) + [
-        P("M150,173 C172,174 182,192 190,204 C196,194 198,178 200,160 L219,164 C218,190 212,220 198,230 C184,236 170,222 158,206 C152,196 149,184 150,173 Z", SLEEVE),
-        P("M199,163 L219,167", stroke=GOLD, w=5),
-        P("M190,204 C189,210 187,213 183,215", stroke="#B8246F", w=1.8, a=.6),
+        P("M150,173 C172,174 182,192 190,204 C196,194 198,178 200,160 L219,164 C218,190 212,220 198,230 C184,236 170,222 158,206 C152,196 149,184 150,173 Z", o.sleeve),
+        P("M199,163 L219,167", stroke=o.trim, w=5),
+        P("M190,204 C189,210 187,213 183,215", stroke=o.fold, w=1.8, a=.6),
     ]
 
 
-def arm_heart():
+def arm_heart(o):
     """A hand on her heart, for a kind word."""
     return [
-        P("M150,173 C174,174 190,206 185,226 C180,240 158,237 142,226 L148,210 C156,214 161,214 162,209 C158,200 149,190 150,173 Z", SLEEVE),
-        P("M162,209 C160,204 156,198 153,190", stroke="#B8246F", w=1.8, a=.6),
+        P("M150,173 C174,174 190,206 185,226 C180,240 158,237 142,226 L148,210 C156,214 161,214 162,209 C158,200 149,190 150,173 Z", o.sleeve),
+        P("M162,209 C160,204 156,198 153,190", stroke=o.fold, w=1.8, a=.6),
         P("M148,212 C140,204 130,202 124,205 C118,208 118,216 126,219 C132,222 138,224 143,226 Z", SKIN_FLAT),
         P("M126,206 L113,205", stroke=SKIN_FLAT, w=5), P("M125,211 L110,211.5", stroke=SKIN_FLAT, w=5),
         P("M126,216 L112,218", stroke=SKIN_FLAT, w=5), P("M134,205 L128,197", stroke=SKIN_FLAT, w=5),
         P("M124,208.4 L115,208.2", stroke=SKIN_SHADE, w=.9, a=.8), P("M124,213.8 L114,214.8", stroke=SKIN_SHADE, w=.9, a=.8),
-        P("M147,210 L141,227", stroke=GOLD, w=5),
+        P("M147,210 L141,227", stroke=o.trim, w=5),
     ]
 
 
@@ -198,7 +205,7 @@ def hair_front():
         E(74, 128, 3.4, fill=GOLD), E(166, 128, 3.4, fill=GOLD),
         E(74, 135.5, 2.6, fill="#FF5FA8"), E(166, 135.5, 2.6, fill="#FF5FA8"),
     ]
-    return out + hibiscus(78, 54)
+    return out
 
 
 def hibiscus(cx, cy):
@@ -216,21 +223,51 @@ def hibiscus(cx, cy):
     return out + [E(cx + x, cy + y, 1.7, fill="#FFE9A0") for x, y in ((10, -15), (6.4, -12), (11.6, -10.6))]
 
 
-def sparkle(x, y, r):
+def sparkle(x, y, r, color="#FFC83D"):
     q = r * .18
-    return P(f"M{x},{y - r} Q{x + q},{y - q} {x + r},{y} Q{x + q},{y + q} {x},{y + r} Q{x - q},{y + q} {x - r},{y} Q{x - q},{y - q} {x},{y - r} Z", "#FFC83D")
+    return P(f"M{x},{y - r} Q{x + q},{y - q} {x + r},{y} Q{x + q},{y + q} {x},{y + r} Q{x - q},{y + q} {x - r},{y} Q{x - q},{y - q} {x},{y - r} Z", color)
 
 
-def pose(arms, *face_args):
-    return hair_back() + body(arms) + face(*face_args) + hair_front()
+def pose(o, arms, *face_args):
+    return hair_back() + body(o, arms) + face(*face_args) + hair_front()
 
 
-POSES = {
-    "idle": pose(sleeve_down(-1) + sleeve_down(1), "open", "smile"),
-    "blink": pose(sleeve_down(-1) + sleeve_down(1), "shut", "smile"),
-    "happy": pose(sleeve_down(-1), "open", "laugh", 1) + arm_wave() + [sparkle(214, 96, 10), sparkle(36, 104, 7), sparkle(196, 70, 6)],
-    "kind": pose(sleeve_down(-1), "open", "smile", 3) + arm_heart(),
-}
+def songket(x, y):
+    return flower(x, y, 3.6, "#FFD766", .95)
+
+
+def star(x, y):
+    return [sparkle(x, y, 7, "#FFE9A0")]
+
+
+def sash():
+    """A gold sash and brooch, for the princess."""
+    return [P("M80,181 C100,196 130,224 146,250 L164,250 C146,218 112,188 92,175 Z", GOLD),
+            P("M84,182 C104,197 134,226 149,250", stroke="#C98A1E", w=1.2, a=.8),
+            E(96, 187, 6, fill="#FFF6D8"), E(96, 187, 4, fill="#E8344E"), E(94.6, 185.6, 1.2, fill="#FFFFFF", a=.9)]
+
+
+# One for each stage in Profile.buddyStage (data/Progress.kt).
+OUTFITS = [
+    Outfit("#8FDCCB", "#4FBFA8", "#35A08B", "#2C8573", "#FFFFFF"),
+    Outfit("#FF7DBC", "#EE3F97", "#C92A80", "#B8246F", GOLD, songket),
+    Outfit("#A98BF0", "#7A55D6", "#5B38B5", "#4A2C9A", GOLD, star),
+    Outfit("#5FA8F5", "#2A6FD6", "#1B4FA8", "#173F88", GOLD, songket, sash),
+]
+
+
+def poses(o):
+    down = sleeve_down(o, -1)
+    return {
+        "idle": pose(o, down + sleeve_down(o, 1), "open", "smile"),
+        "blink": pose(o, down + sleeve_down(o, 1), "shut", "smile"),
+        "happy": pose(o, down, "open", "laugh", 1) + arm_wave(o) + [sparkle(214, 96, 10), sparkle(36, 104, 7), sparkle(196, 70, 6)],
+        "kind": pose(o, down, "open", "smile", 3) + arm_heart(o),
+    }
+
+
+PICTURES = {f"{stage}_{name}": shapes for stage, o in enumerate(OUTFITS) for name, shapes in poses(o).items()}
+PICTURES["flower"] = hibiscus(78, 54)
 
 
 def split(c):
@@ -293,7 +330,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--svg", type=Path, help="also write SVG copies here")
     args = ap.parse_args()
-    for name, shapes in POSES.items():
+    for name, shapes in PICTURES.items():
         (RES / f"doll_{name}.xml").write_text(to_vector(shapes))
         if args.svg:
             args.svg.mkdir(parents=True, exist_ok=True)

@@ -2,10 +2,10 @@ package com.jomenglish.app.data
 
 import kotlin.random.Random
 
-/** One thing Sang Kancil says, with its Malay meaning for the speech bubble. */
+/** One thing the doll says, with its Malay meaning for the speech bubble. */
 data class PraiseLine(val en: String, val ms: String, val forListening: Boolean = false)
 
-/** What Sang Kancil says after an answer. Short and simple, so the words are English practice too. */
+/** What the doll says after an answer. Short and simple, so the words are English practice too. */
 object Praise {
     /** After a right answer. [PraiseLine.forListening] lines only fit when the child had to listen. */
     val correct = listOf(
@@ -76,7 +76,7 @@ object Praise {
         PraiseLine("I am proud of you!", "Saya bangga dengan kamu!"),
     )
 
-    /** When the child taps Sang Kancil on the map. */
+    /** When the child taps the doll on the map. */
     val greetings = listOf(
         PraiseLine("Let's learn English!", "Jom belajar Bahasa Inggeris!"),
         PraiseLine("I am happy to see you!", "Saya gembira jumpa kamu!"),

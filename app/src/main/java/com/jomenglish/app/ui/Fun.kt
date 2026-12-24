@@ -50,21 +50,20 @@ import kotlin.random.Random
 
 /**
  * Everything that happens when a child answers: a sound, a spoken line of
- * praise (a different one each time), confetti, and the helper's reaction (the
- * doll in lessons, Sang Kancil at the end of a lesson or game).
+ * praise (a different one each time), confetti, and the doll's reaction.
  */
 class Cheer(
     private val speaker: Speaker,
     private val picker: PraisePicker,
-    val look: KancilLook,
+    val look: DollLook,
     val showMalay: Boolean,
 ) {
-    /** What the helper says now, or null when it is only watching. */
+    /** What the doll says now, or null when she is only watching. */
     var line by mutableStateOf<PraiseLine?>(null)
         private set
     var mood by mutableStateOf(Mood.IDLE)
         private set
-    /** Goes up to make the helper jump. */
+    /** Goes up to make the doll jump. */
     var jump by mutableIntStateOf(0)
         private set
     /** Goes up to throw confetti. */
@@ -146,7 +145,7 @@ fun CheerBar(cheer: Cheer, modifier: Modifier = Modifier, waiting: String? = nul
     val line = cheer.line
     Row(modifier.fillMaxWidth().heightIn(min = 76.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         // Small phones have no height to spare on these pages.
-        Doll(if (LocalConfiguration.current.screenHeightDp < 680) 68.dp else 96.dp, mood = cheer.mood, jump = cheer.jump)
+        Doll(cheer.look, if (LocalConfiguration.current.screenHeightDp < 680) 68.dp else 96.dp, mood = cheer.mood, jump = cheer.jump)
         Spacer(Modifier.width(10.dp))
         if (line != null || waiting != null) {
             val shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 4.dp)

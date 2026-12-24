@@ -66,8 +66,8 @@ class FunTest {
         fun child(words: Int) = Profile("1", "Nina", "🐱", Band.TUNAS,
             completedLessons = Content.lessons.associate { it.id to 3 },
             cards = (1..words).associate { "w$it" to ReviewCard(1, 0) })
-        assertTrue(!child(Buddy.KING_WORDS - 1).canWear(Buddy.crown))
-        assertTrue(child(Buddy.KING_WORDS).canWear(Buddy.crown))
+        assertTrue(!child(Buddy.CROWN_WORDS - 1).canWear(Buddy.crown))
+        assertTrue(child(Buddy.CROWN_WORDS).canWear(Buddy.crown))
     }
 
     @Test fun hatsUnlockWithStars() {
