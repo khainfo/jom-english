@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 13,
+  "version": 15,
   "app": {
     "versionCode": 17,
     "versionName": "0.10.1",
@@ -546,9 +546,9 @@
             },
             {
               "id": "satay",
-              "en": "satay",
-              "ms": "sate",
-              "pic": "🍢",
+              "en": "burger",
+              "ms": "burger",
+              "pic": "🍔",
               "cognate": true
             }
           ],
@@ -635,8 +635,8 @@
                 "text": "Ravi and Ayah go to the pasar malam."
               },
               {
-                "pic": "🍢",
-                "text": "Ayah buys satay."
+                "pic": "🍔",
+                "text": "Ayah buys a burger."
               },
               {
                 "pic": "🌽",
@@ -659,8 +659,8 @@
                 "answerIndex": 2
               },
               {
-                "question": "Who buys satay?",
-                "questionMs": "Siapa beli sate?",
+                "question": "Who buys a burger?",
+                "questionMs": "Siapa beli burger?",
                 "options": [
                   "👧",
                   "👨",
@@ -673,7 +673,7 @@
           "parentPrompt": "Bila ke kedai, minta anak kira barang dalam bahasa Inggeris: \"one apple, two apples\". Tekankan bunyi -s di hujung.",
           "cefr": "Pre-A1",
           "kssrYear": "Year 1",
-          "sticker": "🍢"
+          "sticker": "🍔"
         }
       ]
     },
@@ -4484,8 +4484,8 @@
                 "text": "On Thursday, he swims."
               },
               {
-                "pic": "🍢",
-                "text": "On Friday, he eats satay with Ayah. Yum!"
+                "pic": "🍔",
+                "text": "On Friday, he eats a burger with Ayah. Yum!"
               }
             ],
             "questions": [
