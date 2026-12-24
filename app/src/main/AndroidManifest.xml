@@ -5,8 +5,11 @@
          phone; the recording stays there for the parent to play, unless they turn that off). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- Only to download lesson updates (one public file). Nothing about the child is sent. -->
+    <!-- Only to download lesson updates and new versions of the app (public files). Nothing about the child is sent. -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Lets a parent update the app from inside it. Android still asks before every install. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Lets the app find the phone's speech and text-to-speech engines on Android 11+. -->
     <queries>
@@ -38,5 +41,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Lets Android's installer read the downloaded APK, and nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
     </application>
 </manifest>

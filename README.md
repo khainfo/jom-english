@@ -21,7 +21,8 @@ through a daily 10 to 15 minute "adventure". Built from the project's research d
 - **Parent area** behind a 4-digit PIN that the parent chooses the first time. "Lupa PIN?" lets them choose a new one after passing the phone's own screen lock (fingerprint, pattern or PIN), and five wrong tries mean a 30-second wait. It has a progress view (words learned, sounds mastered, minutes this week, next KSSR topic), the child's Sound it out recordings to play or delete, a weekly tip in Malay with a WhatsApp share button, a daily time cap with a "Jumpa esok!" screen, a voice speed choice (slow by default), a switch for the game sounds, a Malay-helper toggle, a switch per child that opens every lesson in any order, a switch per child for skip buttons (see below), a band setting and profile delete.
 - **Skip buttons** (off by default, for a parent checking lessons): an unanswered question shows "Skip ▶" instead of a greyed-out Next, ⏭ goes to the next section, and a tap on a section's icon goes straight to it, without the overlay. A lesson with anything skipped is not recorded: no stars, sticker, review words or active day.
 - **Malay helper**: Malay instructions are always shown for Tunas. For Pucuk and Pokok, a "BM" button shows them. It reads them aloud too if the phone has a Malay voice.
-- **Privacy**: no ads and no analytics. Progress is stored on the phone, and speech is recognised and rated on the device. Sound it out recordings are kept on the phone for the parent (newest 100 per child, 30 days, outside Android's backup), and a parent can turn that off or delete them. "Say it" keeps no recording. The only network use is downloading the public lesson file (see below); nothing about the child is sent.
+- **Privacy**: no ads and no analytics. Progress is stored on the phone, and speech is recognised and rated on the device. Sound it out recordings are kept on the phone for the parent (newest 100 per child, 30 days, outside Android's backup), and a parent can turn that off or delete them. "Say it" keeps no recording. The only network use is downloading the public lesson file and new versions of the app (see below); nothing about the child is sent.
+- **App updates from inside the app** (0.19.0+): see "Updating the app" below.
 - **Lesson updates over the air** (0.2.0+): see "Updating lessons" below.
 
 ## Build
@@ -44,6 +45,7 @@ If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK 
 | `app/src/main/resources/jom/content.json` | All lessons, words, phonics, sound twins, stories, parent prompts, weekly tips and TTS respellings (the copy bundled in the APK) |
 | `data/Content.kt`, `data/Pack.kt` | Loads content.json, the file format, and `ContentCheck` (rejects broken files) |
 | `ContentUpdater.kt` | Downloads newer lessons, caches them offline, switches them in between lessons |
+| `AppUpdater.kt`, `data/UpdateFile.kt`, `ui/UpdateScreen.kt` | Downloads a newer APK and opens Android's install prompt |
 | `data/Model.kt` | Content model (Band → Place → Lesson), with CEFR, KSSR year and trouble-spot tags |
 | `data/Progress.kt` | Profile, spaced review, Say-it scoring, stars |
 | `data/Play.kt` | Builds the Play round |
@@ -89,7 +91,16 @@ That is the same file the APK bundles, so there is only one copy to edit: a chan
 - To publish: edit `app/src/main/resources/jom/content.json` on `main` (on github.com, open the file and click the pencil), add 1 to `"version"`, commit. Phones pick it up within about 30 minutes of opening the app (GitHub caches for up to 5 minutes).
 - Keep word and lesson `id`s stable: progress and the review queue are stored by id.
 - `schema` changes only when the app's code must change to read the file. Unknown fields are ignored, so adding optional fields is safe.
-- `"app"` names the newest APK. The home screen shows the app (lesson content) version and the APK version, and compares the installed `versionCode` with this block: it says "APK terkini", or "APK ini sudah lama" with a link that downloads `apkUrl`. The parent area shows a "Muat turun versi baharu" button too.
+- `"app"` names the newest APK. The home screen shows the app (lesson content) version and the APK version, and compares the installed `versionCode` with this block: it says "APK terkini", or "APK ini sudah lama" with a button that updates it. The parent area has a "Kemas kini app" button too.
+
+## Updating the app
+
+The update button on the home screen asks for the parent PIN, then downloads `apkUrl` into the app's cache with a progress bar and opens Android's own install prompt. The one in the parent area does the same without asking again.
+
+- The first time, Android asks the parent to allow Jom English to install apps. This is a phone setting, and it is asked once.
+- The download must be complete, be this app and have the `versionCode` from the `"app"` block, or it is thrown away. Android itself refuses an APK signed with another key.
+- If it fails, the page has a "Cuba lagi" button and a link that downloads the APK in the phone's browser instead. Apps before 0.19.0 always use the browser.
+- Google Play does not allow apps to update themselves this way: remove this and the `REQUEST_INSTALL_PACKAGES` permission before publishing there.
 
 ## Letters that share a sound
 

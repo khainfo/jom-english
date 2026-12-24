@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 24,
+  "version": 25,
   "app": {
-    "versionCode": 25,
-    "versionName": "0.18.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.18.0.apk",
-    "notesMs": "Baharu untuk ibu bapa: hidupkan “Butang langkau” dalam Ruang ibu bapa untuk melangkau soalan atau terus ke mana-mana bahagian pelajaran."
+    "versionCode": 26,
+    "versionName": "0.19.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.19.0.apk",
+    "notesMs": "Selepas versi ini, app boleh dikemas kini terus dari dalam app. Tidak perlu lagi mencari fail dalam pelayar web."
   },
   "places": [
     {
