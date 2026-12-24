@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Games -> GamesScreen(app, speaker)
                     Screen.DressUp -> DressUpScreen(app, speaker)
                     Screen.TimeUp -> TimeUpScreen(app, speaker)
-                    is Screen.ParentGate -> ParentGateScreen(app, s.then)
+                    is Screen.ParentGate -> ParentGateScreen(app, s.then, s.changePin)
                     Screen.Parent -> ParentScreen(app, updater, speaker)
                 }
             }

@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import android.net.Uri
 import com.jomenglish.app.AppState
@@ -43,36 +40,6 @@ import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.Content
-import kotlin.random.Random
-
-/** Parent gate: a sum young children can't easily do, written in Malay words. */
-@Composable
-fun ParentGateScreen(app: AppState, then: Screen) {
-    val numbers = listOf("", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "lapan", "sembilan")
-    val a = remember { Random.nextInt(3, 10) }
-    val b = remember { Random.nextInt(3, 10) }
-    var answer by remember { mutableStateOf("") }
-    var wrong by remember { mutableStateOf(false) }
-    Page {
-        Text("Untuk ibu bapa sahaja", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(8.dp))
-        Text("Berapakah ${numbers[a]} darab ${numbers[b]}?", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = answer, onValueChange = { answer = it.filter(Char::isDigit).take(3); wrong = false },
-            label = { Text("Jawapan") }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (wrong) Text("Cuba lagi.", color = JomColors.Red)
-        Spacer(Modifier.weight(1f))
-        BigButton("Masuk") {
-            if (answer.toIntOrNull() == a * b) app.screen = then else wrong = true
-        }
-        TextButton(onClick = { app.screen = if (app.current != null) Screen.Map else Screen.Profiles },
-            modifier = Modifier.fillMaxWidth()) { Text("Batal") }
-    }
-}
 
 private const val PHONICADEMY_URL = "https://phonicademy.com"
 
@@ -209,6 +176,10 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                         FilterChip(selected = p.band == b, onClick = { app.update { it.copy(band = b) } },
                             label = { Text("${b.label} (${b.ages})") })
                     }
+                }
+                Spacer(Modifier.height(6.dp))
+                TextButton(onClick = { app.screen = Screen.ParentGate(Screen.Parent, changePin = true) }) {
+                    Text("Tukar PIN ibu bapa")
                 }
             }
             Card {
