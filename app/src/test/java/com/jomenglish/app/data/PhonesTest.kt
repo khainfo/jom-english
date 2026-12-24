@@ -31,11 +31,17 @@ class PhonesTest {
     }
 
     @Test fun starsAreGentleAndNeverZero() {
-        assertEquals(3, rating(1.0, 2.0, -2.0).stars)
-        assertEquals(2, rating(1.0, 2.0, -4.0).stars)
-        assertEquals(1, rating(-5.0, 2.0, -4.0).stars)
+        assertEquals(5, rating(1.0, 2.0, -0.5).stars)
+        assertEquals(4, rating(1.0, 2.0, -2.0).stars)
+        assertEquals(3, rating(1.0, 2.0, -4.0).stars)
+        assertEquals(2, rating(-5.0, 2.0, -4.0).stars)
+        assertEquals(1, rating(-5.0, -3.0, -4.0).stars)
         assertEquals(1, rating(1.0, 1.0, distance = 30.0).stars)
-        assertEquals(2, rating(1.0, distance = 9.0, focus = false).stars)
+        // Letter pages: one judged sound, and the rest of the word.
+        assertEquals(5, rating(1.0, distance = 3.0, focus = false).stars)
+        assertEquals(3, rating(1.0, distance = 9.0, focus = false).stars)
+        assertEquals(3, rating(-4.0, distance = 5.0, focus = false).stars)
+        assertEquals(2, rating(-4.0, distance = 9.0, focus = false).stars)
     }
 
     @Test fun soundsAreSpeltForParents() {

@@ -22,16 +22,16 @@ class SoundJudgeTest {
     private fun rate(clip: String, phones: String) =
         judge.rate(clip(clip), phones.split(" ").let { SayTarget(clip, it, it.indices.toList()) })
 
-    @Test fun rightWordsGetThreeStars() {
+    @Test fun rightWordsGetFiveStars() {
         for ((word, phones) in listOf("three" to "TH R IY", "tree" to "T R IY", "bed" to "B EH D", "six" to "S IH K S")) {
             val r = rate(word, phones)
-            assertEquals("$word: $r", 3, r.stars)
+            assertEquals("$word: $r", 5, r.stars)
         }
     }
 
     @Test fun aSwappedSoundIsFoundAndNamed() {
         val r = rate("tree", "TH R IY")
-        assertEquals("$r", 2, r.stars)
+        assertEquals("$r", 3, r.stars)
         assertEquals("TH", r.missed.single().phone)
         assertEquals("T", r.missed.single().other)
         assertEquals("AE", rate("bed", "B AE D").missed.single().phone)
@@ -45,7 +45,7 @@ class SoundJudgeTest {
     @Test fun oddRecordingsDoNotCrash() {
         val t = SayTarget("bee", listOf("B", "IY"), listOf(0, 1))
         assertEquals(1, judge.rate(ShortArray(0), t).stars)
-        assertTrue(judge.rate(ShortArray(16000) { (it * 7919 % 2000 - 1000).toShort() }, t).stars in 1..3)
+        assertTrue(judge.rate(ShortArray(16000) { (it * 7919 % 2000 - 1000).toShort() }, t).stars in 1..5)
     }
 
     @Test fun everySoundTheAppUsesIsKnownToTheModel() {

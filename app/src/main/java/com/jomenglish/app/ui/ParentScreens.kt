@@ -98,10 +98,9 @@ private fun RecordingsCard(app: AppState, speaker: Speaker, p: Profile) {
                     else if (speaker.playFile(app.recordings.file(p.id, r)) { playing = null }) playing = r.id
                 }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(r.word, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                        if (r.stars > 0) StarRow(r.stars, size = 16)
-                    }
+                    Text(r.word, style = MaterialTheme.typography.titleLarge)
+                    // On its own line: five stars beside "umbrella" would split the word.
+                    if (r.stars > 0) StarRow(r.stars, max = r.outOf, size = 16)
                     Text(DateUtils.formatDateTime(LocalContext.current, r.id,
                         DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL),
                         style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
