@@ -102,7 +102,7 @@ class Cheer(
      */
     fun spoke(stars: Int, answer: String = "", tipMs: String? = null) {
         if (stars == 3) return correct()
-        val said = picker.next(if (stars == 2) Praise.speaking else Praise.tryAgain)
+        val said = picker.next(if (stars < 2) Praise.tryAgain else if (tipMs != null) Praise.almost else Praise.speaking)
         show(if (tipMs == null) said else said.copy(ms = "💡 $tipMs"), if (stars == 2) Mood.HAPPY else Mood.KIND)
         when {
             stars == 2 -> speaker.cheer(Fx.CORRECT, said.en, word = answer)
@@ -146,7 +146,7 @@ fun CheerBar(cheer: Cheer, modifier: Modifier = Modifier, waiting: String? = nul
     val line = cheer.line
     Row(modifier.fillMaxWidth().heightIn(min = 76.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         // Small phones have no height to spare on these pages.
-        Doll(if (LocalConfiguration.current.screenHeightDp < 680) 76.dp else 96.dp, mood = cheer.mood, jump = cheer.jump)
+        Doll(if (LocalConfiguration.current.screenHeightDp < 680) 68.dp else 96.dp, mood = cheer.mood, jump = cheer.jump)
         Spacer(Modifier.width(10.dp))
         if (line != null || waiting != null) {
             val shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 4.dp)

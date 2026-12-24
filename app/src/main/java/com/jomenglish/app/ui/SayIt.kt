@@ -45,7 +45,7 @@ class SayItState {
     var rating by mutableStateOf<Rating?>(null)
     var note by mutableStateOf<String?>(null)
 
-    /** What Sang Kancil shows while there is no praise to give. */
+    /** What the doll shows while there is no praise to give. */
     val waiting: String? get() = when (mic) {
         MicState.LISTENING -> "Sebut sekarang… (Say it now)"
         MicState.RATING -> "Sekejap… (Let me think)"
