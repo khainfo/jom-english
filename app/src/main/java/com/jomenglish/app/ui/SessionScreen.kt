@@ -275,6 +275,8 @@ private fun ColumnScope.SoundStep(
     val sp = helper.speaker
     val say = remember(i) { SayItState() }
     val compact = LocalConfiguration.current.screenHeightDp < 680
+    // Under 600 dp high (older phones), the page is packed closer so the 🎤 button still fits.
+    val tight = LocalConfiguration.current.screenHeightDp < 600
     LaunchedEffect(i) { helper.cheer.clear() }
 
     when (val page = pages[i]) {
@@ -292,30 +294,44 @@ private fun ColumnScope.SoundStep(
                     "Huruf-huruf ini bergabung menjadi satu bunyi. Sentuh untuk dengar!")
             }
             Counter(i, pages.size)
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                LetterTile(letter, soundLit, if (compact) 124.dp else 180.dp,
-                    (if (letter.length == 1) 120 else 96).let { if (compact) it * 2 / 3 else it }.sp, 36.dp,
-                    said = say.rating?.missed?.isEmpty()) { sp.playSound(page.sound) }
-                Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { sp.sayWord(example) }) {
-                    Emoji(page.sound.examplePic, 48)
-                    Spacer(Modifier.width(8.dp))
-                    // The letter is coloured inside its example word ("sun", "box"),
-                    // and lights up with the tile; the whole word lights when it is read.
-                    val at = example.indexOf(letter)
-                    val wordLit = sp.highlight?.text == example
-                    Text(buildAnnotatedString {
-                        append(example)
-                        if (wordLit) addStyle(SpanStyle(background = JomColors.Yellow), 0, example.length)
-                        if (at >= 0) {
-                            addStyle(SpanStyle(
-                                color = JomColors.Red,
-                                background = if (soundLit || wordLit) JomColors.Yellow else Color.Unspecified,
-                            ), at, at + letter.length)
-                        }
-                    }, style = MaterialTheme.typography.headlineLarge)
+                val letterTile = @Composable {
+                    LetterTile(letter, soundLit, if (tight) 88.dp else if (compact) 124.dp else 180.dp,
+                        (if (letter.length == 1) 120 else 96).let { if (tight) it / 2 else if (compact) it * 2 / 3 else it }.sp, if (tight) 22.dp else 36.dp,
+                        said = say.rating?.missed?.isEmpty()) { sp.playSound(page.sound) }
+                }
+                val exampleWord = @Composable {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable { sp.sayWord(example) }) {
+                        Emoji(page.sound.examplePic, 48)
+                        Spacer(Modifier.width(8.dp))
+                        // The letter is coloured inside its example word ("sun", "box"),
+                        // and lights up with the tile; the whole word lights when it is read.
+                        val at = example.indexOf(letter)
+                        val wordLit = sp.highlight?.text == example
+                        Text(buildAnnotatedString {
+                            append(example)
+                            if (wordLit) addStyle(SpanStyle(background = JomColors.Yellow), 0, example.length)
+                            if (at >= 0) {
+                                addStyle(SpanStyle(
+                                    color = JomColors.Red,
+                                    background = if (soundLit || wordLit) JomColors.Yellow else Color.Unspecified,
+                                ), at, at + letter.length)
+                            }
+                        }, style = MaterialTheme.typography.headlineLarge)
+                    }
+                }
+                if (tight) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        letterTile()
+                        Spacer(Modifier.width(12.dp))
+                        exampleWord()
+                    }
+                } else {
+                    letterTile()
+                    Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
+                    exampleWord()
                 }
                 if (target != null) {
                     Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
@@ -332,13 +348,13 @@ private fun ColumnScope.SoundStep(
             HelperInstruction(helper, "Tap each sound, blend, then say it!",
                 "Sentuh setiap bunyi, gabungkan, kemudian sebut!")
             Counter(i, pages.size)
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
                 BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     // One tile per sound. Four or more shrink to fit a narrow phone.
                     val gap = 10.dp
                     val n = word.parts.size
-                    val tile = minOf(84.dp, (maxWidth - gap * (n - 1)) / n)
+                    val tile = minOf(if (tight) 64.dp else 84.dp, (maxWidth - gap * (n - 1)) / n)
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         // Matched by position, so only one "d" of "dad" lights at a time.
                         val lit = sp.highlight?.takeIf { it.text == word.text }?.range
@@ -351,12 +367,13 @@ private fun ColumnScope.SoundStep(
                         }
                     }
                 }
-                Spacer(Modifier.height(24.dp))
-                BigButton("🔗 Blend: ${word.text}", color = JomColors.Blue, modifier = Modifier.padding(horizontal = 32.dp)) {
+                Spacer(Modifier.height(if (tight) 8.dp else 24.dp))
+                BigButton("🔗 Blend: ${word.text}", color = JomColors.Blue, modifier = Modifier.padding(horizontal = 32.dp)
+                    .then(if (tight) Modifier.height(50.dp) else Modifier)) {
                     sp.soundOut(word)
                 }
                 if (target != null) {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(if (tight) 6.dp else 12.dp))
                     SayItButton(app, coach, sp, helper.cheer, target, say, compact)
                 }
             }
@@ -365,7 +382,7 @@ private fun ColumnScope.SoundStep(
             HelperInstruction(helper, "Tricky words! Learn them by looking.",
                 "Perkataan istimewa! Ia tidak ikut bunyi biasa. Ingat dengan mata.")
             Counter(i, pages.size)
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
                 page.words.forEach { w ->
                     val lit = sp.highlight?.text == w

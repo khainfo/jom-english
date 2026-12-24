@@ -13,6 +13,8 @@ data class Recording(
     val id: Long,           // when it was made, in milliseconds; also the file name
     val word: String,
     val stars: Int,
+    /** The most stars it could get: recordings from before five stars had 3. */
+    val outOf: Int = 3,
     /** The sounds that were off, each with the sound heard in its place (empty if none was heard). */
     val missed: List<Missed> = emptyList(),
 ) {
@@ -60,7 +62,7 @@ class Recordings(private val root: File, private val now: () -> Long = System::c
             folder(child).mkdirs()
             val before = list(child)
             val id = maxOf(now(), (before.firstOrNull()?.id ?: 0) + 1)
-            val r = Recording(id, word, rating?.stars ?: 0, rating?.missed.orEmpty().map {
+            val r = Recording(id, word, rating?.stars ?: 0, Rating.MAX, rating?.missed.orEmpty().map {
                 Recording.Missed(Phones.spell(it.phone), if (it.other.isEmpty()) "" else Phones.spell(it.other))
             })
             file(child, r).writeBytes(wav(samples))

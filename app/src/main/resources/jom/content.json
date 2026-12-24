@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 19,
+  "version": 21,
   "app": {
-    "versionCode": 20,
-    "versionName": "0.13.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.13.0.apk",
-    "notesMs": "Baharu: skrin utama menunjukkan versi app dan versi APK, dengan pautan muat turun apabila ada APK baharu. Anak juga boleh sebut perkataan dalam Bunyikan untuk dapat bintang, dan setiap bahagian pelajaran ada warna sendiri."
+    "versionCode": 22,
+    "versionName": "0.15.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.15.0.apk",
+    "notesMs": "Baharu: sebutan dalam Bunyikan kini dinilai dengan 5 bintang, dan watak anak patung memberi semangat semasa pelajaran."
   },
   "places": [
     {
