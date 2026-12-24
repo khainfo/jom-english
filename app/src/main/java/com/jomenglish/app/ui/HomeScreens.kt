@@ -73,7 +73,7 @@ fun ProfilesScreen(app: AppState, updater: ContentUpdater) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(24.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Doll(DollLook(1, ""), 120.dp, mood = Mood.HAPPY)
+                Doll(DollLook(1), 120.dp, mood = Mood.HAPPY)
             }
             Text("Jom English!", style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -340,7 +340,7 @@ fun StickersScreen(app: AppState, speaker: Speaker) {
 @Composable
 fun TimeUpScreen(app: AppState, speaker: Speaker) {
     LaunchedEffect(Unit) { speaker.say("Well done today! See you tomorrow!") }
-    val look = app.current?.let { DollLook(it) } ?: DollLook(1, "")
+    val look = app.current?.let { DollLook(it) } ?: DollLook(1)
     Page {
         Spacer(Modifier.weight(1f))
         Emoji("🌙", 48, Modifier.fillMaxWidth())
@@ -393,9 +393,14 @@ fun RewardScreen(app: AppState, reward: Screen.Reward, speaker: Speaker) {
                 }
                 Text("${Buddy.namesMs[p.buddyStage]} · ${p.wordsLearned} perkataan",
                     style = MaterialTheme.typography.bodyLarge, modifier = center, textAlign = TextAlign.Center)
+                if (reward.newAccessories.isNotEmpty()) {
+                    Row(center.popIn(true), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+                        reward.newAccessories.forEach { AccessoryIcon(it, 56.dp) }
+                    }
+                }
                 val news = listOfNotNull(
                     if (reward.buddyGrew) "🎉 Anak patung dapat baju baharu!" else null,
-                    reward.newHat?.let { "$it Hiasan baharu untuk anak patung!" },
+                    if (reward.newAccessories.isNotEmpty()) "Hiasan baharu untuk anak patung!" else null,
                 )
                 news.forEach {
                     Text(it, style = MaterialTheme.typography.titleLarge, color = JomColors.Green,

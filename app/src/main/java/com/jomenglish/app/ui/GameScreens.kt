@@ -51,6 +51,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -62,6 +63,7 @@ import com.jomenglish.app.Screen
 import com.jomenglish.app.audio.Fx
 import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.data.Band
+import com.jomenglish.app.data.Accessories
 import com.jomenglish.app.data.Buddy
 import com.jomenglish.app.data.GameBuilder
 import com.jomenglish.app.data.MiniGame
@@ -360,48 +362,68 @@ private fun GameTile(pic: String, en: String, ms: String, onClick: () -> Unit) {
     }
 }
 
-// ---------- Hats for the doll ----------
+// ---------- Dressing up the doll ----------
 
 @Composable
 fun DressUpScreen(app: AppState, speaker: Speaker) {
     val p: Profile = app.current ?: return
     var jump by remember { mutableIntStateOf(0) }
+    val compact = LocalConfiguration.current.screenHeightDp < 680
+    val have = Accessories.all.count { p.canWear(it) }
     Page {
         Text("Hias anak patung", style = MaterialTheme.typography.headlineMedium)
-        Text("Dress up! Kumpul ⭐ untuk topi baharu. Kamu ada ⭐ ${p.stars}. Belajar ${Buddy.CROWN_WORDS} perkataan untuk mahkota 👑.", style = MaterialTheme.typography.bodyLarge)
-        Box(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
-            Doll(DollLook(p), 150.dp, mood = if (jump > 0) Mood.HAPPY else Mood.IDLE, jump = jump)
+        Text("Dress up! Pakai banyak sekali gus. Kumpul ⭐ untuk hiasan baharu.", style = MaterialTheme.typography.bodyMedium)
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("⭐ ${p.stars}   🎁 $have/${Accessories.all.size}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (p.worn.isNotEmpty()) {
+                Text("Tanggal semua", style = MaterialTheme.typography.bodyMedium, color = JomColors.Blue, modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { app.update { it.copy(worn = emptySet()) }; speaker.sfx.play(Fx.POP) }
+                    .padding(12.dp))
+            }
         }
-        LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(listOf(Buddy.Hat("", 0)) + Buddy.hats + Buddy.crown) { hat ->
-                val open = p.canWear(hat)
-                val shape = RoundedCornerShape(20.dp)
+        Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp), contentAlignment = Alignment.Center) {
+            Doll(DollLook(p), if (compact) 150.dp else 230.dp, mood = if (jump > 0) Mood.HAPPY else Mood.IDLE, jump = jump)
+        }
+        LazyVerticalGrid(GridCells.Fixed(4), Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // What the child has comes first, then the next ones to earn.
+            items(Accessories.all.sortedBy { !p.canWear(it) }, key = { it.id }) { item ->
+                val open = p.canWear(item)
+                val on = item.id in p.worn
+                val shape = RoundedCornerShape(18.dp)
                 Column(
                     Modifier
-                        .height(92.dp)
+                        .height(80.dp)
                         .clip(shape)
                         .background(if (open) Color.White else JomColors.Soft)
-                        .border(4.dp, if (p.hat == hat.pic) JomColors.Green else Color.Transparent, shape)
+                        .border(4.dp, if (on) JomColors.Green else Color.Transparent, shape)
                         .clickable(enabled = open) {
-                            app.update { it.copy(hat = hat.pic) }
-                            jump++
+                            app.update { if (on) it.takeOff(item) else it.wear(item) }
                             speaker.sfx.play(Fx.POP)
+                            if (!on) {
+                                jump++
+                                speaker.say("${item.en}!")
+                            }
                         },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    when {
-                        hat.pic.isEmpty() -> Text("Tiada", style = MaterialTheme.typography.bodyLarge)
-                        open -> Emoji(hat.pic, 42)
-                        else -> {
-                            Emoji(hat.pic, 30, Modifier.graphicsLayer { alpha = 0.35f })
-                            Text(if (hat == Buddy.crown) "🔒 Puteri" else "🔒 ⭐ ${hat.stars}", style = MaterialTheme.typography.bodyMedium)
-                        }
+                    if (open) {
+                        AccessoryIcon(item.id, 58.dp)
+                    } else {
+                        AccessoryIcon(item.id, 42.dp, Modifier.graphicsLayer { alpha = 0.4f })
+                        Text(if (item == Accessories.crown) "🔒 Puteri" else "🔒 ⭐ ${item.stars}", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
         }
-        BigButton("Kembali ke peta (Map)") { app.screen = Screen.Map }
+        if (p.canWear(Accessories.crown)) {
+            Spacer(Modifier.height(8.dp))
+        } else {
+            Text("👑 Belajar ${Buddy.CROWN_WORDS} perkataan untuk jadi puteri.", style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(vertical = 6.dp))
+        }
+        BigButton("Kembali ke peta (Map)") { speaker.stop(); app.screen = Screen.Map }
     }
 }

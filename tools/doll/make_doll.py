@@ -398,22 +398,22 @@ def crown():
     return out + gem(120, 24, 9, "#FFB3BF", "#E8344E", "#A3122F") + gem(94, 21, 6, "#C9F2D8", "#3DAA66", "#1F7A45") + gem(146, 21, 6, "#C9E0FF", "#3B7BE8", "#24408F")
 
 
-def both(draw):
+def both(draw, left=74, right=166):
     """The same earring on each ear."""
-    return draw(74, 1) + draw(166, -1)
+    return draw(left, 1) + draw(right, -1)
 
 
-def heart_earrings():
-    return both(lambda x, s: [E(x, 128, 3.6, fill=GOLD), heart(x, 141, 8.5, "#FF3F80"), heart(x - 2, 138.5, 3, "#FFB3CC")])
+def heart_earrings(*at):
+    return both(lambda x, s: [E(x, 128, 3.6, fill=GOLD), heart(x, 141, 8.5, "#FF3F80"), heart(x - 2, 138.5, 3, "#FFB3CC")], *at)
 
 
-def star_earrings():
-    return both(lambda x, s: [E(x, 127, 3.4, fill=GOLD), P(f"M{x},130 L{x},138", stroke="#F3B53A", w=1.6), star5(x, 146, 10, "#FFD23F", "#E8971C")])
+def star_earrings(*at):
+    return both(lambda x, s: [E(x, 127, 3.4, fill=GOLD), P(f"M{x},130 L{x},138", stroke="#F3B53A", w=1.6), star5(x, 146, 10, "#FFD23F", "#E8971C")], *at)
 
 
-def diamond_earrings():
+def diamond_earrings(*at):
     return both(lambda x, s: [E(x, 127, 4, fill="#FFFFFF"), P(f"M{x},130 L{x},136", stroke="#B9C8E6", w=1.8)] + gem(x, 143, 7.5, "#FFFFFF", DIAMOND, "#6DBEE3")
-                + [P(f"M{x},150 L{x},156", stroke="#B9C8E6", w=1.8)] + gem(x, 161, 5, "#FFFFFF", DIAMOND, "#6DBEE3") + [sparkle(x + 7 * s, 136, 5, "#FFFFFF")])
+                + [P(f"M{x},150 L{x},156", stroke="#B9C8E6", w=1.8)] + gem(x, 161, 5, "#FFFFFF", DIAMOND, "#6DBEE3") + [sparkle(x + 7 * s, 136, 5, "#FFFFFF")], *at)
 
 
 def pearls():
@@ -452,7 +452,7 @@ def star_glasses():
 def lace_collar():
     out = []
     for x, y in curve(90, 178, 120, 222, 150, 178, 9):
-        out += [E(round(x, 1), round(y, 1), 8, fill="#FFFFFF"), E(round(x, 1), round(y + 1, 1), 2, fill="#FFB3D3")]
+        out += [E(round(x, 1), round(y, 1), 8.8, fill="#F7A8CB"), E(round(x, 1), round(y, 1), 7.8, fill="#FFFFFF"), E(round(x, 1), round(y + 1, 1), 2, fill="#FFB3D3")]
     return out + [P("M102,165 C92,170 86,174 84,178 C92,204 148,204 156,178 C154,174 148,170 138,165 C134,184 106,184 102,165 Z", "#FFFFFF"),
                   P("M92,180 C102,198 138,198 148,180", stroke="#FFB3D3", w=1.8), E(120, 196, 4, fill="#FF6FB0")]
 
@@ -509,7 +509,7 @@ ACCESSORIES = {
     "bow": (bow, 40, 23, 74), "orchid": (orchid, 40, 20, 72), "butterfly": (butterfly, 40, 13, 74), "star_clip": (star_clip, 40, 18, 78),
     "sun_hat": (sun_hat, 32, -72, 176), "top_hat": (top_hat, 50, -62, 140), "grad_cap": (grad_cap, 36, -62, 168), "flower_crown": (flower_crown, 44, -36, 152),
     "tiara": (tiara, 58, -56, 124), "crown": (crown, 52, -60, 136),
-    "heart_earrings": (heart_earrings, 66, 86, 108), "star_earrings": (star_earrings, 62, 82, 116), "diamond_earrings": (diamond_earrings, 64, 90, 112),
+    "heart_earrings": (heart_earrings, 98, 114, 44), "star_earrings": (star_earrings, 94, 114, 52), "diamond_earrings": (diamond_earrings, 95, 119, 50),
     "pearls": (pearls, 94, 154, 52), "heart_necklace": (heart_necklace, 92, 163, 56), "ruby_necklace": (ruby_necklace, 91, 162, 58),
     "heart_glasses": (heart_glasses, 68, 54, 104), "star_glasses": (star_glasses, 70, 56, 100),
     "lace_collar": (lace_collar, 76, 146, 88), "gold_collar": (gold_collar, 72, 146, 96),
@@ -585,7 +585,14 @@ if __name__ == "__main__":
     for name, (draw, x, y, size) in ACCESSORIES.items():
         shapes = draw()
         pictures[f"acc_{name}"] = (shapes, WIDE)          # on the doll
-        pictures[f"icon_{name}"] = (shapes, (x, y, size, size))   # on its button
+        # On its button. Earrings hang close together there, so they can be drawn larger.
+        # The stars around her are too small to see on a button, so it shows a few big ones.
+        icon = shapes
+        if name.endswith("earrings"):
+            icon = draw(108, 132)
+        elif name == "magic_stars":
+            icon = [sparkle(105, 130, 70), sparkle(185, 55, 40, "#FF8AC4"), sparkle(190, 150, 30, "#6FD3FF"), sparkle(45, 50, 26, "#B58CFF")]
+        pictures[f"icon_{name}"] = (icon, (x, y, size, size))
     for name, (shapes, frame) in pictures.items():
         (RES / f"{name}.xml").write_text(to_vector(shapes, frame))
         if args.svg:

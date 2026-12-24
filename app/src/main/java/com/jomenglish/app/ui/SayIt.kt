@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -109,14 +110,15 @@ fun SayItButton(
 
     BigButton(
         when (state.mic) {
-            MicState.IDLE -> state.rating?.takeIf { compact }?.let { "🎤 " + "⭐".repeat(it.stars) + "☆".repeat(3 - it.stars) }
+            MicState.IDLE -> state.rating?.takeIf { compact }?.let { "🎤 " + "⭐".repeat(it.stars) + "☆".repeat(Rating.MAX - it.stars) }
                 ?: "🎤 Say: ${target.text}"
             MicState.LISTENING -> "👂 ${target.text}…"
             MicState.RATING -> "⏳"
         },
         color = if (state.mic == MicState.LISTENING) JomColors.Red else JomColors.Green,
         enabled = state.mic != MicState.RATING,
-        modifier = Modifier.padding(horizontal = 32.dp),
+        modifier = Modifier.padding(horizontal = 32.dp)
+            .then(if (LocalConfiguration.current.screenHeightDp < 600) Modifier.height(50.dp) else Modifier),
     ) {
         when {
             state.mic == MicState.LISTENING -> cancel()
@@ -129,14 +131,26 @@ fun SayItButton(
     Spacer(Modifier.height(6.dp))
     // Keeps its height when empty, so the page does not jump when the stars come.
     Box(Modifier.fillMaxWidth().heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
-        state.rating?.let { Box(Modifier.popIn(it)) { StarRow(it.stars, size = 28) } }
+        state.rating?.let { Box(Modifier.popIn(it)) { StarRow(it.stars, max = Rating.MAX, size = 28) } }
     }
 }
 
-/** Praise for a rated try. If a sound was off, a Malay tip names it, and the word is said again. */
+/**
+ * Praise for a rated try: 5 stars gets confetti, 4 plain praise. If one sound
+ * was off, a Malay tip names it, and the word is said again.
+ */
 private fun Cheer.rated(rating: Rating?, target: SayTarget) {
-    if (rating == null || rating.stars == 3) return spoke(if (rating == null) 2 else 3)
+    if (rating == null) return spoke(2)
     val sound = rating.missed.singleOrNull()?.let { Phones.spell(it.phone) }
-    spoke(rating.stars, answer = target.text,
-        tipMs = if (sound == null) null else "Dengar bunyi “$sound”, kemudian cuba lagi.")
+    // Cheer has three moods: well said, close, and try again.
+    val mood = when (rating.stars) {
+        Rating.MAX -> return spoke(3)
+        in 3 until Rating.MAX -> 2
+        else -> 1
+    }
+    spoke(mood, answer = target.text, tipMs = when {
+        sound != null -> "Dengar bunyi “$sound”, kemudian cuba lagi."
+        rating.stars == 3 -> "Dengar perkataan ini, kemudian cuba lagi."
+        else -> null
+    })
 }

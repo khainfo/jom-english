@@ -20,6 +20,7 @@ class RecordingsTest {
         assertEquals(0, r.list("1")[0].stars)
         assertEquals(listOf(Recording.Missed("sh", "s")), r.list("1")[1].missed)
         assertEquals(44L + 1600, r.file("1", r.list("1")[0]).length())
+        assertEquals(5, r.list("1")[0].outOf)
         assertTrue(r.list("2").isEmpty())
     }
 
@@ -31,6 +32,14 @@ class RecordingsTest {
         time += 31L * 86_400_000
         assertTrue(r.list("1").isEmpty())
         assertEquals(1, temp.root.resolve("1").list()!!.size)
+    }
+
+    @Test fun recordingsFromBeforeFiveStarsKeepTheirThree() {
+        val r = Recordings(temp.root) { time }
+        r.add("1", "a", voice, null)
+        val f = temp.root.resolve("1/index.json")
+        f.writeText("""[{"id":$time,"word":"a","stars":3}]""")
+        assertEquals(3, r.list("1").single().outOf)
     }
 
     @Test fun parentsCanDelete() {

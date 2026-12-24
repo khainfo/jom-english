@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
-import com.jomenglish.app.data.Buddy
+import com.jomenglish.app.data.Accessories
 import com.jomenglish.app.data.Content
 import com.jomenglish.app.data.ParentPin
 import com.jomenglish.app.data.PinTries
@@ -27,7 +27,7 @@ sealed interface Screen {
         val lessonId: String?,
         val stars: Int,
         val newSticker: String?,
-        val newHat: String? = null,
+        val newAccessories: List<String> = emptyList(),
         val buddyGrew: Boolean = false,
     ) : Screen
     /** Free bonus games with words from finished lessons. */
@@ -189,17 +189,14 @@ class AppState(private val store: Store, val recordings: Recordings) {
         }
         val after = current
         val grew = before != null && after != null && after.buddyStage > before.buddyStage
-        val newHat = when {
-            before == null || after == null -> null
-            grew && after.buddyStage == 3 -> Buddy.crown
-            else -> Buddy.newHat(before.stars, after.stars)
-        }
-        // A new hat goes straight on; the child can change it on the dress-up page.
-        if (newHat != null) update { it.copy(hat = newHat.pic) }
+        val gained = if (before == null || after == null) emptyList()
+        else Accessories.all.filter { after.canWear(it) && !before.canWear(it) }
+        // New accessories go straight on; the child can change them on the dress-up page.
+        if (gained.isNotEmpty()) update { gained.fold(it) { p, item -> p.wear(item) } }
         screen = Screen.Reward(
             lessonId, stars,
             newSticker = if (lesson != null && !hadSticker) lesson.sticker else null,
-            newHat = newHat?.pic,
+            newAccessories = gained.map { it.id },
             buddyGrew = grew,
         )
     }

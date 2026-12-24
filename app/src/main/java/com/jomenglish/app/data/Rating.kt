@@ -14,11 +14,16 @@ data class SoundResult(val index: Int, val phone: String, val margin: Double, va
     }
 }
 
-/** The rating of one try. Never 0 stars. */
+/** The rating of one try: 1 to [MAX] stars, never 0. */
 data class Rating(val stars: Int, val sounds: List<SoundResult>) {
     val missed: List<SoundResult> get() = sounds.filter { !it.ok }
 
     companion object {
+        const val MAX = 5
+
+        /** Every sound above this is clear enough for the fifth star. */
+        const val CLEAR_MARGIN = -1.0
+
         /** Beyond this, something else fits so much better that another word was probably said. */
         const val OTHER_WORD = 12.0
 
@@ -26,17 +31,23 @@ data class Rating(val stars: Int, val sounds: List<SoundResult>) {
         const val LOOSE_WORD = 8.0
 
         /**
+         * 5: every sound clear. 4: every sound right, but not all clear.
+         * 3: one sound off. 2: more off. 1: every sound off, or another word.
+         *
          * [distance] is how much better the model's own best guess fits than
          * the right word. It carries the sounds that are not judged one by one.
          */
         fun of(target: SayTarget, sounds: List<SoundResult>, distance: Double): Rating {
             val off = sounds.count { !it.ok }
             val wholeWord = target.focus.size == target.phones.size
+            // On a letter page the rest of the word counts as one more sound.
+            val restOff = !wholeWord && distance >= LOOSE_WORD
             val stars = when {
-                distance > OTHER_WORD -> 1
-                off == 0 && (wholeWord || distance < LOOSE_WORD) -> 3
-                off <= 1 -> 2
-                else -> 1
+                distance > OTHER_WORD || (off > 1 && off == target.phones.size) -> 1
+                off + (if (restOff) 1 else 0) > 1 -> 2
+                off == 1 || restOff -> 3
+                sounds.any { it.margin <= CLEAR_MARGIN } -> 4
+                else -> 5
             }
             return Rating(stars, sounds)
         }

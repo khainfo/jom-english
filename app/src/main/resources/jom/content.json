@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 20,
+  "version": 22,
   "app": {
-    "versionCode": 21,
-    "versionName": "0.14.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.14.0.apk",
-    "notesMs": "Baharu: anak patung menggantikan Sang Kancil, dengan baju dan hiasan untuk dikumpul. Skrin utama juga menunjukkan versi app dan versi APK, dengan pautan muat turun apabila ada APK baharu. Anak juga boleh sebut perkataan dalam Bunyikan untuk dapat bintang, dan setiap bahagian pelajaran ada warna sendiri."
+    "versionCode": 23,
+    "versionName": "0.16.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.16.0.apk",
+    "notesMs": "Baharu: anak patung menggantikan Sang Kancil di semua skrin. Kumpul bintang untuk 24 hiasan, dan pakai banyak hiasan sekali gus."
   },
   "places": [
     {

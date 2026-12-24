@@ -62,18 +62,35 @@ class FunTest {
         assertEquals(lesson.words.toSet(), GameBuilder.learnedWords(p, Random(4)).toSet())
     }
 
-    @Test fun crownComesOnlyWithTheKing() {
+    @Test fun crownComesOnlyWithThePrincess() {
         fun child(words: Int) = Profile("1", "Nina", "🐱", Band.TUNAS,
             completedLessons = Content.lessons.associate { it.id to 3 },
             cards = (1..words).associate { "w$it" to ReviewCard(1, 0) })
-        assertTrue(!child(Buddy.CROWN_WORDS - 1).canWear(Buddy.crown))
-        assertTrue(child(Buddy.CROWN_WORDS).canWear(Buddy.crown))
+        assertTrue(!child(Buddy.CROWN_WORDS - 1).canWear(Accessories.crown))
+        assertTrue(child(Buddy.CROWN_WORDS).canWear(Accessories.crown))
     }
 
-    @Test fun hatsUnlockWithStars() {
-        assertNull(Buddy.newHat(0, 2))
-        assertEquals("🎀", Buddy.newHat(2, 3)?.pic)
-        assertNull(Buddy.newHat(3, 5))
-        assertTrue("every hat can be reached", Buddy.hats.last().stars <= Content.lessons.size * 3)
+    @Test fun everyAccessoryCanBeReached() {
+        assertEquals(Accessories.all.size, Accessories.all.map { it.id }.toSet().size)
+        // Without the ages 9-10 lessons, so a younger child can earn them all.
+        val most = Content.pack.places.flatMap { it.lessons }.size * 3
+        assertTrue(Accessories.all.all { it.stars <= most })
+    }
+
+    @Test fun accessoriesForDifferentSpotsGoOnTogether() {
+        val nina = Profile("1", "Nina", "🐱", Band.TUNAS)
+        val firstTwo = Accessories.all.take(2).fold(nina) { p, item -> p.wear(item) }
+        assertEquals(setOf("bow", "pearls"), firstTwo.worn)
+        // A second necklace takes the place of the first, and the bow stays.
+        val changed = firstTwo.wear(Accessories.find("heart_necklace")!!)
+        assertEquals(setOf("bow", "heart_necklace"), changed.worn)
+        assertEquals(setOf("bow"), changed.takeOff(Accessories.find("heart_necklace")!!).worn)
+    }
+
+    @Test fun oldHatsAreKept() {
+        listOf("🎀", "👒", "🎩", "🌺", "🎓", "🦋", "🌟", "👑").forEach {
+            assertTrue(it, Accessories.find(Accessories.fromOldHat(it).single()) != null)
+        }
+        assertEquals(emptySet<String>(), Accessories.fromOldHat(""))
     }
 }

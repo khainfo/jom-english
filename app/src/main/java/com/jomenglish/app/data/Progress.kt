@@ -36,8 +36,8 @@ data class Profile(
     val activeDays: Set<Long> = emptySet(),                 // epoch days with a finished session
     val secondsByDay: Map<Long, Int> = emptyMap(),
     val malayHelper: Boolean = true,
-    /** The hat the doll wears (from [Buddy.hats]), or empty. */
-    val hat: String = "",
+    /** The ids of the [Accessories] the doll wears, at most one for each [Spot]. */
+    val worn: Set<String> = emptySet(),
     /** Set by a parent: every lesson can be played, in any order. */
     val allUnlocked: Boolean = false,
 ) {
@@ -67,7 +67,13 @@ data class Profile(
     val nextLesson: Lesson?
         get() = Content.placesFor(band).flatMap { it.lessons }.firstOrNull { it.id !in completedLessons }
 
-    fun canWear(hat: Buddy.Hat): Boolean = if (hat == Buddy.crown) buddyStage == 3 else stars >= hat.stars
+    fun canWear(item: Accessory): Boolean = if (item == Accessories.crown) buddyStage == 3 else stars >= item.stars
+
+    /** Puts [item] on, in place of anything on the same spot. */
+    fun wear(item: Accessory): Profile =
+        copy(worn = worn.filterTo(mutableSetOf()) { Accessories.find(it)?.spot != item.spot } + item.id)
+
+    fun takeOff(item: Accessory): Profile = copy(worn = worn - item.id)
 
     /** The doll gets a new outfit with learning, not tapping. */
     val buddyStage: Int get() = when {
@@ -89,21 +95,7 @@ data class Profile(
 object Buddy {
     val namesMs = listOf("Anak patung baharu", "Anak patung ceria", "Anak patung pintar", "Puteri anak patung")
 
-    /** A hat and the total stars that unlock it. */
-    data class Hat(val pic: String, val stars: Int)
-
-    // Emoji from Android 7 or earlier only, so every phone can show them.
-    val hats = listOf(
-        Hat("🎀", 3), Hat("👒", 9), Hat("🎩", 18), Hat("🌺", 30),
-        Hat("🎓", 45), Hat("🦋", 65), Hat("🌟", 90),
-    )
-
-    /** Not bought with stars: it comes when the doll becomes a princess. */
-    val crown = Hat("👑", 0)
     const val CROWN_WORDS = 30
-
-    /** The best hat gained by going from [before] to [after] stars, or null. */
-    fun newHat(before: Int, after: Int): Hat? = hats.lastOrNull { it.stars in (before + 1)..after }
 }
 
 /** Gentle pronunciation scoring: rewards being understood, never shames. */

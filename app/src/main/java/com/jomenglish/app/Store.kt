@@ -2,7 +2,7 @@ package com.jomenglish.app
 
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
-import com.jomenglish.app.data.Buddy
+import com.jomenglish.app.data.Accessories
 import com.jomenglish.app.data.Profile
 import com.jomenglish.app.data.ReviewCard
 
@@ -63,7 +63,7 @@ class Store(context: Context) {
         put("avatar", p.avatar)
         put("band", p.band.name)
         put("malayHelper", p.malayHelper)
-        put("hat", p.hat)
+        put("worn", JSONArray().apply { p.worn.forEach { put(it) } })
         put("allUnlocked", p.allUnlocked)
         put("completed", JSONObject().apply { p.completedLessons.forEach { (k, v) -> put(k, v) } })
         put("cards", JSONObject().apply {
@@ -84,7 +84,8 @@ class Store(context: Context) {
             avatar = o.getString("avatar"),
             band = runCatching { Band.valueOf(o.getString("band")) }.getOrDefault(Band.TUNAS),
             malayHelper = o.optBoolean("malayHelper", true),
-            hat = o.optString("hat"),
+            worn = o.optJSONArray("worn")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }
+                ?: Accessories.fromOldHat(o.optString("hat")),
             allUnlocked = o.optBoolean("allUnlocked", false),
             completedLessons = completed.keys().asSequence().associateWith { completed.getInt(it) },
             cards = cards.keys().asSequence().associateWith {
@@ -94,7 +95,7 @@ class Store(context: Context) {
             secondsByDay = secs.keys().asSequence().associate { it.toLong() to secs.getInt(it) },
         ).let {
             // Before 0.9.0 a king always wore the crown and no hat was saved, so it keeps the crown.
-            if (!o.has("hat") && it.buddyStage == 3) it.copy(hat = Buddy.crown.pic) else it
+            if (!o.has("hat") && !o.has("worn") && it.buddyStage == 3) it.wear(Accessories.crown) else it
         }
     }
 }
