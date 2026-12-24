@@ -134,19 +134,19 @@
             }
           ],
           "story": {
-            "title": "Aina goes to school",
+            "title": "Nina goes to school",
             "pages": [
               {
                 "pic": "👧",
-                "text": "This is Aina."
+                "text": "This is Nina."
               },
               {
                 "pic": "🏫",
-                "text": "Aina is at school."
+                "text": "Nina is at school."
               },
               {
                 "pic": "🎒",
-                "text": "Aina has a bag. The bag is red."
+                "text": "Nina has a bag. The bag is red."
               },
               {
                 "pic": "📚",
@@ -155,8 +155,8 @@
             ],
             "questions": [
               {
-                "question": "Where is Aina?",
-                "questionMs": "Aina di mana?",
+                "question": "Where is Nina?",
+                "questionMs": "Nina di mana?",
                 "options": [
                   "🏖️",
                   "🏫",
@@ -176,7 +176,7 @@
               }
             ]
           },
-          "parentPrompt": "Tanya anak: \"What colour is Aina's bag?\" (Apa warna beg Aina?) Kemudian minta dia tunjuk beg sekolahnya sendiri dan sebut \"my bag\".",
+          "parentPrompt": "Tanya anak: \"What colour is Nina's bag?\" (Apa warna beg Nina?) Kemudian minta dia tunjuk beg sekolahnya sendiri dan sebut \"my bag\".",
           "cefr": "Pre-A1",
           "kssrYear": "Year 1",
           "sticker": "🎒"
@@ -796,11 +796,11 @@
             }
           ],
           "story": {
-            "title": "Aina visits Tok Wan",
+            "title": "Nina visits Tok Wan",
             "pages": [
               {
                 "pic": "👵",
-                "text": "Aina visits Tok Wan in the kampung."
+                "text": "Nina visits Tok Wan in the kampung."
               },
               {
                 "pic": "🐱",
@@ -812,7 +812,7 @@
               },
               {
                 "pic": "🐄",
-                "text": "A cow says moo. Aina laughs."
+                "text": "A cow says moo. Nina laughs."
               }
             ],
             "questions": [
@@ -1297,7 +1297,7 @@
               },
               {
                 "pic": "🪣",
-                "text": "Aina has a bucket."
+                "text": "Nina has a bucket."
               },
               {
                 "pic": "🏖️",
@@ -1466,11 +1466,11 @@
             }
           ],
           "story": {
-            "title": "Aina's family",
+            "title": "Nina's family",
             "pages": [
               {
                 "pic": "👨‍👩‍👧‍👦",
-                "text": "This is Aina's family."
+                "text": "This is Nina's family."
               },
               {
                 "pic": "👨",
@@ -2138,11 +2138,11 @@
             "pages": [
               {
                 "pic": "🌙",
-                "text": "It is Hari Raya! Aina visits Tok Wan."
+                "text": "It is Hari Raya! Nina visits Tok Wan."
               },
               {
                 "pic": "👗",
-                "text": "Aina has a new dress. It is green."
+                "text": "Nina has a new dress. It is green."
               },
               {
                 "pic": "🪔",
@@ -2150,13 +2150,13 @@
               },
               {
                 "pic": "🍪",
-                "text": "Tok Wan gives Aina cookies. Selamat Hari Raya!"
+                "text": "Tok Wan gives Nina cookies. Selamat Hari Raya!"
               }
             ],
             "questions": [
               {
                 "question": "What colour is the dress?",
-                "questionMs": "Apa warna baju Aina?",
+                "questionMs": "Apa warna baju Nina?",
                 "options": [
                   "🟩",
                   "🟥",
@@ -2165,8 +2165,8 @@
                 "answerIndex": 0
               },
               {
-                "question": "What does Tok Wan give Aina?",
-                "questionMs": "Tok Wan beri Aina apa?",
+                "question": "What does Tok Wan give Nina?",
+                "questionMs": "Tok Wan beri Nina apa?",
                 "options": [
                   "🍪",
                   "🐟",
@@ -2634,7 +2634,7 @@
             "pages": [
               {
                 "pic": "🌳",
-                "text": "Aina and Ayah walk in the jungle."
+                "text": "Nina and Ayah walk in the jungle."
               },
               {
                 "pic": "🦧",
@@ -2646,7 +2646,7 @@
               },
               {
                 "pic": "🐊",
-                "text": "A crocodile is in the river. Run, Aina, run!"
+                "text": "A crocodile is in the river. Run, Nina, run!"
               }
             ],
             "questions": [
@@ -3137,7 +3137,7 @@
             "pages": [
               {
                 "pic": "✋",
-                "text": "Aina claps her hands. Clap, clap!"
+                "text": "Nina claps her hands. Clap, clap!"
               },
               {
                 "pic": "🦶",
@@ -3145,7 +3145,7 @@
               },
               {
                 "pic": "👃",
-                "text": "Aina touches her nose."
+                "text": "Nina touches her nose."
               },
               {
                 "pic": "😂",
@@ -3154,8 +3154,8 @@
             ],
             "questions": [
               {
-                "question": "What does Aina clap?",
-                "questionMs": "Aina tepuk apa?",
+                "question": "What does Nina clap?",
+                "questionMs": "Nina tepuk apa?",
                 "options": [
                   "✋",
                   "🦶",
@@ -3164,8 +3164,8 @@
                 "answerIndex": 0
               },
               {
-                "question": "What does Aina touch?",
-                "questionMs": "Aina sentuh apa?",
+                "question": "What does Nina touch?",
+                "questionMs": "Nina sentuh apa?",
                 "options": [
                   "👁️",
                   "👃",
@@ -3816,7 +3816,7 @@
             "pages": [
               {
                 "pic": "🦷",
-                "text": "Aina has a bad tooth."
+                "text": "Nina has a bad tooth."
               },
               {
                 "pic": "🏥",
@@ -3833,8 +3833,8 @@
             ],
             "questions": [
               {
-                "question": "Where does Aina go?",
-                "questionMs": "Aina pergi ke mana?",
+                "question": "Where does Nina go?",
+                "questionMs": "Nina pergi ke mana?",
                 "options": [
                   "🏫",
                   "🏖️",
@@ -4632,7 +4632,7 @@
             "pages": [
               {
                 "pic": "🌅",
-                "text": "It is Saturday morning. Aina rides her bicycle."
+                "text": "It is Saturday morning. Nina rides her bicycle."
               },
               {
                 "pic": "🌤️",
@@ -4640,17 +4640,17 @@
               },
               {
                 "pic": "🏖️",
-                "text": "On Sunday, Aina and her family go to the beach."
+                "text": "On Sunday, Nina and her family go to the beach."
               },
               {
                 "pic": "🌃",
-                "text": "At night, Aina is tired. Good night, Aina!"
+                "text": "At night, Nina is tired. Good night, Nina!"
               }
             ],
             "questions": [
               {
-                "question": "What does Aina ride?",
-                "questionMs": "Aina naik apa?",
+                "question": "What does Nina ride?",
+                "questionMs": "Nina naik apa?",
                 "options": [
                   "🚲",
                   "🚌",
@@ -4800,7 +4800,7 @@
             "pages": [
               {
                 "pic": "🐱",
-                "text": "Aina looks for Tok Wan's cat. Where is it?"
+                "text": "Nina looks for Tok Wan's cat. Where is it?"
               },
               {
                 "pic": "🧑‍🍳",
@@ -5305,11 +5305,11 @@
               },
               {
                 "pic": "👢",
-                "text": "It is wet! Aina wears her boots."
+                "text": "It is wet! Nina wears her boots."
               },
               {
                 "pic": "🌧️",
-                "text": "Aina jumps in the water. Splash! They all laugh."
+                "text": "Nina jumps in the water. Splash! They all laugh."
               }
             ],
             "questions": [
@@ -5324,8 +5324,8 @@
                 "answerIndex": 2
               },
               {
-                "question": "What does Aina wear?",
-                "questionMs": "Aina pakai apa?",
+                "question": "What does Nina wear?",
+                "questionMs": "Nina pakai apa?",
                 "options": [
                   "🩴",
                   "👢",
@@ -5716,15 +5716,15 @@
               },
               {
                 "pic": "🥚",
-                "text": "Aina eats an egg for breakfast. Yum!"
+                "text": "Nina eats an egg for breakfast. Yum!"
               },
               {
                 "pic": "🎒",
-                "text": "Then Aina goes to school by bus."
+                "text": "Then Nina goes to school by bus."
               },
               {
                 "pic": "👩‍🌾",
-                "text": "\"I want to be a farmer, too,\" says Aina."
+                "text": "\"I want to be a farmer, too,\" says Nina."
               }
             ],
             "questions": [
@@ -5739,8 +5739,8 @@
                 "answerIndex": 1
               },
               {
-                "question": "What does Aina eat?",
-                "questionMs": "Aina makan apa?",
+                "question": "What does Nina eat?",
+                "questionMs": "Nina makan apa?",
                 "options": [
                   "🥚",
                   "🍰",
@@ -5749,8 +5749,8 @@
                 "answerIndex": 0
               },
               {
-                "question": "How does Aina go to school?",
-                "questionMs": "Aina pergi ke sekolah naik apa?",
+                "question": "How does Nina go to school?",
+                "questionMs": "Nina pergi ke sekolah naik apa?",
                 "options": [
                   "🚲",
                   "🚗",
@@ -6823,11 +6823,11 @@
             "pages": [
               {
                 "pic": "🗺️",
-                "text": "Aina and Ravi find an old map in a book."
+                "text": "Nina and Ravi find an old map in a book."
               },
               {
                 "pic": "🌉",
-                "text": "\"Go over the bridge,\" reads Aina. They walk over the bridge."
+                "text": "\"Go over the bridge,\" reads Nina. They walk over the bridge."
               },
               {
                 "pic": "⬅️",
@@ -7042,7 +7042,7 @@
             "pages": [
               {
                 "pic": "🚪",
-                "text": "On Saturday, Mei Ling was at Aina's door. Knock, knock!"
+                "text": "On Saturday, Mei Ling was at Nina's door. Knock, knock!"
               },
               {
                 "pic": "🤔",
@@ -7054,7 +7054,7 @@
               },
               {
                 "pic": "🏛️",
-                "text": "\"I was at the museum with Ayah,\" said Aina."
+                "text": "\"I was at the museum with Ayah,\" said Nina."
               },
               {
                 "pic": "🦖",
@@ -7067,8 +7067,8 @@
             ],
             "questions": [
               {
-                "question": "Where was Aina on Saturday?",
-                "questionMs": "Di manakah Aina pada hari Sabtu?",
+                "question": "Where was Nina on Saturday?",
+                "questionMs": "Di manakah Nina pada hari Sabtu?",
                 "options": [
                   "🏖️",
                   "🏛️",
@@ -7087,8 +7087,8 @@
                 "answerIndex": 0
               },
               {
-                "question": "How was Aina at night?",
-                "questionMs": "Bagaimanakah Aina pada waktu malam?",
+                "question": "How was Nina at night?",
+                "questionMs": "Bagaimanakah Nina pada waktu malam?",
                 "options": [
                   "😡",
                   "😢",
@@ -7717,7 +7717,7 @@
             "pages": [
               {
                 "pic": "💻",
-                "text": "Today Aina's class meets children from other countries online."
+                "text": "Today Nina's class meets children from other countries online."
               },
               {
                 "pic": "🇯🇵",
@@ -7733,7 +7733,7 @@
               },
               {
                 "pic": "😋",
-                "text": "\"I love nasi lemak,\" says Aina. \"It is rice with egg.\""
+                "text": "\"I love nasi lemak,\" says Nina. \"It is rice with egg.\""
               },
               {
                 "pic": "👋",
@@ -7752,8 +7752,8 @@
                 "answerIndex": 1
               },
               {
-                "question": "What do Aina and Ken eat for breakfast?",
-                "questionMs": "Aina dan Ken makan apa untuk sarapan?",
+                "question": "What do Nina and Ken eat for breakfast?",
+                "questionMs": "Nina dan Ken makan apa untuk sarapan?",
                 "options": [
                   "🍚",
                   "🍕",
@@ -8163,7 +8163,7 @@
             "pages": [
               {
                 "pic": "👴",
-                "text": "\"What was it like when you were a boy?\" asks Aina."
+                "text": "\"What was it like when you were a boy?\" asks Nina."
               },
               {
                 "pic": "📺",
@@ -8183,7 +8183,7 @@
               },
               {
                 "pic": "😊",
-                "text": "\"That sounds fun!\" says Aina. \"Can we make one now?\""
+                "text": "\"That sounds fun!\" says Nina. \"Can we make one now?\""
               }
             ],
             "questions": [
@@ -8393,7 +8393,7 @@
               },
               {
                 "pic": "💌",
-                "text": "\"I'm going to make a card,\" says Aina."
+                "text": "\"I'm going to make a card,\" says Nina."
               },
               {
                 "pic": "🎈",
@@ -8410,8 +8410,8 @@
             ],
             "questions": [
               {
-                "question": "What is Aina going to make?",
-                "questionMs": "Aina akan buat apa?",
+                "question": "What is Nina going to make?",
+                "questionMs": "Nina akan buat apa?",
                 "options": [
                   "🎂",
                   "💌",
@@ -9072,7 +9072,7 @@
               },
               {
                 "pic": "🧽",
-                "text": "Aina washes the tables. Mei Ling gives her a sponge."
+                "text": "Nina washes the tables. Mei Ling gives her a sponge."
               },
               {
                 "pic": "✨",
@@ -9085,8 +9085,8 @@
             ],
             "questions": [
               {
-                "question": "What does Mei Ling give Aina?",
-                "questionMs": "Mei Ling beri Aina apa?",
+                "question": "What does Mei Ling give Nina?",
+                "questionMs": "Mei Ling beri Nina apa?",
                 "options": [
                   "🧽",
                   "🧹",
@@ -9523,7 +9523,7 @@
               },
               {
                 "pic": "💪",
-                "text": "\"You are the fastest,\" says Aina. \"Just run and try!\""
+                "text": "\"You are the fastest,\" says Nina. \"Just run and try!\""
               },
               {
                 "pic": "🏃",
@@ -9567,7 +9567,7 @@
               }
             ]
           },
-          "parentPrompt": "Buat \"Sukan keluarga\" di rumah: siapa paling lama berdiri sebelah kaki? Umumkan pemenang: \"Aina is the best!\" \"Ayah is the funniest!\"",
+          "parentPrompt": "Buat \"Sukan keluarga\" di rumah: siapa paling lama berdiri sebelah kaki? Umumkan pemenang: \"Nina is the best!\" \"Ayah is the funniest!\"",
           "cefr": "A1",
           "kssrYear": "Year 4",
           "sticker": "🏸",
@@ -9842,7 +9842,6 @@
     "respellings": {
       "pasar malam": "pahsar mahlahm",
       "kampung": "kahmpong",
-      "Aina": "Ah-eena",
       "Ayah": "Ah-yah",
       "Mei": "May",
       "Ravi": "Rah-vee",

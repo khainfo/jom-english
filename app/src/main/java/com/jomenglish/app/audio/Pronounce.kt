@@ -11,7 +11,7 @@ import com.jomenglish.app.data.Content
  *    ("thee", "ay"), which is wrong to teach. So they are never spoken alone:
  *    [single] and [wordInContext] read them as part of a short phrase.
  * 2. Malay names and words in the stories are read with English spelling
- *    rules ("Aina" as "Eye-na"). [forSpeech] swaps in a respelling that the
+ *    rules (such as "Ayah" and "Ravi"). [forSpeech] swaps in a respelling that the
  *    English voice reads closer to the Malay. The screen still shows the
  *    real spelling. [Speaker] applies this to all English it reads.
  *
