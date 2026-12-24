@@ -14,6 +14,7 @@ object JomColors {
     val Yellow = Color(0xFFFFC83D)     // like the Jalur Gemilang star
     val Orange = Color(0xFFF08A24)     // "try this sound again", softer than red
     val Blue = Color(0xFF1F5FBF)
+    val DeepBlue = Color(0xFF123B7A)   // small text on Yellow
     val Red = Color(0xFFE5484D)
     val Cream = Color(0xFFFFF8E7)
     val Ink = Color(0xFF1E2A32)
