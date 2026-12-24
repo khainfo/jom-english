@@ -2,6 +2,7 @@ package com.jomenglish.app.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -43,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -82,8 +84,11 @@ import com.jomenglish.app.ui.story.StoryPicture
 private val LocalStepColor = compositionLocalOf { JomColors.Green }
 
 /** Shared helper state for the Malay instruction toggle. */
-private class Helper(val always: Boolean, val speaker: Speaker, val cheer: Cheer) {
+private class Helper(val always: Boolean, val speaker: Speaker, val cheer: Cheer, val canSkip: Boolean) {
     var shown by mutableStateOf(false)
+
+    /** Something was skipped, so this lesson is only a look around and is not recorded. */
+    var skipped = false
 }
 
 @Composable
@@ -99,7 +104,8 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
     // False while the overlay hides the page, so its first word waits until it can be seen.
     var pageOpen by remember { mutableStateOf(intro == null) }
     val helper = remember {
-        Helper(profile.malayHelper, speaker, Cheer(speaker, app.praise, DollLook(profile), profile.malayHelper))
+        Helper(profile.malayHelper, speaker, Cheer(speaker, app.praise, DollLook(profile), profile.malayHelper),
+            canSkip = profile.skipButtons)
     }
     val playItems = remember(lessonId) {
         val due = Review.due(profile.cards, app.today())
@@ -109,13 +115,21 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
     var correct by remember { mutableIntStateOf(0) }
     // Play answers by item index. Kept here so going Back never scores an item twice.
     val playAnswers = remember(lessonId) { mutableStateMapOf<Int, Int>() }
+    val context = LocalContext.current
+    // The furthest section reached. Going back to it is not skipping.
+    var furthest by remember { mutableIntStateOf(0) }
 
     fun next() {
         speaker.stop()
         helper.cheer.clear()
         cameBack = false
-        if (stepIndex < steps.lastIndex) intro = stepIndex + 1
-        else app.finishSession(lessonId, lessonStars(correct, playItems.size), results.toMap())
+        if (stepIndex < steps.lastIndex) {
+            intro = stepIndex + 1
+            furthest = maxOf(furthest, stepIndex + 1)
+        } else if (helper.skipped) {
+            Toast.makeText(context, "Ada bahagian yang dilangkau, jadi pelajaran ini tidak dikira.", Toast.LENGTH_LONG).show()
+            app.screen = Screen.Map
+        } else app.finishSession(lessonId, lessonStars(correct, playItems.size), results.toMap())
     }
 
     fun back() {
@@ -125,6 +139,20 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
         stepIndex--
     }
     val onBack: (() -> Unit)? = if (stepIndex > 0) ::back else null
+
+    /** Straight to section [to], with no overlay. Only with the parent's skip buttons. */
+    fun jump(to: Int) {
+        if (to == stepIndex) return
+        speaker.stop()
+        listener.cancel()
+        helper.cheer.clear()
+        cameBack = false
+        // Any child may leave the bonus game early, so that alone is not skipping.
+        val leavesGame = steps[stepIndex] == Step.GAME && to == stepIndex + 1
+        if (to > furthest && !leavesGame) helper.skipped = true
+        furthest = maxOf(furthest, to)
+        stepIndex = to
+    }
 
     val step = steps[stepIndex]
     val pageColor by animateColorAsState(step.page, tween(400), label = "page")
@@ -137,7 +165,9 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
                 .padding(8.dp))
             Spacer(Modifier.width(8.dp))
             steps.forEachIndexed { i, s ->
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f)
+                    .then(if (helper.canSkip) Modifier.clip(RoundedCornerShape(8.dp)).clickable { jump(i) } else Modifier),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(s.icon, fontSize = 22.sp)
                     Box(
                         Modifier
@@ -148,6 +178,15 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
                             .background(if (i <= stepIndex) s.color else Color.White),
                     )
                 }
+            }
+            if (helper.canSkip && steps.size > 1) {
+                val last = stepIndex == steps.lastIndex
+                Spacer(Modifier.width(8.dp))
+                Text("⏭", fontSize = 28.sp, modifier = Modifier
+                    .graphicsLayer { alpha = if (last) 0.3f else 1f }
+                    .clip(CircleShape)
+                    .clickable(enabled = !last) { jump(stepIndex + 1) }
+                    .padding(8.dp))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -192,6 +231,7 @@ private fun HelperInstruction(helper: Helper, en: String, ms: String) {
 /**
  * Back and Next for page [index] of a step. Back on the first page goes to the
  * step before ([onStepBack]). Both stop the audio, so no sound carries over.
+ * Next waits for an answer unless [nextEnabled], but a parent can turn on skipping.
  */
 @Composable
 private fun StepNav(
@@ -205,11 +245,13 @@ private fun StepNav(
     goTo: (Int) -> Unit,
 ) {
     val back: (() -> Unit)? = if (index > 0) ({ goTo(index - 1) }) else onStepBack
+    val skips = helper.canSkip && !nextEnabled
     NavButtons(
-        next = label,
+        next = if (skips) "Skip ▶" else label,
         onBack = back?.let { { helper.speaker.stop(); it() } },
-        nextEnabled = nextEnabled,
+        nextEnabled = nextEnabled || skips,
     ) {
+        if (skips) helper.skipped = true
         helper.speaker.stop()
         if (index < total - 1) goTo(index + 1) else onDone()
     }
