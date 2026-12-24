@@ -48,8 +48,8 @@ import com.jomenglish.app.R
 
 /** Full-screen page with safe padding for status and nav bars. */
 @Composable
-fun Page(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+fun Page(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.background, content: @Composable ColumnScope.() -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = color) {
         Column(
             modifier
                 .fillMaxSize()
@@ -147,16 +147,31 @@ fun FittedLitText(text: String, lit: IntRange?, style: TextStyle, modifier: Modi
     }
 }
 
-/** A white letter tile that turns yellow with a green edge while its sound plays. */
+/**
+ * A white letter tile that turns yellow with a green edge while its sound plays.
+ * After the child has said it, [said] is true (green) or false (orange, try again).
+ */
 @Composable
-fun LetterTile(letter: String, lit: Boolean, size: Dp, fontSize: TextUnit, corner: Dp, onClick: () -> Unit) {
+fun LetterTile(
+    letter: String, lit: Boolean, size: Dp, fontSize: TextUnit, corner: Dp, said: Boolean? = null, onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(corner)
     Box(
         Modifier
             .size(size)
             .clip(shape)
-            .background(if (lit) JomColors.Yellow else Color.White)
-            .border(4.dp, if (lit) JomColors.Green else Color(0xFFDDDDDD), shape)
+            .background(Color.White)   // under the see-through colours, on any page colour
+            .background(when {
+                lit -> JomColors.Yellow
+                said == true -> JomColors.Green.copy(alpha = 0.2f)
+                said == false -> JomColors.Orange.copy(alpha = 0.45f)
+                else -> Color.White
+            })
+            .border(4.dp, when {
+                lit || said == true -> JomColors.Green
+                said == false -> JomColors.Orange
+                else -> Color(0xFFDDDDDD)
+            }, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(letter, fontSize = fontSize, fontWeight = FontWeight.Bold) }

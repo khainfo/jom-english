@@ -6,7 +6,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import com.jomenglish.app.audio.Listener
+import com.jomenglish.app.audio.SayCoach
 import com.jomenglish.app.audio.Speaker
+import com.jomenglish.app.data.Recordings
 import com.jomenglish.app.ui.DressUpScreen
 import com.jomenglish.app.ui.GamesScreen
 import com.jomenglish.app.ui.JomTheme
@@ -19,23 +21,26 @@ import com.jomenglish.app.ui.RewardScreen
 import com.jomenglish.app.ui.SessionScreen
 import com.jomenglish.app.ui.StickersScreen
 import com.jomenglish.app.ui.TimeUpScreen
+import java.io.File
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private lateinit var app: AppState
     private lateinit var speaker: Speaker
     private lateinit var listener: Listener
+    private lateinit var coach: SayCoach
     private lateinit var updater: ContentUpdater
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         updater = ContentUpdater(this)
         updater.loadCached()
-        app = AppState(Store(this))
+        app = AppState(Store(this), Recordings(File(noBackupFilesDir, "recordings")))
         speaker = Speaker(this)
         speaker.speed = app.speechSpeed
         speaker.sfx.enabled = app.soundEffects
         listener = Listener(this)
+        coach = SayCoach(this)
         setContent {
             JomTheme {
                 LaunchedEffect(Unit) {
@@ -59,7 +64,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Profiles -> ProfilesScreen(app, updater)
                     Screen.NewProfile -> NewProfileScreen(app)
                     Screen.Map -> MapScreen(app, speaker)
-                    is Screen.Session -> SessionScreen(app, s.lessonId, speaker, listener)
+                    is Screen.Session -> SessionScreen(app, s.lessonId, speaker, listener, coach)
                     is Screen.Reward -> RewardScreen(app, s, speaker)
                     Screen.Stickers -> StickersScreen(app, speaker)
                     Screen.Games -> GamesScreen(app, speaker)
@@ -82,12 +87,14 @@ class MainActivity : ComponentActivity() {
         app.resumed = false
         speaker.stop()
         listener.cancel()
+        coach.cancel()
         super.onPause()
     }
 
     override fun onDestroy() {
         speaker.shutdown()
         listener.cancel()
+        coach.close()
         super.onDestroy()
     }
 }

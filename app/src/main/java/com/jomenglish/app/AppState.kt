@@ -13,6 +13,7 @@ import com.jomenglish.app.data.ParentPin
 import com.jomenglish.app.data.PinTries
 import com.jomenglish.app.data.PraisePicker
 import com.jomenglish.app.data.Profile
+import com.jomenglish.app.data.Recordings
 import com.jomenglish.app.data.Review
 import java.util.TimeZone
 
@@ -38,7 +39,7 @@ sealed interface Screen {
     data object Parent : Screen
 }
 
-class AppState(private val store: Store) {
+class AppState(private val store: Store, val recordings: Recordings) {
     var profiles by mutableStateOf(store.loadProfiles())
         private set
     var currentId by mutableStateOf<String?>(null)
@@ -54,6 +55,14 @@ class AppState(private val store: Store) {
 
     var soundEffects by mutableStateOf(store.soundEffects)
         private set
+
+    var keepRecordings by mutableStateOf(store.keepRecordings)
+        private set
+
+    /** Turning it off stops new recordings; the parent deletes the old ones separately. */
+    fun chooseKeepRecordings(on: Boolean) {
+        keepRecordings = on; store.keepRecordings = on
+    }
 
     /** Kept for the whole time the app is open, so praise does not start over each lesson. */
     val praise = PraisePicker()
@@ -101,6 +110,7 @@ class AppState(private val store: Store) {
     }
 
     fun deleteCurrent() {
+        currentId?.let { recordings.deleteAll(it) }
         save(profiles.filterNot { it.id == currentId })
         currentId = null
         screen = Screen.Profiles

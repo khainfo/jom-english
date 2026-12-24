@@ -20,6 +20,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import android.net.Uri
+import android.text.format.DateUtils
 import com.jomenglish.app.AppState
 import com.jomenglish.app.BuildConfig
 import com.jomenglish.app.ContentUpdater
@@ -40,6 +44,11 @@ import com.jomenglish.app.audio.Speaker
 import com.jomenglish.app.audio.SpeechSpeed
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.Content
+import com.jomenglish.app.data.Profile
+import com.jomenglish.app.data.Recording
+import com.jomenglish.app.data.Recordings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val PHONICADEMY_URL = "https://phonicademy.com"
 
@@ -62,6 +71,84 @@ private fun Stat(label: String, value: String) {
         Text(value, style = MaterialTheme.typography.titleLarge)
     }
 }
+
+/** The child's Sound it out recordings: play, see which sounds were off, delete. */
+@Composable
+private fun RecordingsCard(app: AppState, speaker: Speaker, p: Profile) {
+    var list by remember(p.id) { mutableStateOf(emptyList<Recording>()) }
+    var shown by remember(p.id) { mutableIntStateOf(FEW) }
+    var playing by remember { mutableStateOf<Long?>(null) }
+    var confirm by remember { mutableStateOf(false) }
+    LaunchedEffect(p.id) { list = withContext(Dispatchers.IO) { app.recordings.list(p.id) } }
+    DisposableEffect(Unit) { onDispose { speaker.stop() } }
+    Card {
+        Text("Rakaman suara ${p.name}", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
+        Text("Dari langkah Bunyikan (Sound it out). Bintang ialah anggaran telefon, jadi dengar sendiri juga.",
+            style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+        if (list.isEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Text(if (app.keepRecordings) "Belum ada rakaman. Anak tekan 🎤 dalam Bunyikan untuk mula." else "Tiada rakaman.",
+                style = MaterialTheme.typography.bodyLarge)
+        }
+        list.take(shown).forEach { r ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                val on = playing == r.id && speaker.speaking
+                RoundIconButton(if (on) "⏹" else "▶️") {
+                    if (on) speaker.stop()
+                    else if (speaker.playFile(app.recordings.file(p.id, r)) { playing = null }) playing = r.id
+                }
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(r.word, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        if (r.stars > 0) StarRow(r.stars, size = 16)
+                    }
+                    Text(DateUtils.formatDateTime(LocalContext.current, r.id,
+                        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL),
+                        style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                    r.missed.forEach { m ->
+                        Text(if (m.heard.isEmpty()) "Bunyi “${m.sound}” kurang jelas"
+                            else "Bunyi “${m.sound}” terdengar seperti “${m.heard}”",
+                            style = MaterialTheme.typography.bodyMedium, color = JomColors.Blue)
+                    }
+                }
+                TextButton(onClick = {
+                    speaker.stop()
+                    app.recordings.delete(p.id, r)
+                    list = list - r
+                }) { Text("Padam", color = JomColors.Red) }
+            }
+        }
+        if (list.size > shown) {
+            TextButton(onClick = { shown += 20 }) { Text("Tunjuk lagi (${list.size - shown})") }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Simpan rakaman", style = MaterialTheme.typography.bodyLarge)
+                Text("Dalam telefon ini sahaja. ${Recordings.MAX_EACH} rakaman terbaharu, selama ${Recordings.DAYS} hari.",
+                    style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+            }
+            Switch(checked = app.keepRecordings, onCheckedChange = { app.chooseKeepRecordings(it) })
+        }
+        if (list.isNotEmpty()) {
+            if (!confirm) {
+                TextButton(onClick = { confirm = true }) { Text("Padam semua rakaman", color = JomColors.Red) }
+            } else {
+                Text("Padam semua ${list.size} rakaman ${p.name}?", color = JomColors.Red)
+                Row {
+                    TextButton(onClick = {
+                        speaker.stop()
+                        app.recordings.deleteAll(p.id)
+                        list = emptyList()
+                        confirm = false
+                    }) { Text("Ya, padam", color = JomColors.Red) }
+                    TextButton(onClick = { confirm = false }) { Text("Batal") }
+                }
+            }
+        }
+    }
+}
+
+private const val FEW = 5
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,6 +182,7 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            RecordingsCard(app, speaker, p)
             Card {
                 Text("Tip minggu ini", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
                 Spacer(Modifier.height(6.dp))
@@ -184,8 +272,8 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
             }
             Card {
                 Text("Kemas kini", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
-                Stat("Versi pelajaran", "${Content.pack.version}")
-                Stat("Versi aplikasi", BuildConfig.VERSION_NAME)
+                Stat("Versi app (pelajaran)", "${Content.pack.version}")
+                Stat("Versi APK", BuildConfig.VERSION_NAME)
                 val checked = updater.lastCheck
                 Text(
                     when {
@@ -199,14 +287,12 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                     Text("Pelajaran baharu sedia. Kembali ke peta untuk mula guna.", style = MaterialTheme.typography.bodyMedium)
                 }
                 TextButton(onClick = { updater.checkIfDue(force = true) }) { Text("Semak pelajaran baharu") }
-                val release = Content.pack.app
+                val release = (updater.pending ?: Content.pack).app
                 if (release != null && release.versionCode > BuildConfig.VERSION_CODE) {
                     Spacer(Modifier.height(6.dp))
-                    Text("Aplikasi versi ${release.versionName} tersedia", style = MaterialTheme.typography.bodyLarge)
+                    Text("APK versi ${release.versionName} tersedia", style = MaterialTheme.typography.bodyLarge)
                     if (release.notesMs.isNotBlank()) Text(release.notesMs, style = MaterialTheme.typography.bodyMedium)
-                    BigButton("Muat turun versi baharu") {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.apkUrl))) }
-                    }
+                    BigButton("Muat turun versi baharu") { openApkDownload(context, release) }
                     Text("Selepas muat turun, buka fail itu dan tekan Pasang. Kemajuan anak kekal.",
                         style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
                 }
@@ -226,7 +312,7 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
             }
             Card {
                 Text("Privasi", style = MaterialTheme.typography.titleLarge, color = JomColors.Green)
-                Text("Kemajuan anak disimpan dalam telefon ini (dan dalam sandaran Google telefon, jika dihidupkan). Tiada iklan, tiada penjejakan, dan suara anak tidak dirakam atau dihantar. Aplikasi hanya memuat turun pelajaran baharu; tiada maklumat anak dihantar.",
+                Text("Kemajuan anak disimpan dalam telefon ini (dan dalam sandaran Google telefon, jika dihidupkan). Tiada iklan, tiada penjejakan, dan suara anak tidak dihantar ke mana-mana. Rakaman “Bunyikan” disimpan dalam telefon ini sahaja (tidak masuk sandaran), dan boleh dimatikan atau dipadam di atas. Aplikasi hanya memuat turun pelajaran baharu; tiada maklumat anak dihantar.",
                     style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(6.dp))
                 if (!confirmDelete) {

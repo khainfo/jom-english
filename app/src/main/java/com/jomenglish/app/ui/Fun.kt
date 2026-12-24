@@ -93,11 +93,20 @@ class Cheer(
         speaker.cheer(Fx.WRONG, said.en, word = answer, recorded = recorded)
     }
 
-    /** Say it: 3 stars is understood, 2 is close, 1 is a good try. */
-    fun spoke(stars: Int) {
+    /**
+     * The child spoke: 3 stars is understood, 2 is close, 1 is a good try.
+     * After 1 or 2, [answer] is said again as a model, and [tipMs] says in
+     * Malay what to listen for.
+     */
+    fun spoke(stars: Int, answer: String = "", tipMs: String? = null) {
         if (stars == 3) return correct()
-        show(picker.next(if (stars == 2) Praise.speaking else Praise.tryAgain), if (stars == 2) Mood.HAPPY else Mood.KIND)
-        if (stars == 2) speaker.cheer(Fx.CORRECT, line!!.en) else speaker.say(line!!.en)
+        val said = picker.next(if (stars < 2) Praise.tryAgain else if (tipMs != null) Praise.almost else Praise.speaking)
+        show(if (tipMs == null) said else said.copy(ms = "💡 $tipMs"), if (stars == 2) Mood.HAPPY else Mood.KIND)
+        when {
+            stars == 2 -> speaker.cheer(Fx.CORRECT, said.en, word = answer)
+            answer.isEmpty() -> speaker.say(said.en)
+            else -> speaker.say(said.en) { speaker.sayWord(answer) }
+        }
     }
 
     /** The end of a lesson or game. */

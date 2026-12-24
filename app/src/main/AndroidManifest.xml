@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only for "Say it". Audio is recognised on the phone and never saved. -->
+    <!-- For "Say it" (recognised on the phone, never saved) and "Sound it out" (rated on the
+         phone; the recording stays there for the parent to play, unless they turn that off). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Only to download lesson updates (one public file). Nothing about the child is sent. -->

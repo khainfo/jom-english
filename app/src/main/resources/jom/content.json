@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 16,
+  "version": 19,
   "app": {
-    "versionCode": 17,
-    "versionName": "0.10.1",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.10.1.apk",
-    "notesMs": "Ruang ibu bapa kini dibuka dengan PIN 4 angka pilihan anda, bukan soalan darab. Tekan 🔒 untuk cipta PIN anda."
+    "versionCode": 20,
+    "versionName": "0.13.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.13.0.apk",
+    "notesMs": "Baharu: skrin utama menunjukkan versi app dan versi APK, dengan pautan muat turun apabila ada APK baharu. Anak juga boleh sebut perkataan dalam Bunyikan untuk dapat bintang, dan setiap bahagian pelajaran ada warna sendiri."
   },
   "places": [
     {

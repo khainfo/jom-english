@@ -1,5 +1,8 @@
 package com.jomenglish.app.ui
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +32,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,7 +44,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jomenglish.app.AppState
@@ -49,6 +55,7 @@ import com.jomenglish.app.ContentUpdater
 import com.jomenglish.app.Screen
 import com.jomenglish.app.audio.Fx
 import com.jomenglish.app.audio.Speaker
+import com.jomenglish.app.data.AppRelease
 import com.jomenglish.app.data.AppStatus
 import com.jomenglish.app.data.Band
 import com.jomenglish.app.data.Buddy
@@ -62,62 +69,78 @@ private val avatars = listOf("🐱", "🐯", "🐘", "🐢", "🦜", "🐒")
 @Composable
 fun ProfilesScreen(app: AppState, updater: ContentUpdater) {
     Page {
-        Spacer(Modifier.height(24.dp))
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Kancil(KancilLook(1, ""), 96.dp, mood = Mood.HAPPY)
-        }
-        Text("Jom English!", style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Text("Siapa yang main hari ini?", style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(24.dp))
-        app.profiles.forEach { p ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.White)
-                    .clickable { app.selectProfile(p.id) }
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Emoji(p.avatar, 44)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(p.name, style = MaterialTheme.typography.headlineMedium)
-                    Text("${p.band.label} · ⭐ ${p.stars}", style = MaterialTheme.typography.bodyMedium)
+        // Only this part scrolls, so the versions and the download link stay in view on small phones.
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Spacer(Modifier.height(24.dp))
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Kancil(KancilLook(1, ""), 96.dp, mood = Mood.HAPPY)
+            }
+            Text("Jom English!", style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Text("Siapa yang main hari ini?", style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Spacer(Modifier.height(24.dp))
+            app.profiles.forEach { p ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color.White)
+                        .clickable { app.selectProfile(p.id) }
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Emoji(p.avatar, 44)
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(p.name, style = MaterialTheme.typography.headlineMedium)
+                        Text("${p.band.label} · ⭐ ${p.stars}", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Kancil(KancilLook(p), 48.dp)
                 }
-                Kancil(KancilLook(p), 48.dp)
             }
         }
-        Spacer(Modifier.weight(1f))
         if (app.profiles.size < 3) {
             BigButton("+ Tambah anak (Add child)") {
                 app.screen = if (app.profiles.isEmpty()) Screen.NewProfile else Screen.ParentGate(Screen.NewProfile)
             }
         }
-        VersionLine(updater.appStatus, (updater.pending ?: Content.pack).app?.versionName.orEmpty())
+        val pack = updater.pending ?: Content.pack
+        VersionLine(updater.appStatus, pack.version, pack.app)
     }
 }
 
-/** The installed version, and whether it is the newest one. */
+/**
+ * The two versions a parent may need: the app's lessons, which update by
+ * themselves, and the installed APK, which the parent has to replace by hand.
+ * When the APK is outdated it links straight to the newest one.
+ */
 @Composable
-fun VersionLine(status: AppStatus, newestName: String) {
+fun VersionLine(status: AppStatus, contentVersion: Int, newest: AppRelease?) {
+    val context = LocalContext.current
     val (text, color) = when (status) {
-        AppStatus.LATEST -> "✓ Versi terkini (Latest)" to JomColors.Green
-        AppStatus.NEWER_AVAILABLE -> "Versi baharu $newestName tersedia (Update available)" to JomColors.Red
+        AppStatus.LATEST -> "✓ APK terkini (Latest)" to JomColors.Green
+        AppStatus.NEWER_AVAILABLE -> "APK ini sudah lama (Outdated)" to JomColors.Red
         AppStatus.CHECKING -> "Menyemak versi… (Checking)" to Color.Gray
         AppStatus.UNKNOWN -> "Belum disemak (Not checked)" to Color.Gray
     }
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Versi ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
+        Text("Versi app (pelajaran): $contentVersion", style = MaterialTheme.typography.bodyMedium)
+        Text("Versi APK: ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = color, textAlign = TextAlign.Center)
-        if (status == AppStatus.NEWER_AVAILABLE) {
-            Text("Ibu bapa: pilih anak, tekan 🔒, kemudian lihat \"Kemas kini\".",
-                style = MaterialTheme.typography.bodyMedium, color = Color.Gray, textAlign = TextAlign.Center)
+        if (status == AppStatus.NEWER_AVAILABLE && newest != null) {
+            TextButton(onClick = { openApkDownload(context, newest) }) {
+                Text("Muat turun APK ${newest.versionName} (Download)", color = JomColors.Blue,
+                    textDecoration = TextDecoration.Underline, textAlign = TextAlign.Center)
+            }
         }
     }
+}
+
+/** Opens the newest APK's link in the phone's browser, which downloads it. */
+fun openApkDownload(context: Context, release: AppRelease) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.apkUrl))) }
 }
 
 @Composable
