@@ -65,6 +65,7 @@ class Store(context: Context) {
         put("malayHelper", p.malayHelper)
         put("worn", JSONArray().apply { p.worn.forEach { put(it) } })
         put("allUnlocked", p.allUnlocked)
+        put("skipButtons", p.skipButtons)
         put("completed", JSONObject().apply { p.completedLessons.forEach { (k, v) -> put(k, v) } })
         put("cards", JSONObject().apply {
             p.cards.forEach { (k, c) -> put(k, JSONArray().put(c.box).put(c.dueDay)) }
@@ -87,6 +88,7 @@ class Store(context: Context) {
             worn = o.optJSONArray("worn")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }
                 ?: Accessories.fromOldHat(o.optString("hat")),
             allUnlocked = o.optBoolean("allUnlocked", false),
+            skipButtons = o.optBoolean("skipButtons", false),
             completedLessons = completed.keys().asSequence().associateWith { completed.getInt(it) },
             cards = cards.keys().asSequence().associateWith {
                 val a = cards.getJSONArray(it); ReviewCard(a.getInt(0), a.getLong(1))

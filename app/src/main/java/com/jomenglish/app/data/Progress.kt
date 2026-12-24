@@ -40,6 +40,8 @@ data class Profile(
     val worn: Set<String> = emptySet(),
     /** Set by a parent: every lesson can be played, in any order. */
     val allUnlocked: Boolean = false,
+    /** Set by a parent: lessons show buttons that skip a question or a whole section. */
+    val skipButtons: Boolean = false,
 ) {
     val stars: Int get() = completedLessons.values.sum()
 

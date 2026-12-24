@@ -231,6 +231,15 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                     Switch(checked = p.allUnlocked, onCheckedChange = { on -> app.update { it.copy(allUnlocked = on) } })
                 }
                 Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Butang langkau", style = MaterialTheme.typography.bodyLarge)
+                        Text("Untuk menyemak pelajaran: Skip melangkau soalan, ⏭ melangkau bahagian, dan ikon di atas terus ke bahagian itu. Pelajaran yang dilangkau tidak diberi bintang. Untuk ${p.name} sahaja.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                    }
+                    Switch(checked = p.skipButtons, onCheckedChange = { on -> app.update { it.copy(skipButtons = on) } })
+                }
+                Spacer(Modifier.height(6.dp))
                 Text("Kelajuan suara", style = MaterialTheme.typography.bodyLarge)
                 Text("Tekan untuk pilih dan dengar contoh.",
                     style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
