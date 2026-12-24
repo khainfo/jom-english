@@ -44,7 +44,7 @@ class PronounceTest {
             }
         }
         assertEquals("The bag", Pronounce.wordInContext("The bag is red.".split(" "), 0))
-        assertEquals("has a", Pronounce.wordInContext("Aina has a".split(" "), 2))
+        assertEquals("has a", Pronounce.wordInContext("Nina has a".split(" "), 2))
     }
 
     @Test fun malayNamesAreRespelledAndHighlightingMapsBack() {
@@ -57,7 +57,7 @@ class PronounceTest {
         assertEquals(text.indexOf("with"), s.originalIndex(s.text.indexOf("with")))
         // Whole-word matches only.
         assertEquals("I want a wand.", Pronounce.forSpeech("I want a wand.").text)
-        assertEquals("Ah-eena's bag", Pronounce.forSpeech("Aina's bag").text)
+        assertEquals("Rah-vee's bag", Pronounce.forSpeech("Ravi's bag").text)
     }
 
     @Test fun plainEnglishIsUnchanged() {

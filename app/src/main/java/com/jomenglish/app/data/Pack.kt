@@ -36,7 +36,7 @@ data class PronounceData(
     val weakWordPhrases: Map<String, String> = emptyMap(),
     /** Single words the voice reads as something else ("I" -> "eye"). */
     val singleWordFixes: Map<String, String> = emptyMap(),
-    /** Malay names and words respelled for the English voice ("Aina" -> "Ah-eena"). */
+    /** Malay names and words respelled for the English voice ("Ayah" -> "Ah-yah"). */
     val respellings: Map<String, String> = emptyMap(),
 )
 
