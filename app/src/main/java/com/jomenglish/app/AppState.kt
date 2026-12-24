@@ -37,6 +37,8 @@ sealed interface Screen {
     data object TimeUp : Screen
     data class ParentGate(val then: Screen, val changePin: Boolean = false) : Screen
     data object Parent : Screen
+    /** Updates the app itself; [back] is where the parent came from. */
+    data class Update(val back: Screen) : Screen
 }
 
 class AppState(private val store: Store, val recordings: Recordings) {

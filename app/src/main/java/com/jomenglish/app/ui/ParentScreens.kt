@@ -300,8 +300,8 @@ fun ParentScreen(app: AppState, updater: ContentUpdater, speaker: Speaker) {
                     Spacer(Modifier.height(6.dp))
                     Text("APK versi ${release.versionName} tersedia", style = MaterialTheme.typography.bodyLarge)
                     if (release.notesMs.isNotBlank()) Text(release.notesMs, style = MaterialTheme.typography.bodyMedium)
-                    BigButton("Muat turun versi baharu") { openApkDownload(context, release) }
-                    Text("Selepas muat turun, buka fail itu dan tekan Pasang. Kemajuan anak kekal.",
+                    BigButton("Kemas kini app") { app.screen = Screen.Update(back = Screen.Parent) }
+                    Text("Tekan Pasang (Install) apabila telefon bertanya. Kemajuan anak kekal.",
                         style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
                 }
             }

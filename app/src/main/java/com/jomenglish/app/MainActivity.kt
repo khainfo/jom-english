@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.jomenglish.app.audio.Listener
 import com.jomenglish.app.audio.SayCoach
 import com.jomenglish.app.audio.Speaker
+import com.jomenglish.app.data.Content
 import com.jomenglish.app.data.Recordings
 import com.jomenglish.app.ui.DressUpScreen
 import com.jomenglish.app.ui.GamesScreen
@@ -21,6 +22,8 @@ import com.jomenglish.app.ui.RewardScreen
 import com.jomenglish.app.ui.SessionScreen
 import com.jomenglish.app.ui.StickersScreen
 import com.jomenglish.app.ui.TimeUpScreen
+import com.jomenglish.app.ui.UpdateScreen
+import com.jomenglish.app.ui.gateExit
 import java.io.File
 import kotlinx.coroutines.delay
 
@@ -30,11 +33,13 @@ class MainActivity : ComponentActivity() {
     private lateinit var listener: Listener
     private lateinit var coach: SayCoach
     private lateinit var updater: ContentUpdater
+    private lateinit var appUpdater: AppUpdater
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         updater = ContentUpdater(this)
         updater.loadCached()
+        appUpdater = AppUpdater.get(this, Content.pack.app)
         app = AppState(Store(this), Recordings(File(noBackupFilesDir, "recordings")))
         speaker = Speaker(this)
         speaker.speed = app.speechSpeed
@@ -57,6 +62,8 @@ class MainActivity : ComponentActivity() {
                     speaker.stop()
                     app.screen = when (s) {
                         is Screen.Map, Screen.NewProfile, Screen.TimeUp -> Screen.Profiles
+                        is Screen.Update -> s.back
+                        is Screen.ParentGate -> gateExit(s, app)
                         else -> if (app.current != null) Screen.Map else Screen.Profiles
                     }
                 }
@@ -70,8 +77,9 @@ class MainActivity : ComponentActivity() {
                     Screen.Games -> GamesScreen(app, speaker)
                     Screen.DressUp -> DressUpScreen(app, speaker)
                     Screen.TimeUp -> TimeUpScreen(app, speaker)
-                    is Screen.ParentGate -> ParentGateScreen(app, s.then, s.changePin)
+                    is Screen.ParentGate -> ParentGateScreen(app, s)
                     Screen.Parent -> ParentScreen(app, updater, speaker)
+                    is Screen.Update -> UpdateScreen(updater, appUpdater) { app.screen = s.back }
                 }
             }
         }

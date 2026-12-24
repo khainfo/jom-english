@@ -53,10 +53,11 @@ private enum class GateStep { WELCOME, ENTER, CREATE, REPEAT }
 /**
  * Parent gate: a 4-digit PIN the parent chooses the first time. A forgotten PIN is replaced after
  * the phone's own screen lock is passed, so nobody is shut out and no account is needed.
- * [changePin] goes straight to choosing a new PIN, for a parent who is already inside.
+ * [Screen.ParentGate.changePin] goes straight to choosing a new PIN, for a parent who is already inside.
  */
 @Composable
-fun ParentGateScreen(app: AppState, then: Screen, changePin: Boolean = false) {
+fun ParentGateScreen(app: AppState, gate: Screen.ParentGate) {
+    val (then, changePin) = gate
     val context = LocalContext.current
     var step by remember {
         mutableStateOf(when {
@@ -158,16 +159,18 @@ fun ParentGateScreen(app: AppState, then: Screen, changePin: Boolean = false) {
             }
         }
         TextButton(
-            onClick = {
-                app.screen = when {
-                    changePin -> then
-                    app.current != null -> Screen.Map
-                    else -> Screen.Profiles
-                }
-            },
+            onClick = { app.screen = gateExit(gate, app) },
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Batal") }
     }
+}
+
+/** Where a parent goes who leaves the gate without passing it. */
+fun gateExit(gate: Screen.ParentGate, app: AppState): Screen = when {
+    gate.changePin -> gate.then
+    gate.then is Screen.Update -> gate.then.back
+    app.current != null -> Screen.Map
+    else -> Screen.Profiles
 }
 
 /** Android's own "confirm your screen lock" page, or null when the phone has no screen lock. */
