@@ -55,6 +55,7 @@ If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK 
 | `data/Praise.kt`, `data/Games.kt` | Praise lines, and the rounds and cards of the bonus games |
 | `ui/Fun.kt` | Confetti, bounces and the feedback bubble |
 | `ui/Doll.kt` | The doll who cheers the child on, with an outfit for each stage. Her pictures come from `tools/doll/make_doll.py`; she is our own design, so keep real toy brands out of it |
+| `ui/story/` | The moving pictures in Read along: one scene for each story page, drawn in code (see "Moving pictures for stories") |
 | `ui/` | Compose screens |
 
 A word with no emoji can use a short text as its picture: the days show the Malay calendar names (`Isn`, `Sel`, ...).
@@ -62,6 +63,16 @@ A word with no emoji can use a short text as its picture: the days show the Mala
 Emoji newer than Android 7 (kite, chair, bucket) come from `res/font/newer_emoji.ttf`, so older phones don't show empty boxes. After adding pictures, run `tools/emoji-font/make_emoji_font.py` and build a new APK. This matters for new joined pictures too (man + pan = cooking): if only some of their parts are in the font, phones draw them as separate pictures.
 
 To add a lesson, add it to `content.json`. `ContentTest` and `ContentCheck` check that blend words only use sounds already taught.
+
+## Moving pictures for stories
+
+Every Read along page has a short animation that acts out its sentence. They are drawn in code (`ui/story`), so they work offline and add very little to the download.
+
+- A scene belongs to a lesson id and the exact words of a page. **If the words are changed over the air, that page shows its emoji (`pic`) instead**, until a new APK has a scene for the new words. `StoryScenesTest` lists any page without one, so change the scene and the lesson together.
+- In one story, a person, their clothes and every object must look the same on all pages. Different stories may differ. Take people from `Cast` (`People.kt`) and keep one `copy(...)` for the whole story.
+- `scene(text, secs, back) { play }`: `back` is the still background, drawn once. `play` is drawn about 30 times a second from the time `t`; after `secs` the action is over and only small movements go on. The stage is 320 x 200.
+- A tap on the picture, or on 🔊, plays it again. If animations are switched off on the phone, the picture shows how the scene looks at `secs`.
+- Places are in `Places.kt`, objects in `Things.kt`, animals in `Animals.kt`, rain, sparkles and the like in `Effects.kt`. Add a new lesson's scenes to `Scenes.all`.
 
 ## Updating lessons (no reinstall)
 

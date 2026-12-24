@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
@@ -50,6 +51,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -71,6 +74,9 @@ import com.jomenglish.app.data.PlayItem
 import com.jomenglish.app.data.Review
 import com.jomenglish.app.data.SayItScore
 import com.jomenglish.app.data.lessonStars
+import com.jomenglish.app.ui.story.STORY_PICTURE_RATIO
+import com.jomenglish.app.ui.story.Scenes
+import com.jomenglish.app.ui.story.StoryPicture
 
 /** The colour of the section on screen, for its progress bar. */
 private val LocalStepColor = compositionLocalOf { JomColors.Green }
@@ -635,6 +641,37 @@ private fun ColumnScope.GameStep(
 
 // ---------- 6. Read together (story, questions, parent prompt) ----------
 
+/** The smallest a story picture gets before the page starts to scroll. */
+private val MIN_PICTURE = 132.dp
+
+/**
+ * A picture with the words under it. A picture with a [ratio] grows into the
+ * part of [room] that the words leave free, so both fit on any phone.
+ */
+@Composable
+private fun PictureOverWords(
+    room: Dp, ratio: Float?, picture: @Composable () -> Unit, words: @Composable ColumnScope.() -> Unit,
+) = Layout(contents = listOf(picture, {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, content = words)
+})) { (pictures, texts), limits ->
+    val loose = limits.copy(minWidth = 0, minHeight = 0)
+    val text = texts.map { it.measure(loose) }
+    val textHeight = text.sumOf { it.height }
+    val full = limits.maxWidth
+    val drawn = pictures.map {
+        if (ratio == null) it.measure(loose) else {
+            val height = (room.roundToPx() - textHeight).coerceAtLeast(MIN_PICTURE.roundToPx())
+                .coerceAtMost((full / ratio).toInt())
+            it.measure(Constraints.fixed((height * ratio).toInt().coerceAtMost(full), height))
+        }
+    }
+    val pictureHeight = drawn.sumOf { it.height }
+    layout(full, pictureHeight + textHeight) {
+        drawn.forEach { it.place((full - it.width) / 2, 0) }
+        text.forEach { it.place((full - it.width) / 2, pictureHeight) }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> Unit)?, onDone: () -> Unit) {
@@ -652,41 +689,54 @@ private fun ColumnScope.ReadStep(lesson: Lesson, helper: Helper, onBack: (() -> 
             HelperInstruction(helper, if (i == 0) story.title else "Read along.",
                 "Dengar dan baca bersama. Sentuh perkataan untuk dengar.")
             Counter(i, total)
+            // Null for a page whose words were changed after this app was built: it shows its emoji.
+            val scene = remember(lesson.id, page.text) { Scenes.find(lesson.id, page.text) }
+            var replay by remember(i) { mutableIntStateOf(0) }
+            val compact = LocalConfiguration.current.screenHeightDp < 680
             // It scrolls if a page is still too long, so words are never lost.
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                // A smaller picture leaves room for a longer page of text on a small phone.
-                val compact = LocalConfiguration.current.screenHeightDp < 680
-                val size = when {
-                    compact -> if (page.text.length > 28) 56 else 80
-                    else -> if (page.text.length > 48) 76 else 110
-                }
-                RowEmoji(page.pic, size, Modifier.popIn(i))
-                Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
-                // Words light up as they are read (word highlighting).
-                val range = sp.spokenRange
-                FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                    var start = 0
-                    val tokens = page.text.split(" ")
-                    tokens.forEachIndexed { ti, token ->
-                        val tokenRange = start until start + token.length
-                        start += token.length + 1
-                        val lit = range != null && range.first in tokenRange
-                        Text(
-                            token,
-                            fontSize = if (compact && page.text.length > 50) 25.sp else 30.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier
-                                .padding(4.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (lit) JomColors.Yellow else Color.Transparent)
-                                .clickable { sp.sayWordIn(tokens, ti) }
-                                .padding(horizontal = 4.dp),
-                        )
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val room = maxHeight
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    PictureOverWords(room, if (scene != null) STORY_PICTURE_RATIO else null, picture = {
+                        if (scene != null) {
+                            StoryPicture(scene, replay, Modifier.popIn(i))
+                        } else {
+                            // A smaller picture leaves room for a longer page of text on a small phone.
+                            val size = when {
+                                compact -> if (page.text.length > 28) 56 else 80
+                                else -> if (page.text.length > 48) 76 else 110
+                            }
+                            RowEmoji(page.pic, size, Modifier.popIn(i))
+                        }
+                    }) {
+                        Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
+                        // Words light up as they are read (word highlighting).
+                        val range = sp.spokenRange
+                        FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                            var start = 0
+                            val tokens = page.text.split(" ")
+                            tokens.forEachIndexed { ti, token ->
+                                val tokenRange = start until start + token.length
+                                start += token.length + 1
+                                val lit = range != null && range.first in tokenRange
+                                Text(
+                                    token,
+                                    fontSize = if (compact && page.text.length > 50) 25.sp else 30.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier
+                                        .padding(4.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(if (lit) JomColors.Yellow else Color.Transparent)
+                                        .clickable { sp.sayWordIn(tokens, ti) }
+                                        .padding(horizontal = 4.dp),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
+                        RoundIconButton("🔊") { sp.say(page.text); replay++ }
                     }
                 }
-                Spacer(Modifier.height(16.dp))
-                RoundIconButton("🔊") { sp.say(page.text) }
             }
             StepNav(helper, i, total, onBack, onDone) { i = it }
         }

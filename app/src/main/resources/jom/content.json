@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 22,
+  "version": 23,
   "app": {
-    "versionCode": 23,
-    "versionName": "0.16.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.16.0.apk",
-    "notesMs": "Baharu: anak patung menggantikan Sang Kancil di semua skrin. Kumpul bintang untuk 24 hiasan, dan pakai banyak hiasan sekali gus."
+    "versionCode": 24,
+    "versionName": "0.17.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.17.0.apk",
+    "notesMs": "Baharu: setiap muka surat cerita kini ada gambar bergerak yang menunjukkan apa yang dibaca. Sentuh gambar untuk main semula."
   },
   "places": [
     {
