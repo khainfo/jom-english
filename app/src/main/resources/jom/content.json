@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": 25,
+  "version": 26,
   "app": {
-    "versionCode": 26,
-    "versionName": "0.19.0",
-    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.19.0.apk",
-    "notesMs": "Selepas versi ini, app boleh dikemas kini terus dari dalam app. Tidak perlu lagi mencari fail dalam pelayar web."
+    "versionCode": 27,
+    "versionName": "0.20.0",
+    "apkUrl": "https://raw.githubusercontent.com/khainfo/jom-english/main/apk/jom-english-0.20.0.apk",
+    "notesMs": "Mikrofon dalam Say it dibaiki: app kini mendengar sendiri jika pengecam suara telefon gagal."
   },
   "places": [
     {

@@ -6,7 +6,19 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Everything the app asks for in Say it. */
+fun sayItTexts(): List<String> = Content.lessons.flatMap { l -> l.sentences.map { it.text }.ifEmpty { l.words.map { it.en } } }
+
 class PhonesTest {
+    /** If this fails, run tools/pronunciation/make_say_phones.py. */
+    @Test fun everySayItWordHasItsSounds() = sayItTexts().forEach { assertNotNull(it, SayPhones.of(it)) }
+
+    @Test fun theRInCarMayBeLeftOut() {
+        assertEquals(listOf("K AA|AO R", "K AA|AO"), SayPhones.of("Car")!!.map { it.joinToString(" ") })
+        assertEquals(1, SayPhones.of("red")!!.size)
+        assertNull(SayPhones.of("a zzyzx"))
+    }
+
     private fun blends() = Content.lessons.flatMap { BlendWord.of(it.phonics, Content.soundsByKey) }
 
     @Test fun everyLessonSoundAndBlendWordCanBeRated() {

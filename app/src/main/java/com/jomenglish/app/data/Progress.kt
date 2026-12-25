@@ -139,6 +139,17 @@ object SayItScore {
         return best
     }
 
+    /**
+     * The same three stars from the app's own speech model, for something with
+     * [sounds] sounds. [distance] is from SoundJudge. The limits were measured
+     * with computer voices, see tools/pronunciation/README.md.
+     */
+    fun stars(distance: Double, sounds: Int): Int = when {
+        distance <= maxOf(5.0, 1.0 * sounds) -> 3
+        distance <= maxOf(13.0, 3.0 * sounds) -> 2
+        else -> 1
+    }
+
     /** A sentence counts by how many of its words were heard, in any order. */
     private fun sentenceStars(target: String, heard: String): Int {
         val left = heard.split(" ").toMutableList()

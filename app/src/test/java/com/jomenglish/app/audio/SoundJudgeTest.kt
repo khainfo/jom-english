@@ -1,7 +1,10 @@
 package com.jomenglish.app.audio
 
 import com.jomenglish.app.data.Phones
+import com.jomenglish.app.data.SayItScore
+import com.jomenglish.app.data.SayPhones
 import com.jomenglish.app.data.SayTarget
+import com.jomenglish.app.data.sayItTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,6 +43,20 @@ class SoundJudgeTest {
     @Test fun anotherWordGetsOneStar() {
         assertEquals(1, rate("six", "B EH D").stars)
         assertEquals(1, rate("bed", "S IH K S").stars)
+    }
+
+    @Test fun sayItStarsFollowTheWord() {
+        fun stars(clip: String, text: String) =
+            SayPhones.of(text)!!.let { SayItScore.stars(judge.distance(clip(clip), it), it[0].size) }
+        for (word in listOf("six", "three", "tree")) assertEquals(word, 3, stars(word, word))
+        assertEquals(1, stars("six", "banana"))
+        assertEquals(1, stars("bed", "six"))
+        assertEquals(1, stars("three", "We often play chess."))
+    }
+
+    @Test fun everySayItSoundIsKnownToTheModel() {
+        val known = Phones.vowels + Phones.consonants
+        for (text in sayItTexts()) for (p in SayPhones.of(text)!!.flatten().flatMap { it.split("|") }) assertTrue("$p in $text", p in known)
     }
 
     @Test fun oddRecordingsDoNotCrash() {

@@ -28,6 +28,20 @@ cut the pass rate by several points, so a lowered copy is also scored, which won
 
 A Gaussian model (PocketSphinx) was tried first and could not tell even different words apart in this set-up.
 
+## Say it, when the phone's own recogniser fails (25 December 2026)
+
+Scored on the distance alone: how much better the model's best guess fits than the right word. Measured on 70 words and
+30 sentences from the lessons, in two computer voices (one raised in pitch), against another word or sentence of about the same length:
+
+| | Right one: median, 95th percentile | Wrong one: 5th percentile, median |
+|---|---|---|
+| Words | 0.0, 6.9 | 11.1, 22.3 |
+| Sentences | 0.0, 2.8 | 61.6, 84.4 |
+
+3 stars up to 5 (or 1 for each sound), 2 stars up to 13 (or 3 for each sound). Not tested with children's voices.
+
+`say_phones.txt` comes from the CMU Pronouncing Dictionary (licence in `CMUDICT-LICENSE`).
+
 ## Test clips
 
 `app/src/test/resources/speech/*.wav` are from Speech Commands v0.02 (Pete Warden, Google), CC BY 4.0, unchanged.

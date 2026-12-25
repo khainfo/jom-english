@@ -1,0 +1,414 @@
+# Made by tools/pronunciation/make_say_phones.py from the CMU Pronouncing Dictionary.
+# Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved. Licence: tools/pronunciation/CMUDICT-LICENSE
+a	AH|EY
+ache	EY K
+afternoon	AE F T ER|AH N UW N
+ago	AH|IH G OW
+airport	EH R P AO|AA R T
+always	AO|AA L W EY S|Z
+am	AE M
+ambulance	AE M B Y AH|IH L AH|IH N S
+an	AE N
+any	EH N IY
+apple	AE P AH|IH L
+are	AA|AO R
+arrived	ER|AH AY W|V D
+at	AE T
+australia	AO|AA S T R EY L Y AH|IH
+ayah	AA Y AH
+baby	B EY B IY
+badminton	B AE D M IH N T AH|IH N
+bag	B AE G
+ball	B AO|AA L
+balloon	B AH|IH L UW N
+banana	B AH|IH N AE N AH|IH
+bank	B AE NG K
+basket	B AE S K AH|IH T
+basketball	B AE S K AH|IH T B AO|AA L
+bath	B AE T|TH
+bathroom	B AE T|TH R UW M
+be	B IY
+beach	B IY CH
+bedroom	B EH D R UW M
+bee	B IY
+behind	B IH|AH HH AY N D
+best	B EH S T
+bicycle	B AY S IH|AH K AH|IH L
+big	B IH G
+bigger	B IH G ER|AH
+bird	B ER|AH D
+birthday	B ER|AH T|TH D EY
+black	B L AE K
+blue	B L UW
+boat	B OW T
+book	B UH K
+boots	B UW T S
+bored	B AO|AA R D
+bowl	B OW L
+bread	B R EH D
+breakfast	B R EH K F AH|IH S T
+bridge	B R IH JH
+broom	B R UW M
+brother	B R AH D|DH ER|AH
+brush	B R AH SH
+bucket	B AH K AH|IH T
+built	B IH L T
+burger	B ER|AH G ER|AH
+bus	B AH S
+butterfly	B AH T ER|AH F L AY
+buy	B AY
+cake	K EY K
+camel	K AE M AH|IH L
+camera	K AE M ER|AH AH|IH
+can	K AE N
+candle	K AE N D AH|IH L
+car	K AA|AO R
+card	K AA|AO R D
+carrot	K AE R AH|IH T
+castle	K AE S AH|IH L
+cat	K AE T
+chair	CH EH R
+cheese	CH IY S|Z
+cherry	CH EH R IY
+chess	CH EH S
+chicken	CH IH K AH|IH N
+chilli	CH IH L IY
+chips	CH IH P S
+cinema	S IH N AH|IH M AH|IH
+cleaning	K L IY N IH|AH NG
+clock	K L AA|AO K
+cloudy	K L AW D IY
+come	K AH M
+comes	K AH M S|Z
+cookie	K UH K IY
+cooking	K UH K IH|AH NG
+corn	K AO|AA R N
+cow	K AW
+crab	K R AE B
+cream	K R IY M
+crocodile	K R AA|AO K AH|IH D AY L
+crown	K R AW N
+dancing	D AE N S IH|AH NG
+day	D EY
+december	D IH|AH S EH M B ER|AH
+desert	D EH Z ER|AH T
+did	D IH D
+dinner	D IH N ER|AH
+dishes	D IH SH AH|IH S|Z
+do	D UW
+doctor	D AA|AO K T ER|AH
+does	D AH S|Z
+dog	D AO|AA G
+dolphin	D AA|AO L F AH|IH N
+door	D AO|AA R
+dragon	D R AE G AH|IH N
+draw	D R AO|AA
+dress	D R EH S
+drum	D R AH M
+duck	D AH K
+ear	IY R
+earth	ER|AH T|TH
+eat	IY T
+eats	IY T S
+egg	EH G
+egypt	IY JH AH|IH P T
+eight	EY T
+elephant	EH L AH|IH F AH|IH N T
+every	EH W|V ER|AH IY
+excited	IH|AH K S AY T AH|IH D
+exciting	IH|AH K S AY T IH|AH NG
+expensive	IH|AH K S P EH N S IH|AH W|V
+eye	AY
+farmer	F AA|AO R M ER|AH
+faster	F AE S T ER|AH
+fastest	F AE S T AH|IH S T
+father	F AA|AO D|DH ER|AH
+feet	F IY T
+fever	F IY W|V ER|AH
+fireworks	F AY R W ER|AH K S
+first	F ER|AH S T
+fish	F IH SH
+five	F AY W|V
+flag	F L AE G
+flower	F L AW ER|AH
+foot	F UH T
+for	F AO|AA R
+forest	F AO|AA R AH|IH S T
+fork	F AO|AA R K
+four	F AO|AA R
+friday	F R AY D IY
+friends	F R EH N D S|Z
+frog	F R AA|AO G
+from	F R AH M
+fruit	F R UW T
+game	G EY M
+games	G EY M S|Z
+garden	G AA|AO R D AH|IH N
+get	G EH T
+gift	G IH F T
+giraffe	JH ER|AH AE F
+give	G IH W|V
+glasses	G L AE S AH|IH S|Z
+go	G OW
+goat	G OW T
+goes	G OW S|Z
+going	G OW IH|AH NG
+gold	G OW L D
+good	G UH D
+got	G AA|AO T
+green	G R IY N
+guitar	G IH|AH T AA|AO R
+hair	HH EH R
+hand	HH AE N D
+has	HH AE S|Z
+hat	HH AE T
+have	HH AE W|V
+he	HH IY
+headache	HH EH D EY K
+headscarf	HH EH D S K AA R F
+helicopter	HH EH L IH|AH K AA|AO P T ER|AH
+helmet	HH EH L M AH|IH T
+help	HH EH L P
+helps	HH EH L P S
+hen	HH EH N
+her	HH ER|AH
+here	HH IY R
+higher	HH AY ER|AH
+hill	HH IH L
+him	HH IH M
+his	HH IH S|Z
+homework	HH OW M W ER|AH K
+honey	HH AH N IY
+horse	HH AO|AA R S
+hospital	HH AA|AO S P IH T AH|IH L
+hotel	HH OW T EH L
+hotter	HH AA|AO T ER|AH
+house	HH AW S
+how	HH AW
+i	AY
+ice	AY S
+in	IH|AH N
+india	IH N D IY AH|IH
+intelligent	IH N T EH L AH|IH JH AH|IH N T
+is	IH S|Z
+island	AY L AH|IH N D
+it	IH T
+jacket	JH AE K AH|IH T
+japan	JH AH|IH P AE N
+juice	JH UW S
+jump	JH AH M P
+kangaroo	K AE NG G ER|AH UW
+karate	K ER|AH AA|AO T IY
+keep	K IY P
+key	K IY
+king	K IH NG
+kitchen	K IH CH AH|IH N
+kite	K AY T
+lamp	L AE M P
+lantern	L AE N T ER|AH N
+last	L AE S T
+left	L EH F T
+let	L EH T
+letter	L EH T ER|AH
+light	L AY T
+like	L AY K
+likes	L AY K S
+lion	L AY AH|IH N
+little	L IH T AH|IH L
+lived	L IH W|V D
+lives	L IH W|V S|Z
+living	L IH W|V IH|AH NG
+long	L AO|AA NG
+longer	L AO|AA NG G ER|AH
+look	L UH K
+lorry	L AO|AA R IY
+lot	L AA|AO T
+make	M EY K
+malaysia	M AH|IH L EY JH|SH AH|IH
+many	M EH N IY
+map	M AE P
+me	M IY
+meat	M IY T
+medal	M EH D AH|IH L
+medicine	M EH D AH|IH S AH|IH N
+milk	M IH L K
+mirror	M IH R ER|AH
+monday	M AH N D IY
+mondays	M AH N D IY S|Z
+money	M AH N IY
+monkey	M AH NG K IY
+more	M AO|AA R
+morning	M AO|AA R N IH|AH NG
+most	M OW S T
+mother	M AH D|DH ER|AH
+motorcycle	M OW T ER|AH S AY K AH|IH L
+mountain	M AW N T AH|IH N
+mouth	M AW T|TH
+much	M AH CH
+museum	M Y UW Z IY AH|IH M
+my	M AY
+new	N UW
+next	N EH K S T
+night	N AY T
+nine	N AY N
+noodles	N UW D AH|IH L S|Z
+nose	N OW S|Z
+not	N AA|AO T
+of	AH W|V
+often	AO|AA F AH|IH N
+oldest	OW L D AH|IH S T
+on	AA|AO N
+one	W AH N
+orange	AO|AA R AH|IH N JH
+orangutan	AO|AA R AE|AH NG UW T AE|AA N
+out	AW T
+over	OW W|V ER|AH
+pack	P AE K
+packet	P AE K AH|IH T
+painting	P EY N T IH|AH NG
+party	P AA|AO R T IY
+past	P AE S T
+pen	P EH N
+pencil	P EH N S AH|IH L
+penguin	P EH NG G W AH|IH N
+people	P IY P AH|IH L
+picture	P IH K CH ER|AH
+plate	P L EY T
+play	P L EY
+player	P L EY ER|AH
+put	P UH T
+queen	K W IY N
+rabbit	R AE B AH|IH T
+race	R EY S
+rain	R EY N
+reading	R IY D IH|AH NG
+red	R EH D
+rice	R AY S
+right	R AY T
+river	R IH W|V ER|AH
+road	R OW D
+rode	R OW D
+room	R UW M
+rubbish	R AH B IH|AH SH
+ruler	R UW L ER|AH
+run	R AH N
+sand	S AE N D
+saturday	S AE T ER|AH D IY
+school	S K UW L
+sea	S IY
+seven	S EH W|V AH|IH N
+shark	SH AA|AO R K
+she	SH IY
+shell	SH EH L
+ship	SH IH P
+shirt	SH ER|AH T
+shoe	SH UW
+shop	SH AA|AO P
+shorts	SH AO|AA R T S
+should	SH UH D
+sick	S IH K
+sing	S IH NG
+sister	S IH S T ER|AH
+six	S IH K S
+skateboard	S K EY T B AO|AA R D
+sky	S K AY
+sleep	S L IY P
+sleeping	S L IY P IH|AH NG
+slippers	S L IH P ER|AH S|Z
+slower	S L OW ER|AH
+smaller	S M AO|AA L ER|AH
+snake	S N EY K
+sneeze	S N IY S|Z
+snowy	S N OW IY
+soap	S OW P
+socks	S AA|AO K S
+some	S AH M
+song	S AO|AA NG
+soup	S UW P
+sponge	S P AH N JH
+spoon	S P UW N
+sport	S P AO|AA R T
+stand	S T AE N D
+stayed	S T EY D
+stomach	S T AH M AH|IH K
+stormy	S T AO|AA R M IY
+suitcase	S UW T K EY S
+sun	S AH N
+sunday	S AH N D EY
+sunglasses	S AH N G L AE S IH|AH S|Z
+sweets	S W IY T S
+swim	S W IH M
+t	T IY
+take	T EY K
+taller	T AO|AA L ER|AH
+teacher	T IY CH ER|AH
+teeth	T IY T|TH
+television	T EH L AH|IH W|V IH JH|SH AH|IH N
+ten	T EH N
+tennis	T EH N AH|IH S
+than	D|DH AE N
+the	D|DH AH|IY
+them	D|DH EH M
+there	D|DH EH R
+they	D|DH EY
+this	D|DH IH S
+three	T|TH R IY
+thumb	T|TH AH M
+thursday	T|TH ER|AH Z D EY
+ticket	T IH K AH|IH T
+tiger	T AY G ER|AH
+tired	T AY ER|AH D
+to	T UW|AH
+today	T AH|IH D EY
+toilet	T OY L AH|IH T
+too	T UW
+took	T UH K
+tooth	T UW T|TH
+toothache	T UW TH EY K
+toy	T OY
+traffic	T R AE F IH|AH K
+train	T R EY N
+tree	T R IY
+trophy	T R OW F IY
+trousers	T R AW Z ER|AH S|Z
+tuesday	T UW Z D IY
+turn	T ER|AH N
+turtle	T ER|AH T AH|IH L
+twice	T W AY S
+two	T UW
+umbrella	AH|IH M B R EH L AH|IH
+uncle	AH NG K AH|IH L
+up	AH P
+upstairs	AH|IH P S T EH R S|Z
+us	AH S
+vegetables	W|V EH JH T AH|IH B AH|IH L S|Z
+very	W|V EH R IY
+video	W|V IH D IY OW
+visited	W|V IH Z IH|AH T IH|AH D
+walk	W AO|AA K
+wall	W AO|AA L
+want	W AA|AO N T
+wants	W AA|AO N T S
+was	W AA|AO S|Z
+wash	W AA|AO SH
+watch	W AA|AO CH
+water	W AO|AA T ER|AH
+we	W IY
+wear	W EH R
+wednesday	W EH N Z D EY|IY
+week	W IY K
+were	W ER|AH
+whale	W EY L
+which	W IH CH
+whose	HH UW S|Z
+window	W IH N D OW
+windy	W IH N D IY
+winter	W IH N T ER|AH
+with	W IH D|DH
+wore	W AO|AA R
+would	W UH D
+wrote	R OW T
+yellow	Y EH L OW
+yesterday	Y EH S T ER|AH D EY
+you	Y UW
+your	Y AO|AA R

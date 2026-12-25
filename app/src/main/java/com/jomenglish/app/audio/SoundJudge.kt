@@ -68,7 +68,7 @@ class SoundJudge(open: (String) -> ByteArray) : AutoCloseable {
         // Children's voices are higher than those the model learned from, so a
         // lowered copy is tried too, and each reading keeps its better fit.
         for (lower in listOf(1.0, 0.85)) {
-            Heard(if (lower == 1.0) x else stretch(x, lower)).use { h ->
+            Listened(if (lower == 1.0) x else stretch(x, lower)).use { h ->
                 fit = max(fit, h.fit(right))
                 best = max(best, h.fit(h.guess()))
                 others.forEachIndexed { k, list ->
@@ -81,6 +81,25 @@ class SoundJudge(open: (String) -> ByteArray) : AutoCloseable {
             SoundResult(i, right[i], fit - fits[k][j], others[k][j].first)
         }
         return Rating.of(target, sounds, best - fit)
+    }
+
+    /**
+     * How much better the model's own best guess fits [samples] than what the
+     * child should have said, as the closest of [ways] to say it. About 0 when
+     * it was said well. Slow: call it off the main thread.
+     */
+    @Synchronized
+    fun distance(samples: ShortArray, ways: List<List<String>>): Double {
+        var fit = Double.NEGATIVE_INFINITY
+        var best = Double.NEGATIVE_INFINITY
+        val x = prepare(samples)
+        for (lower in listOf(1.0, 0.85)) {
+            Listened(if (lower == 1.0) x else stretch(x, lower)).use { h ->
+                best = max(best, h.fit(h.guess()))
+                for (w in ways) fit = max(fit, h.fit(w))
+            }
+        }
+        return best - fit
     }
 
     /** Even loudness, with a little quiet before and after, as the model expects. */
@@ -105,7 +124,7 @@ class SoundJudge(open: (String) -> ByteArray) : AutoCloseable {
         ByteBuffer.allocateDirect(n * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
 
     /** One recording, after the model has listened to it. */
-    private inner class Heard(x: FloatArray) : AutoCloseable {
+    private inner class Listened(x: FloatArray) : AutoCloseable {
         private var frames = 0
         private val encoded: OnnxTensor = encode(Fbank.compute(x))
         private val cache = HashMap<Long, Array<FloatArray>>()
