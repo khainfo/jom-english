@@ -10,7 +10,7 @@ through a daily 10 to 15 minute "adventure". Built from the project's research d
 - **The daily session**, with the same six steps every time:
   1. **Listen**: new words with a picture, audio and a Malay gloss. Words shared with Malay (bas, beg, kek) are marked as "almost the same as BM".
   2. **Sound it out**: explicit phonics, with letter *sounds* rather than names, in the order s a t p i n, m d, g o, c k, e u, r h, b f l. The child taps each letter tile, then blends decodable words: the Blend button plays each sound with its letter lit, then the whole word. Letters that make one sound together (sh, ch, th, ee) share one tile and light up together. Tricky words (the, is, are, was) are flagged as sight words. A 🎤 button on the letter and Blend pages records the child saying the word and gives 1 to 5 stars; on Blend, each tile turns green, or orange if that sound was off (see "Rating pronunciation").
-  3. **Say it**: the phone's own speech recogniser gives a gentle 1 to 3 star score that rewards being understood, never accent. Children never get zero stars. In Pokok lessons the child says whole sentences, scored by how many of the words were heard.
+  3. **Say it**: the phone's own speech recogniser gives a gentle 1 to 3 star score that rewards being understood, never accent. If the recogniser is missing or fails, the app listens and scores by itself (see "When the phone's recogniser fails"). Children never get zero stars. In Pokok lessons the child says whole sentences, scored by how many of the words were heard.
   4. **Play**: Listen and point, Sound twins (ship/sheep, pen/pan, cap/cab, book/books, three/tree), sentence patterns for plural -s, is/are and a/the, and words due for review.
   5. **Bonus game**: balloon pop or memory cards with the lesson's words, taking turns by lesson. Nobody can lose, it can be skipped, and it does not change the stars or the review queue.
   6. **Read together**: a short local story (Nina, Adam, Mei Ling, Ravi, Tok Wan) read aloud with word highlighting and two picture questions. It ends with a Malay prompt for the parent.
@@ -51,7 +51,7 @@ If you push this folder to GitHub, `.github/workflows/build.yml` builds the APK 
 | `data/Play.kt` | Builds the Play round |
 | `AppState.kt`, `Store.kt` | Navigation, time tracking, saving to the phone |
 | `audio/Speaker.kt` | Recorded clips if bundled, otherwise text-to-speech |
-| `audio/Listener.kt` | On-device speech recognition |
+| `audio/Listener.kt` | The phone's own speech recogniser, for Say it, and whether it works |
 | `audio/SayCoach.kt`, `audio/SoundJudge.kt`, `data/Rating.kt`, `data/Phones.kt` | Records and rates Sound it out: the microphone, the speech model, the stars, and the sounds of each word |
 | `data/Recordings.kt` | The recordings kept for the parent |
 | `audio/Sfx.kt` | Short game sounds (`res/raw/fx_*.ogg`, made by `tools/fun-sounds`) |
@@ -126,6 +126,14 @@ Sound it out uses a small speech model inside the app (`assets/speech`), so it n
 - The stars are an estimate. See `tools/pronunciation/README.md` for the test results, and for what has not been tested (children's voices above all). `SoundResult.OK_MARGIN` sets how strict it is.
 - A new blend word needs nothing extra if its sounds are in `Phones.kt`. A new example word for a letter needs its sounds added there; until then its page shows no 🎤.
 - The app has the speech library for ARM phones only, so it can't be installed on an x86 emulator that does not run ARM apps.
+
+## When the phone's recogniser fails
+
+Some phones have no working speech recogniser: no English speech pack, no microphone permission for the Google app, or a child's account. It beeps and stops at once. That is never scored as a bad try.
+
+- After such a failure, or two tries in a row with no words, Say it uses the app's own microphone code and speech model (the same as Sound it out) until the app is started again. The error number is in the phone's log under `Listener`.
+- The model needs the sounds of every word, in `resources/jom/say_phones.txt`. After adding lesson words or sentences, run `tools/pronunciation/make_say_phones.py` (`PhonesTest` fails if one is missing). A word added over the air that is not in the list gets 2 stars for speaking up.
+- The star limits are in `SayItScore.stars(distance, sounds)`.
 
 ## KSSR alignment
 
@@ -214,5 +222,5 @@ Checked on 23 December 2026 against the ministry's *Dokumen Kurikulum Bahasa Ing
 - **Audio**: sounds for all 26 letters and sh, ch, th (two sounds) and ee are bundled clips in `app/src/main/res/raw/` (`snd_a.ogg` to `snd_z.ogg`, `snd_sh.ogg` and so on) from [Phonicademy](https://phonicademy.com), free for use in apps with credit ([licence](https://phonicademy.com/audio-license)); the credit is on the Parent screen. The licence does not allow sharing the sound files on their own, so don't copy them out of this app. `tools/letter-sounds/import_phonicademy.py` makes the clips from their MP3s. 452 single words are bundled too (`w_<word>.ogg`), from Phonicademy's British recordings, made by `tools/letter-sounds/import_words.py`; the app plays one wherever that word is spoken on its own (lesson words, games, Blend, tricky words, tapped story words). Everything else uses the phone's text-to-speech: sentences, praise, instructions, "the" and "a", and words Phonicademy has no good recording of. A lesson word added over the air uses its clip if there is one. The two words of a sound twin always come from the same voice. A sound added later over the air with no clip (for example "ng") falls back to saying the example word twice.
 - **Pictures**: they're emoji, so the app needs no image downloads. Some newer emoji (🫘, 🛖, 🪣) may show as boxes on old phones without Google Play services. Swap in WebP illustrations later.
 - **Content**: 52 lessons in 26 places and about 250 core words (content version 9), against the MVP target of about 20 units and 400 words. See "KSSR alignment" below.
-- **Say it**: on-device recognition quality varies by phone. Where no recogniser exists, the child says the word aloud and taps ✔. It keeps no recording; only Sound it out does.
+- **Say it**: on-device recognition quality varies by phone. It keeps no recording; only Sound it out does.
 - **Not built yet** (from the doc): download-by-band audio packs, cloud backup or sync beyond Android's own backup and the Sentence builder.

@@ -63,3 +63,22 @@ object Phones {
     /** How to show a sound to a parent. */
     fun spell(phone: String): String = phone.substringBefore("|").let { spelling[it] ?: it.lowercase() }
 }
+
+/** How the words and sentences of "Say it" sound, from say_phones.txt (made by tools/pronunciation). */
+object SayPhones {
+    private val sounds: Map<String, List<String>> by lazy {
+        SayPhones::class.java.getResourceAsStream("/jom/say_phones.txt")!!.use { it.readBytes().decodeToString() }
+            .lines().filter { it.isNotBlank() && !it.startsWith("#") }
+            .associate { it.substringBefore("\t") to it.substringAfter("\t").split(" ") }
+    }
+
+    /** The ways to say [text]: with and without the r in words like "car". Null if a word is not in the list. */
+    fun of(text: String): List<List<String>>? {
+        val words = Regex("[a-z']+").findAll(text.lowercase()).toList()
+        if (words.isEmpty()) return null
+        val all = words.flatMap { sounds[it.value] ?: return null }
+        fun vowel(i: Int) = all.getOrNull(i)?.substringBefore("|") in Phones.vowels
+        val noR = all.filterIndexed { i, p -> p != "R" || !vowel(i - 1) || vowel(i + 1) }
+        return listOf(all, noR).distinct()
+    }
+}

@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -39,6 +40,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.jomenglish.app.AppState
 import com.jomenglish.app.Screen
+import com.jomenglish.app.audio.Heard
 import com.jomenglish.app.audio.Highlight
 import com.jomenglish.app.audio.Listener
 import com.jomenglish.app.audio.SayCoach
@@ -79,6 +82,9 @@ import com.jomenglish.app.data.lessonStars
 import com.jomenglish.app.ui.story.STORY_PICTURE_RATIO
 import com.jomenglish.app.ui.story.Scenes
 import com.jomenglish.app.ui.story.StoryPicture
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** The colour of the section on screen, for its progress bar. */
 private val LocalStepColor = compositionLocalOf { JomColors.Green }
@@ -201,7 +207,7 @@ fun SessionScreen(app: AppState, lessonId: String?, speaker: Speaker, listener: 
             when (step) {
                 Step.LISTEN -> ListenStep(lesson!!, profile.band, helper, cameBack, onBack, ::next)
                 Step.SOUND -> SoundStep(lesson!!, app, coach, helper, cameBack, onBack, ::next)
-                Step.SAY -> SayStep(lesson!!, helper, listener, cameBack, onBack, ::next)
+                Step.SAY -> SayStep(lesson!!, helper, listener, coach, cameBack, onBack, ::next)
                 Step.PLAY -> PlayStep(playItems, profile.band, helper, playAnswers, cameBack, onBack, onAnswer = { id, ok ->
                     if (ok) correct++
                     if (id != null) results[id] = (results[id] ?: true) && ok
@@ -454,43 +460,78 @@ private fun ColumnScope.SoundStep(
 
 @Composable
 private fun ColumnScope.SayStep(
-    lesson: Lesson, helper: Helper, listener: Listener, fromEnd: Boolean, onBack: (() -> Unit)?, onDone: () -> Unit,
+    lesson: Lesson, helper: Helper, listener: Listener, coach: SayCoach, fromEnd: Boolean, onBack: (() -> Unit)?, onDone: () -> Unit,
 ) {
     val context = LocalContext.current
     // Older children say whole sentences; younger ones say the words.
     val sentences = lesson.sentences
     val total = if (sentences.isEmpty()) lesson.words.size else sentences.size
     var i by remember { mutableIntStateOf(if (fromEnd) total - 1 else 0) }
-    var listening by remember { mutableStateOf(false) }
+    var mic by remember { mutableStateOf(MicState.IDLE) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
     var stars by remember { mutableStateOf<Int?>(null) }
     val target = if (sentences.isEmpty()) lesson.words[i].en else sentences[i].text
     val pic = if (sentences.isEmpty()) lesson.words[i].pic else sentences[i].pic
     fun sayTarget() = if (sentences.isEmpty()) helper.speaker.sayWord(target) else helper.speaker.saySentence(target)
-    val canRecognise = remember { listener.available }
-    var hasMic by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED)
+
+    fun stopListening() {
+        listener.cancel()
+        coach.cancel()
+        job?.cancel()
+        mic = MicState.IDLE
+    }
+
+    fun scored(s: Int) {
+        mic = MicState.IDLE
+        stars = s
+        helper.cheer.spoke(s)
+    }
+
+    fun heardNothing() {
+        mic = MicState.IDLE
+        note = "Tak dengar. Tekan 🎤 dan sebut kuat sikit!"
+    }
+
+    /** The app listens and scores by itself. After the phone's recogniser failed, its beep must end first. */
+    fun listenOurselves(afterFailure: Boolean) {
+        mic = if (afterFailure) MicState.RATING else MicState.LISTENING
+        job = scope.launch {
+            delay(if (afterFailure) 700 else 200)
+            mic = MicState.LISTENING
+            val samples = coach.record()
+            if (samples == null) return@launch heardNothing()
+            mic = MicState.RATING
+            scored(coach.stars(samples, target))
+        }
     }
 
     fun startListening() {
         helper.speaker.stop()
         helper.cheer.clear()
         stars = null
-        listening = true
+        note = null
+        if (!listener.works) return listenOurselves(afterFailure = false)
+        mic = MicState.LISTENING
         listener.listen { heard ->
-            listening = false
-            val s = SayItScore.stars(target, heard)
-            stars = s
-            helper.cheer.spoke(s)
+            when (heard) {
+                is Heard.Words -> scored(SayItScore.stars(target, heard.list))
+                Heard.Nothing -> heardNothing()
+                Heard.Failed -> listenOurselves(afterFailure = true)
+            }
         }
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        hasMic = ok
-        if (ok) startListening()
+        if (ok) startListening() else note = "Minta ibu bapa benarkan mikrofon untuk aplikasi ini."
     }
 
-    LaunchedEffect(i) { stars = null; helper.cheer.clear(); sayTarget() }
+    LaunchedEffect(Unit) { coach.warmUp() }
+    // If the child taps the word while the microphone is on, the app would hear itself.
+    LaunchedEffect(helper.speaker.speaking) { if (helper.speaker.speaking && mic == MicState.LISTENING) stopListening() }
+    DisposableEffect(Unit) { onDispose { stopListening() } }
+    LaunchedEffect(i) { stars = null; note = null; helper.cheer.clear(); sayTarget() }
     HelperInstruction(helper, "Listen, then say it!", "Dengar, kemudian sebut kuat-kuat!")
     Counter(i, total)
     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
@@ -508,27 +549,27 @@ private fun ColumnScope.SayStep(
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             RoundIconButton("🔊") { sayTarget() }
-            if (canRecognise) {
-                RoundIconButton(if (listening) "👂" else "🎤", color = if (listening) JomColors.Red else JomColors.Green) {
-                    if (listening) return@RoundIconButton
-                    if (hasMic) startListening() else permission.launch(Manifest.permission.RECORD_AUDIO)
-                }
-            } else {
-                // No recogniser on this phone: the child says it aloud and taps.
-                RoundIconButton("✔", color = JomColors.Green) {
-                    stars = 2; helper.cheer.spoke(2)
+            RoundIconButton(
+                when (mic) { MicState.IDLE -> "🎤"; MicState.LISTENING -> "👂"; MicState.RATING -> "⏳" },
+                color = if (mic == MicState.LISTENING) JomColors.Red else JomColors.Green,
+            ) {
+                when {
+                    mic == MicState.LISTENING -> stopListening()
+                    mic == MicState.RATING -> Unit
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED -> startListening()
+                    else -> permission.launch(Manifest.permission.RECORD_AUDIO)
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
         stars?.let { Box(Modifier.popIn(helper.cheer.line ?: Unit)) { StarRow(it, size = 30) } }
     }
-    CheerBar(helper.cheer, waiting = when {
-        listening -> "Sebut sekarang… (Say it now)"
-        !canRecognise -> "Sebut kuat-kuat, kemudian tekan ✔"
-        else -> null
+    CheerBar(helper.cheer, waiting = when (mic) {
+        MicState.LISTENING -> "Sebut sekarang… (Say it now)"
+        MicState.RATING -> "Sekejap… (Let me think)"
+        MicState.IDLE -> note
     })
-    fun stopListening() { listener.cancel(); listening = false }
     StepNav(helper, i, total, onBack?.let { { stopListening(); it() } },
         onDone = { stopListening(); onDone() }) { stopListening(); i = it }
 }

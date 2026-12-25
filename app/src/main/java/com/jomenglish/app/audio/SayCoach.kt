@@ -7,6 +7,8 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.util.Log
 import com.jomenglish.app.data.Rating
+import com.jomenglish.app.data.SayItScore
+import com.jomenglish.app.data.SayPhones
 import com.jomenglish.app.data.SayTarget
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +18,8 @@ import kotlinx.coroutines.withContext
 class SayTry(val samples: ShortArray, val rating: Rating?)
 
 /**
- * Records the child in "Sound it out" and rates how the word was said. All of
+ * Records the child in "Sound it out" and rates how the word was said. Also
+ * listens in "Say it" on phones whose own speech recogniser fails. All of
  * it happens on the phone: nothing is sent, and it works with no internet.
  */
 class SayCoach(private val context: Context) {
@@ -62,6 +65,20 @@ class SayCoach(private val context: Context) {
             null
         }
         SayTry(samples, rating)
+    }
+
+    /**
+     * 1 to 3 stars for a word or sentence in "Say it". 2 if this phone can't
+     * rate it, or the app doesn't know how it sounds: the child did speak up.
+     */
+    suspend fun stars(samples: ShortArray, text: String): Int = withContext(Dispatchers.Default) {
+        val ways = SayPhones.of(text) ?: return@withContext 2
+        try {
+            judge()?.let { SayItScore.stars(it.distance(samples, ways), ways[0].size) }
+        } catch (e: Exception) {
+            Log.w("SayCoach", "Rating failed", e)
+            null
+        } ?: 2
     }
 
     // The page asks for the microphone permission before it records.
